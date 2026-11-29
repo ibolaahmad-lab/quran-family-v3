@@ -234,7 +234,8 @@
     });
   }
 
-  function calKey() { return 'quran_sana_cal_' + (currentPart ? currentPart.id : 0); }
+  // r34: versioned key — old calibrations from earlier timings must not shift the new audio.
+  function calKey() { return 'quran_sana_cal_v2_' + (currentPart ? currentPart.id : 0); }
   function loadCal() {
     cal = { offset: 0, scale: 1 };
     try { var raw = localStorage.getItem(calKey()); if (raw) { var o = JSON.parse(raw); if (o && isFinite(o.offset)) cal.offset = +o.offset; if (o && isFinite(o.scale)) cal.scale = +o.scale; } } catch (e) {}
