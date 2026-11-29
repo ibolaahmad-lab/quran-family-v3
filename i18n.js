@@ -628,6 +628,110 @@ const I18N_TRANSLATIONS = {
 
 // V3 r37: keep every language table complete. Arabic was missing 79 keys and
 // silently kept the previous language's HTML text; fill from English, then German.
+// ── r37: hardcoded UI labels localized in all four languages ──
+Object.assign(I18N_TRANSLATIONS.ku, {
+  ui_save_bookmark: "پاشەکەوتکردنی شوێن",
+  ui_resume_bookmark: "بەردەوامبوون",
+  ui_loading_bookmark: "شوێنی خوێندنەوە بار دەکرێت...",
+  ui_save_page_khatm: "پاشەکەوتکردنی لاپەڕە لە خەتم و گەڕانەوە",
+  ui_back_esc: "گەڕانەوە (ESC)",
+  ui_prev_page: "لاپەڕەی پێشوو",
+  ui_next_page: "لاپەڕەی دواتر",
+  ui_single_page: "١ لاپەڕە (تاک)",
+  ui_double_page: "٢ لاپەڕە (دوولا)",
+  ui_reset: "ڕێکخستنەوە",
+  ui_close_back: "داخستن / گەڕانەوە",
+  ui_single_verse: "١. ئایەت (تاک)",
+  ui_continuous: "٢. بەردەوام",
+  ui_settings_log: "ڕێکخستنە چالاکەکان و تۆماری هەڵە",
+  ui_memorize_page: "لە ئەرشیفی حفزدا هەڵگرتن",
+  ui_ai_error_control: "کۆنترۆڵ و دۆزینەوەی هەڵەی AI",
+  ui_sound_signal: "سیگنالی دەنگی لە کاتی ناسینەوەی ئایەت",
+  ui_auto_correction: "چاککردنەوەی شێخ بە خۆکاری لە کاتی هەڵە",
+  ui_detected_errors: "هەڵە دۆزراوەکان",
+  ui_test_error: "تاقیکردنەوەی هەڵە",
+  ui_no_errors: "هیچ هەڵەیەک نەدۆزرایەوە. نایاب!",
+  ui_recite_now: "ئێستا بە دۆزینەوەی هەڵەی AI بخوێنەوە"
+});
+Object.assign(I18N_TRANSLATIONS.de, {
+  ui_save_bookmark: "Lesezeichen sichern",
+  ui_resume_bookmark: "Fortfahren",
+  ui_loading_bookmark: "Lesezeichen wird geladen...",
+  ui_save_page_khatm: "Seite im Khatm sichern & zurück",
+  ui_back_esc: "Zurück (ESC)",
+  ui_prev_page: "Vorherige Seite",
+  ui_next_page: "Nächste Seite",
+  ui_single_page: "1 Seite (Einzel)",
+  ui_double_page: "2 Seiten (Doppelseite)",
+  ui_reset: "Zurücksetzen",
+  ui_close_back: "Schließen / Zurück",
+  ui_single_verse: "1. Einzelvers",
+  ui_continuous: "2. Fortlaufend",
+  ui_settings_log: "Aktive Einstellungen & Fehlerprotokoll",
+  ui_memorize_page: "Seite im Hifz-Archiv merken",
+  ui_ai_error_control: "KI-Fehlererkennung & Kontrolle",
+  ui_sound_signal: "Akustisches Signal bei Vers-Erkennung",
+  ui_auto_correction: "Scheich-Korrektur bei Fehler automatisch",
+  ui_detected_errors: "Erkannte Fehler",
+  ui_test_error: "Fehler testen",
+  ui_no_errors: "Keine Fehler erkannt. Hervorragend!",
+  ui_recite_now: "Jetzt mit KI-Fehlererkennung rezitieren"
+});
+Object.assign(I18N_TRANSLATIONS.en, {
+  ui_save_bookmark: "Save bookmark",
+  ui_resume_bookmark: "Resume",
+  ui_loading_bookmark: "Loading bookmark...",
+  ui_save_page_khatm: "Save page in Khatm & return",
+  ui_back_esc: "Back (ESC)",
+  ui_prev_page: "Previous page",
+  ui_next_page: "Next page",
+  ui_single_page: "1 page (single)",
+  ui_double_page: "2 pages (spread)",
+  ui_reset: "Reset",
+  ui_close_back: "Close / Back",
+  ui_single_verse: "1. Single verse",
+  ui_continuous: "2. Continuous",
+  ui_settings_log: "Active settings & error log",
+  ui_memorize_page: "Remember page in Hifz archive",
+  ui_ai_error_control: "AI error detection & control",
+  ui_sound_signal: "Acoustic signal on verse recognition",
+  ui_auto_correction: "Automatic sheikh correction on error",
+  ui_detected_errors: "Detected errors",
+  ui_test_error: "Test error",
+  ui_no_errors: "No errors detected. Excellent!",
+  ui_recite_now: "Recite now with AI error detection"
+});
+Object.assign(I18N_TRANSLATIONS.ar, {
+  ui_save_bookmark: "حفظ العلامة",
+  ui_resume_bookmark: "متابعة",
+  ui_loading_bookmark: "جارٍ تحميل العلامة...",
+  ui_save_page_khatm: "حفظ الصفحة في الختم والعودة",
+  ui_back_esc: "رجوع (ESC)",
+  ui_prev_page: "الصفحة السابقة",
+  ui_next_page: "الصفحة التالية",
+  ui_single_page: "صفحة واحدة (مفردة)",
+  ui_double_page: "صفحتان (مزدوجة)",
+  ui_reset: "إعادة الضبط",
+  ui_close_back: "إغلاق / رجوع",
+  ui_single_verse: "١. آية مفردة",
+  ui_continuous: "٢. متتابع",
+  ui_settings_log: "الإعدادات النشطة وسجل الأخطاء",
+  ui_memorize_page: "احفظ الصفحة في أرشيف الحفظ",
+  ui_ai_error_control: "كشف أخطاء الذكاء الاصطناعي والتحكم",
+  ui_sound_signal: "تنبيه صوتي عند التعرف على الآية",
+  ui_auto_correction: "تصحيح الشيخ تلقائيًا عند الخطأ",
+  ui_detected_errors: "الأخطاء المكتشفة",
+  ui_test_error: "اختبار خطأ",
+  ui_no_errors: "لم يتم اكتشاف أخطاء. ممتاز!",
+  ui_recite_now: "رتل الآن مع كشف أخطاء الذكاء الاصطناعي"
+});
+
+// ── r38: Khatm subtitle ──
+Object.assign(I18N_TRANSLATIONS.ku, { ui_khatm_subtitle: "٦٠٤ لاپەڕە · ٣٠ جزء · یاریدەدەری خەتمی تۆ" });
+Object.assign(I18N_TRANSLATIONS.de, { ui_khatm_subtitle: "604 Seiten · 30 Ajzā' · Dein Khatm-Begleiter" });
+Object.assign(I18N_TRANSLATIONS.en, { ui_khatm_subtitle: "604 pages · 30 Ajzā' · Your Khatm companion" });
+Object.assign(I18N_TRANSLATIONS.ar, { ui_khatm_subtitle: "٦٠٤ صفحات · ٣٠ جزءًا · رفيق ختمك" });
+
 (function fillMissingI18nKeys() {
   const langs = Object.keys(I18N_TRANSLATIONS);
   const source = I18N_TRANSLATIONS.en || I18N_TRANSLATIONS.de || {};

@@ -2170,10 +2170,10 @@
     if (pctEl) pctEl.textContent = `${pct}%`;
 
     const pagesReadEl = document.getElementById('khatm3dPagesReadLabel');
-    if (pagesReadEl) pagesReadEl.textContent = `${readPages} / 604 Seiten`;
+    if (pagesReadEl) pagesReadEl.textContent = tr(`${readPages} / ٦٠٤ لاپەڕە`, `${readPages} / 604 Seiten`, `${readPages} / 604 pages`, `${readPages} / ٦٠٤ صفحة`);
 
     const curPageBadge = document.getElementById('khatm3dCurrentPageVal');
-    if (curPageBadge) curPageBadge.textContent = `Seite ${simpleKhatm.currentPage}`;
+    if (curPageBadge) curPageBadge.textContent = tr(`لاپەڕەی ${simpleKhatm.currentPage}`, `Seite ${simpleKhatm.currentPage}`, `Page ${simpleKhatm.currentPage}`, `صفحة ${simpleKhatm.currentPage}`);
 
     const pageInput = document.getElementById('khatmDirectPageInput');
     if (pageInput && document.activeElement !== pageInput) {
@@ -2186,53 +2186,66 @@
     }
 
     const isKu = (localStorage.getItem('quran_app_language') === 'ku');
+    function tr(ku, de, en, ar) {
+      const l = localStorage.getItem('quran_app_language') || 'ku';
+      return l === 'ku' ? ku : l === 'en' ? en : l === 'ar' ? ar : de;
+    }
 
     const juzInfoBadge = document.getElementById('khatm3dSurahJuzInfo') || document.getElementById('khatm3dJuzSurahInfo');
     if (juzInfoBadge) {
-      juzInfoBadge.textContent = isKu
-        ? `جزء ${meta.juz} · سُورَة ${meta.surah.arabic}`
-        : `Juz ${meta.juz} · Sure ${meta.surah.id}. ${meta.surah.name} (${meta.surah.arabic})`;
+      juzInfoBadge.textContent = tr(
+        `جزء ${meta.juz} · سُورَة ${meta.surah.arabic}`,
+        `Juz ${meta.juz} · Sure ${meta.surah.id}. ${meta.surah.name} (${meta.surah.arabic})`,
+        `Juz ${meta.juz} · Surah ${meta.surah.id}. ${meta.surah.name} (${meta.surah.arabic})`,
+        `الجزء ${meta.juz} · سورة ${meta.surah.arabic}`
+      );
     }
 
     const dayBadge = document.getElementById('khatm3dDayBadge');
     if (dayBadge) {
-      dayBadge.textContent = isKu
-        ? `ڕۆژی ${currentDay} لە ${simpleKhatm.totalDays}`
-        : `Tag ${currentDay} von ${simpleKhatm.totalDays}`;
+      dayBadge.textContent = tr(
+        `ڕۆژی ${currentDay} لە ${simpleKhatm.totalDays}`,
+        `Tag ${currentDay} von ${simpleKhatm.totalDays}`,
+        `Day ${currentDay} of ${simpleKhatm.totalDays}`,
+        `اليوم ${currentDay} من ${simpleKhatm.totalDays}`
+      );
     }
 
     const dailyGoalEl = document.getElementById('khatm3dDailyGoalLabel');
     if (dailyGoalEl) {
-      dailyGoalEl.textContent = isKu
-        ? `${pagesPerDay} پەڕە / ڕۆژ (ئەمڕۆ: ${simpleKhatm.currentPage} – ${todayTargetEnd})`
-        : `${pagesPerDay} Seiten / Tag (Heute: Seite ${simpleKhatm.currentPage} – ${todayTargetEnd})`;
+      dailyGoalEl.textContent = tr(
+        `${pagesPerDay} پەڕە / ڕۆژ (ئەمڕۆ: ${simpleKhatm.currentPage} – ${todayTargetEnd})`,
+        `${pagesPerDay} Seiten / Tag (Heute: Seite ${simpleKhatm.currentPage} – ${todayTargetEnd})`,
+        `${pagesPerDay} pages / day (today: page ${simpleKhatm.currentPage} – ${todayTargetEnd})`,
+        `${pagesPerDay} صفحات / اليوم (اليوم: صفحة ${simpleKhatm.currentPage} – ${todayTargetEnd})`
+      );
     }
 
     // Dynamic localized labels for stat cards
     const lblJuz = document.getElementById('khatmCardLbl_juz');
-    if (lblJuz) lblJuz.textContent = isKu ? 'جزء و سورەتی ئێستا' : 'AKTUELLER JUZ & SURE';
+    if (lblJuz) lblJuz.textContent = tr('جزء و سورەتی ئێستا', 'AKTUELLER JUZ & SURE', 'CURRENT JUZ & SURAH', 'الجزء والسورة الحالية');
     const lblQuota = document.getElementById('khatmCardLbl_quota');
-    if (lblQuota) lblQuota.textContent = isKu ? 'ئەرکی ئەمڕۆ' : 'HEUTIGES TAGESPENSUM';
+    if (lblQuota) lblQuota.textContent = tr('ئەرکی ئەمڕۆ', 'HEUTIGES TAGESPENSUM', 'TODAY\'S QUOTA', 'مهمة اليوم');
     const lblAjza = document.getElementById('khatmCardLbl_ajza');
-    if (lblAjza) lblAjza.textContent = isKu ? 'جزءە تەواوکراوەکان' : 'ABGESCHLOSSENE AJZĀ\'';
+    if (lblAjza) lblAjza.textContent = tr('جزءە تەواوکراوەکان', 'ABGESCHLOSSENE AJZĀ\'', 'COMPLETED AJZĀ\'', 'الأجزاء المكتملة');
 
     const lblInputTitle = document.getElementById('khatmPageInputTitle');
-    if (lblInputTitle) lblInputTitle.textContent = isKu ? 'لاپەڕەی ئێستای خەتم (۱-۶۰۴):' : 'Aktuelle Khatm-Seite (1–604):';
+    if (lblInputTitle) lblInputTitle.textContent = tr('لاپەڕەی ئێستای خەتم (۱-۶۰۴):', 'Aktuelle Khatm-Seite (1–604):', 'Current Khatm page (1–604):', 'صفحة الختم الحالية (١–٦٠٤):');
     const lblOpenBtn = document.getElementById('khatmOpenPageBtnLabel');
-    if (lblOpenBtn) lblOpenBtn.textContent = isKu ? 'کردنەوە ➔' : 'Öffnen ➔';
+    if (lblOpenBtn) lblOpenBtn.textContent = tr('کردنەوە ➔', 'Öffnen ➔', 'Open ➔', 'فتح ➔');
 
     const lblCompleteDaily = document.getElementById('khatmCompleteDailyLabel');
-    if (lblCompleteDaily) lblCompleteDaily.textContent = isKu ? 'بەشی ئەمڕۆ وەک خوێندراو دیاری بکە' : 'Tagespensum als gelesen markieren';
+    if (lblCompleteDaily) lblCompleteDaily.textContent = tr('بەشی ئەمڕۆ وەک خوێندراو دیاری بکە', 'Tagespensum als gelesen markieren', 'Mark today\'s quota as read', 'حدد مهمة اليوم كمقروءة');
 
     const planLbl30 = document.getElementById('khatmPlanLabel_30');
-    if (planLbl30) planLbl30.textContent = isKu ? '۳۰ ڕۆژ' : '30 Tage';
+    if (planLbl30) planLbl30.textContent = tr('۳۰ ڕۆژ', '30 Tage', '30 days', '٣٠ يومًا');
     const planLbl60 = document.getElementById('khatmPlanLabel_60');
-    if (planLbl60) planLbl60.textContent = isKu ? '۶۰ ڕۆژ' : '60 Tage';
+    if (planLbl60) planLbl60.textContent = tr('۶۰ ڕۆژ', '60 Tage', '60 days', '٦٠ يومًا');
     const planLbl90 = document.getElementById('khatmPlanLabel_90');
-    if (planLbl90) planLbl90.textContent = isKu ? '۹۰ ڕۆژ' : '90 Tage';
+    if (planLbl90) planLbl90.textContent = tr('۹۰ ڕۆژ', '90 Tage', '90 days', '٩٠ يومًا');
 
     const accordionTitle = document.getElementById('khatmAjzaAccordionTitle');
-    if (accordionTitle) accordionTitle.textContent = isKu ? '📖 ۳۰ جزءی قورئان (علامت‌داری جزءەکان)' : '📖 30 Ajzā\'-Übersicht & Häkchen';
+    if (accordionTitle) accordionTitle.textContent = tr('📖 ۳۰ جزءی قورئان (علامت‌داری جزءەکان)', '📖 30 Ajzā\'-Übersicht & Häkchen', '📖 30 Ajzā\' overview & checklist', '📖 نظرة عامة على ٣٠ جزءًا وقائمة التحقق');
 
     // Count completed Ajza
     const completedAjzaMap = simpleKhatm.completedAjza || {};
@@ -2240,9 +2253,12 @@
 
     const ajzaDoneEl = document.getElementById('khatm3dAjzaDoneLabel');
     if (ajzaDoneEl) {
-      ajzaDoneEl.textContent = isKu
-        ? `${doneCount} لە ۳۰ جزء خوێندراوە (${Math.round((doneCount / 30) * 100)}%)`
-        : `${doneCount} von 30 Ajzā' erledigt (${Math.round((doneCount / 30) * 100)}%)`;
+      ajzaDoneEl.textContent = tr(
+        `${doneCount} لە ۳۰ جزء خوێندراوە (${Math.round((doneCount / 30) * 100)}%)`,
+        `${doneCount} von 30 Ajzā' erledigt (${Math.round((doneCount / 30) * 100)}%)`,
+        `${doneCount} of 30 Ajzā' completed (${Math.round((doneCount / 30) * 100)}%)`,
+        `${doneCount} من ٣٠ جزءًا مكتمل (${Math.round((doneCount / 30) * 100)}%)`
+      );
     }
 
     const ajzaCounter = document.getElementById('khatm3dAjzaDoneCounter');

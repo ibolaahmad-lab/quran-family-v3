@@ -259,7 +259,7 @@
   // ------------------------------------------------------- Quran ASR Small (on-device)
   function smallWorker() {
     if (state.small.worker) return state.small.worker;
-    const w = new Worker('quran_asr_small_worker.js?v=v3_r37');
+    const w = new Worker('quran_asr_small_worker.js?v=v3_r38');
     w.onmessage = (e) => {
       const msg = e.data || {};
       const s = state.small;
