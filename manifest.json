@@ -1,0 +1,16 @@
+{
+  "id": "quran-karim-pwa-v3",
+  "name": "Quran Karim V3 - Holy Quran & Hifz",
+  "short_name": "Quran Karim V3",
+  "description": "Quran Karim V3 - Holy Quran, Tajweed, Adhkar, Asmaa Allah, Dalail & Burda",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#022218",
+  "theme_color": "#d4af37",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "quran_v3_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "quran_v3_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

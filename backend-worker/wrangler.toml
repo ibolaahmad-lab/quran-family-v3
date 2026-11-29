@@ -1,0 +1,10 @@
+name = "quran-voice-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-27"
+
+[vars]
+# Comma-separated extra allowed origins if you deploy on a custom domain
+ALLOWED_ORIGINS = "https://ibolaahmad-lab.github.io"
+
+# IMPORTANT: Never store your API key here!
+# Run: wrangler secret put GROQ_API_KEY
