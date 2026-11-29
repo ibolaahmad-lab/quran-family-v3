@@ -48,6 +48,11 @@
     '#sanaSkalaModal .sana-band-label:before{content:"";width:14px;height:1px;background:currentColor;opacity:.6;}',
     '#sanaSkalaModal .sana-band-text{white-space:pre-wrap;text-align:right;color:#e8e3d5;font-size:1.02rem;line-height:2.08;font-weight:500;}',
     '#sanaSkalaModal .sana-band.active .sana-band-text{color:#fbf6e9;}',
+    '#sanaSkalaModal .sana-page-link{display:block;position:relative;border-radius:12px;overflow:hidden;background:#fff;border:1px solid rgba(212,175,55,.28);box-shadow:0 6px 22px rgba(0,0,0,.28);}',
+    '#sanaSkalaModal .sana-page-img{display:block;width:100%;height:auto;}',
+    '#sanaSkalaModal .sana-page-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;color:#c9a13b;font-size:.7rem;font-weight:800;}',
+    '#sanaSkalaModal .sana-page-cap span:last-child{opacity:.65;font-weight:600;}',
+    '#sanaSkalaModal .sana-band-image .sana-band-text{line-height:1.6;}',
     '#sanaSkalaModal .sana-line{display:block;border-radius:6px;padding:0 6px;margin:0 -6px;border-inline-start:2px solid transparent;transition:color .35s,background .35s,border-color .35s;}',
     '#sanaSkalaModal .sana-band.active .sana-line{color:#cfc7b2;}',
     '#sanaSkalaModal .sana-band.active .sana-line.on{color:#fff1c9;border-inline-start-color:rgba(212,175,55,.9);text-shadow:0 0 16px rgba(212,175,55,.22);}',
@@ -260,7 +265,7 @@
   function renderChips() {
     var box = el('sanaPartChips');
     box.innerHTML = PARTS.map(function (p) {
-      var short = String(p.title || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+      var short = String(p.short || p.title || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
       if (short.length > 18) short = short.slice(0, 18) + '…';
       return '<button class="sana-chip" data-part="' + p.id + '" title="' + esc(p.title) + '"><b>' + kuNum(p.id) + '</b><span>' + esc(short || ('بەشی ' + kuNum(p.id))) + '</span></button>';
     }).join('');
@@ -275,7 +280,7 @@
       var time = starts[i] || 0;
       return '<section class="sana-band" data-i="' + i + '" data-start="' + Math.round(time * 1000) + '">' +
         '<div class="sana-band-label">' + esc(c.label) + '</div>' +
-        '<div class="sana-band-text">' + String(c.text).split('\n').map(function (ln) { return '<span class="sana-line">' + esc(ln || ' ') + '</span>'; }).join('') + '</div></section>';
+        (c.image ? '<div class="sana-band-text sana-band-image"><a class="sana-page-link" href="' + esc(c.image) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img class="sana-page-img" src="' + esc(c.image) + '" alt="' + esc(c.label) + '" loading="lazy" decoding="async"></a><div class="sana-page-cap"><span>' + esc(c.label) + '</span><span>کرتە بکە بۆ گەورەکردن</span></div></div>' : '<div class="sana-band-text">' + String(c.text).split('\n').map(function (ln) { return '<span class="sana-line">' + esc(ln || ' ') + '</span>'; }).join('') + '</div>') + '</section>';
     }).join('');
     Array.prototype.forEach.call(page.children, function (band) {
       band.addEventListener('click', function () {

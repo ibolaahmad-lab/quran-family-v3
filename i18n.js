@@ -625,6 +625,23 @@ const I18N_TRANSLATIONS = {
   }
 };
 
+
+// V3 r37: keep every language table complete. Arabic was missing 79 keys and
+// silently kept the previous language's HTML text; fill from English, then German.
+(function fillMissingI18nKeys() {
+  const langs = Object.keys(I18N_TRANSLATIONS);
+  const source = I18N_TRANSLATIONS.en || I18N_TRANSLATIONS.de || {};
+  const german = I18N_TRANSLATIONS.de || {};
+  langs.forEach(lang => {
+    const table = I18N_TRANSLATIONS[lang] || (I18N_TRANSLATIONS[lang] = {});
+    Object.keys(german).forEach(key => {
+      if (table[key] === undefined || table[key] === null || table[key] === '') {
+        table[key] = source[key] !== undefined ? source[key] : german[key];
+      }
+    });
+  });
+})();
+
 let currentAppLanguage = localStorage.getItem('quran_app_language') || 'ku';
 
 function t(key) {
@@ -646,8 +663,8 @@ function setAppLanguage(lang) {
   // Apply text to all elements with data-i18n
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (key && I18N_TRANSLATIONS[lang] && I18N_TRANSLATIONS[lang][key]) {
-      el.textContent = I18N_TRANSLATIONS[lang][key];
+    if (key) {
+      el.textContent = t(key);
     }
   });
 

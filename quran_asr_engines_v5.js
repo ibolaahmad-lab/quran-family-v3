@@ -35,7 +35,7 @@
 
   function lang() {
     try {
-      const l = localStorage.getItem('quran_lang') || localStorage.getItem('quran_language') || '';
+      const l = localStorage.getItem('quran_app_language') || localStorage.getItem('quran_lang') || localStorage.getItem('quran_language') || '';
       if (/^(ku|fa|de|en|ar)/.test(l)) return l.slice(0, 2);
     } catch (e) {}
     return 'ku';
@@ -119,7 +119,7 @@
       noResults: 'No results yet', modelBytes: 'bytes', downloading2: 'Downloading',
     }
   };
-  function t(key) { const d = T[lang()] || T.ku; return d[key] || T.en[key] || key; }
+  function t(key) { const l = lang(); const d = T[l] || (l === 'ar' ? T.en : T.ku); return d[key] || T.en[key] || key; }
   function isRtl() { const l = lang(); return l === 'ku' || l === 'fa' || l === 'ar'; }
   function dirStyle() { return isRtl() ? 'direction:rtl;text-align:right;' : 'direction:ltr;text-align:left;'; }
 
@@ -259,7 +259,7 @@
   // ------------------------------------------------------- Quran ASR Small (on-device)
   function smallWorker() {
     if (state.small.worker) return state.small.worker;
-    const w = new Worker('quran_asr_small_worker.js?v=v3_r36');
+    const w = new Worker('quran_asr_small_worker.js?v=v3_r37');
     w.onmessage = (e) => {
       const msg = e.data || {};
       const s = state.small;
