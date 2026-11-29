@@ -57,13 +57,16 @@
     '#sanaSkalaModal .sana-track{position:relative;height:22px;display:flex;align-items:center;}',
     '#sanaSkalaModal .sana-track:before{content:"";position:absolute;inset-inline:0;height:4px;border-radius:4px;background:rgba(255,255,255,.1);}',
     '#sanaSkalaModal #sanaSeek{position:relative;width:100%;margin:0;-webkit-appearance:none;appearance:none;background:transparent;height:22px;cursor:pointer;direction:ltr;}',
-    '#sanaSkalaModal #sanaSeek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#d4af37 var(--p,0%),rgba(255,255,255,.1) var(--p,0%));}',
+    '#sanaSkalaModal #sanaSeek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#d4af37 0 var(--p,0%),rgba(212,175,55,.30) var(--p,0%) var(--buf,0%),rgba(255,255,255,.1) var(--buf,0%));}',
+    '#sanaSkalaModal .sana-speed{border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.08);color:#e8d69a;font-family:inherit;font-size:.68rem;font-weight:900;border-radius:999px;padding:2px 9px;cursor:pointer;min-width:46px;direction:ltr;line-height:1.4;}',
+    '#sanaSkalaModal .sana-speed:active{transform:scale(.96);}',
+    '#sanaSkalaModal .sana-speed:hover{background:rgba(212,175,55,.16);}',
     '#sanaSkalaModal #sanaSeek::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.1);}',
     '#sanaSkalaModal #sanaSeek::-moz-range-progress{height:4px;border-radius:4px;background:#d4af37;}',
     '#sanaSkalaModal #sanaSeek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:50%;background:#f6e7bb;border:2px solid #b98f2f;box-shadow:0 0 0 4px rgba(212,175,55,.16);}',
     '#sanaSkalaModal #sanaSeek::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#f6e7bb;border:2px solid #b98f2f;}',
     '#sanaSkalaModal .sana-times{display:flex;justify-content:space-between;direction:ltr;font-size:.7rem;color:#8fa79b;font-variant-numeric:tabular-nums;margin:4px 2px 6px;}',
-    '#sanaSkalaModal .sana-controls{display:flex;align-items:center;justify-content:center;gap:18px;}',
+    '#sanaSkalaModal .sana-controls{display:flex;align-items:center;justify-content:center;gap:12px;}',
     '#sanaSkalaModal .sana-ico{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e9e3d3;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.95rem;transition:.18s;}',
     '#sanaSkalaModal .sana-ico:hover{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.45);}',
     '#sanaSkalaModal .sana-ico.small{position:absolute;inset-inline-start:18px;width:34px;height:34px;font-size:.82rem;opacity:.8;}',
@@ -122,12 +125,14 @@
       '    </div>',
       '    <div id="sanaNowLabel" class="sana-now"></div>',
       '    <div class="sana-track"><input id="sanaSeek" type="range" min="0" max="100" value="0" step="0.2" aria-label="شوێنی دەنگ"></div>',
-      '    <div class="sana-times"><span id="sanaCurTime">0:00</span><span id="sanaDurTime">0:00</span></div>',
+      '    <div class="sana-times"><span id="sanaCurTime">0:00</span><button id="sanaSpeedBtn" class="sana-speed" title="خێرایی لێدان">1×</button><span id="sanaDurTime">0:00</span></div>',
       '    <div class="sana-controls">',
       '      <button id="sanaCalBtn" class="sana-ico small" title="ڕێکخستنی هاوکاتی"><i class="fa-solid fa-sliders"></i></button>',
+      '      <button id="sanaPrevBandBtn" class="sana-ico" title="بەندی پێشوو"><i class="fa-solid fa-backward-step"></i></button>',
       '      <button id="sanaBackBtn" class="sana-ico" title="١٠ چرکە دواوە"><i class="fa-solid fa-rotate-left"></i></button>',
       '      <button id="sanaPlayBtn" class="sana-play" title="لێدان/وەستان"><i class="fa-solid fa-play"></i></button>',
       '      <button id="sanaFwdBtn" class="sana-ico" title="١٠ چرکە پێشەوە"><i class="fa-solid fa-rotate-right"></i></button>',
+      '      <button id="sanaNextBandBtn" class="sana-ico" title="بەندی دواتر"><i class="fa-solid fa-forward-step"></i></button>',
       '    </div>',
       '    <div id="sanaStatus" class="sana-status"></div>',
       '  </div>',
@@ -138,11 +143,22 @@
 
     audio = new Audio();
     audio.preload = 'auto';
+    try {
+      var sp = parseInt(localStorage.getItem('quran_sana_speed'), 10);
+      if (sp >= 0 && sp < SPEEDS.length) speedIdx = sp;
+    } catch (e) {}
+    applySpeed();
+    audio.addEventListener('loadedmetadata', applySpeed);
+    audio.addEventListener('progress', updateBuffer);
+    audio.addEventListener('seeked', updateBuffer);
 
     el('sanaCloseBtn').addEventListener('click', close);
     el('sanaPlayBtn').addEventListener('click', toggle);
     el('sanaBackBtn').addEventListener('click', function () { seekTo(audio.currentTime - 10); });
     el('sanaFwdBtn').addEventListener('click', function () { seekTo(audio.currentTime + 10); });
+    el('sanaPrevBandBtn').addEventListener('click', function () { seekBand(-1); });
+    el('sanaNextBandBtn').addEventListener('click', function () { seekBand(1); });
+    el('sanaSpeedBtn').addEventListener('click', function () { cycleSpeed(); });
     el('sanaCalBtn').addEventListener('click', function () { el('sanaCalPanel').classList.toggle('open'); });
 
     var seek = el('sanaSeek');
@@ -357,6 +373,20 @@
     var p = hi > lo ? ((t - lo) / (hi - lo)) * 100 : 0;
     seek.style.setProperty('--p', Math.min(100, Math.max(0, p)).toFixed(2) + '%');
     el('sanaCurTime').textContent = fmt(t);
+    updateBuffer();
+  }
+
+  function updateBuffer() {
+    var seek = el('sanaSeek');
+    if (!audio || !seek) return;
+    var lo = loT(), hi = Math.max(lo + 1, hiT()), end = 0, t = audio.currentTime;
+    try {
+      for (var i = 0; i < audio.buffered.length; i++) {
+        if (audio.buffered.start(i) <= t + 0.3) end = audio.buffered.end(i);
+      }
+    } catch (e) {}
+    var bp = Math.min(100, Math.max(0, ((end - lo) / (hi - lo)) * 100));
+    seek.style.setProperty('--buf', bp.toFixed(1) + '%');
   }
 
   function checkEnd() {
@@ -388,6 +418,33 @@
   }
   function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
 
+  var SPEEDS = [0.75, 1, 1.25, 1.5];
+  var speedIdx = 1;
+  function applySpeed() {
+    if (audio) audio.playbackRate = SPEEDS[speedIdx];
+    var b = el('sanaSpeedBtn');
+    if (b) b.textContent = (SPEEDS[speedIdx] === 1 ? '1' : String(SPEEDS[speedIdx])) + '×';
+  }
+  function cycleSpeed() {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    applySpeed();
+    try { localStorage.setItem('quran_sana_speed', String(speedIdx)); } catch (e) {}
+  }
+
+  function seekBand(delta) {
+    if (!currentPart || !starts.length) return;
+    var t = audio.currentTime, idx = 0;
+    for (var i = 0; i < starts.length; i++) { if (t >= starts[i] - 0.15) idx = i; }
+    if (delta < 0 && t - starts[idx] > 2.5) {
+      // first press restarts the current band; a second press goes back one band
+    } else {
+      idx = Math.max(0, Math.min(starts.length - 1, idx + delta));
+    }
+    var wasPaused = audio.paused;
+    seekTo(starts[idx] + 0.03);
+    if (wasPaused) play();
+  }
+
   function toggle() {
     if (!audio || !currentPart) return;
     if (audio.paused) play(); else audio.pause();
@@ -417,9 +474,11 @@
   }
 
   function savePos() {
-    if (!currentPart || !audio) return;
-    try { localStorage.setItem('quran_sana_pos_' + currentPart.id, String(audio.currentTime || 0)); } catch (e) {}
+    // V3.1: every part deliberately starts from its beginning on entry.
+    // We remember only which part was last open, never a playback position.
+    if (!currentPart) return;
     try { localStorage.setItem('quran_sana_part', String(currentPart.id)); } catch (e) {}
+    try { localStorage.removeItem('quran_sana_pos_' + currentPart.id); } catch (e) {}
   }
 
   function loadPart(partId, autoplay) {
@@ -441,11 +500,9 @@
     setStatus('', false);
     renderBands();
     pendingSeek = currentPart.introEnd || 0;
-    var saved = 0;
-    try { saved = +localStorage.getItem('quran_sana_pos_' + currentPart.id) || 0; } catch (e) {}
-    if (saved > (currentPart.introEnd || 0) + 5 && saved < (currentPart.speechEnd || 1e9) - 3) pendingSeek = saved;
     setActive(0, false);
     paint(pendingSeek);
+    syncAt(pendingSeek);
     el('sanaCards').scrollTop = 0;
     audio.dataset.autoplay = wasPlaying ? '1' : '0';
     audio.src = currentPart.audio;
@@ -475,6 +532,16 @@
     modal.classList.remove('open');
     document.body.classList.remove('sana-lock');
   }
+
+  document.addEventListener('keydown', function (e) {
+    if (!modal || !modal.classList.contains('open')) return;
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.code === 'Space') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(audio.currentTime + 5); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(audio.currentTime - 5); }
+    else if (e.key === 'Escape') { close(); }
+  });
 
   window.openSanaSkalaModal = function (partId) { open(partId); };
   window.closeSanaSkalaModal = close;

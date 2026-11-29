@@ -318,10 +318,10 @@
     studios: {
       titleDe: '📖 Koran-Studios (1–4)',
       titleEn: '📖 Quran Studios (1–4)',
-      titleKu: '📖 ستۆدیۆکانی قورئان (١–٤)',
+      titleKu: '📖 ستۆدیۆکانی قورئان (١–٥)',
       subDe: 'Muṣḥaf & Lesung · Wort-für-Wort Studio · Smarte Rezitation · Tafsīr',
       subEn: 'Muṣḥaf & Reading · Word-for-Word · Smart Recitation · Tafsīr',
-      subKu: 'مەسحەف و خوێندنەوە · وشە بە وشە · دەنگی زیرەک · تەفسیر',
+      subKu: 'مەسحەف و خوێندنەوە · وشە بە وشە · دەنگی زیرەک · تەفسیر · حوجرە',
       color: '#f59e0b',
       items: [
         {
@@ -375,6 +375,19 @@
           descKu: 'تەفسیری کوردی ڕێبەر و پوختە · پەڕتووکی تەفسیری نامی (PDF) و ئەوانی تر',
           badge: 'Alle 114 Suren',
           action: "switchMainTab('tafsir')"
+        },
+        {
+          icon: 'fa-graduation-cap',
+          grad: 'linear-gradient(135deg, #10b981, #047857)',
+          glow: 'rgba(16, 185, 129, 0.4)',
+          titleDe: '5. Hujra-Unterricht',
+          titleEn: '5. Hujra Lessons',
+          titleKu: '٥. وانەکانی حوجرە',
+          descDe: 'Islamische Kurse & Lektionen der Gelehrten (Audio/Video)',
+          descEn: 'Islamic courses & lessons by the scholars (audio/video)',
+          descKu: 'وانە و دەرسە ئایینییەکان لە دەنگی مامۆستایان',
+          badge: 'مامۆستایان',
+          action: 'openHujraLessonsModal()'
         }
       ]
     },
