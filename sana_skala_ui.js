@@ -48,11 +48,6 @@
     '#sanaSkalaModal .sana-band-label:before{content:"";width:14px;height:1px;background:currentColor;opacity:.6;}',
     '#sanaSkalaModal .sana-band-text{white-space:pre-wrap;text-align:right;color:#e8e3d5;font-size:1.02rem;line-height:2.08;font-weight:500;}',
     '#sanaSkalaModal .sana-band.active .sana-band-text{color:#fbf6e9;}',
-    '#sanaSkalaModal .sana-page-link{display:block;position:relative;border-radius:12px;overflow:hidden;background:#fff;border:1px solid rgba(212,175,55,.28);box-shadow:0 6px 22px rgba(0,0,0,.28);}',
-    '#sanaSkalaModal .sana-page-img{display:block;width:100%;height:auto;aspect-ratio:849/1255;background:#f8f5ec;}',
-    '#sanaSkalaModal .sana-page-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;color:#c9a13b;font-size:.7rem;font-weight:800;}',
-    '#sanaSkalaModal .sana-page-cap span:last-child{opacity:.65;font-weight:600;}',
-    '#sanaSkalaModal .sana-band-image .sana-band-text{line-height:1.6;}',
     '#sanaSkalaModal .sana-line{display:block;border-radius:6px;padding:0 6px;margin:0 -6px;border-inline-start:2px solid transparent;transition:color .35s,background .35s,border-color .35s;}',
     '#sanaSkalaModal .sana-band.active .sana-line{color:#cfc7b2;}',
     '#sanaSkalaModal .sana-band.active .sana-line.on{color:#fff1c9;border-inline-start-color:rgba(212,175,55,.9);text-shadow:0 0 16px rgba(212,175,55,.22);}',
@@ -91,7 +86,7 @@
     '#sanaSkalaModal .sana-cal button{flex:1;border-radius:10px;padding:8px;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8e2d2;}',
     '#sanaSkalaModal .sana-cal button.primary{background:linear-gradient(135deg,#f0d383,#c9a13b);color:#1d1607;border:none;}',
     'body.sana-lock{overflow:hidden;}',
-    '@media(max-width:520px){#sanaSkalaModal .sana-chip{flex:1 1 100%;}#sanaSkalaModal .sana-sheet{width:100%;height:100%;border-radius:0;border-inline:none;}#sanaSkalaModal .sana-head{padding:14px 14px 8px;}#sanaSkalaModal .sana-page{padding:14px 12px 20px;border-radius:14px;}#sanaSkalaModal .sana-band{padding:12px 8px 12px 6px;}#sanaSkalaModal .sana-band-text{font-size:.98rem;line-height:2;}#sanaSkalaModal .sana-player{padding:8px 12px calc(10px + env(safe-area-inset-bottom));}#sanaSkalaModal .sana-play{width:54px;height:54px;}}'
+    '@media(max-width:520px){#sanaSkalaModal .sana-chips{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:2px 16px 12px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(212,175,55,.35) transparent;-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent);}#sanaSkalaModal .sana-chip{flex:0 0 auto;max-width:84vw;scroll-snap-align:center;}#sanaSkalaModal .sana-sheet{width:100%;height:100%;border-radius:0;border-inline:none;}#sanaSkalaModal .sana-head{padding:14px 14px 8px;}#sanaSkalaModal .sana-page{padding:14px 12px 20px;border-radius:14px;}#sanaSkalaModal .sana-band{padding:12px 8px 12px 6px;}#sanaSkalaModal .sana-band-text{font-size:.98rem;line-height:2;}#sanaSkalaModal .sana-player{padding:8px 12px calc(10px + env(safe-area-inset-bottom));}#sanaSkalaModal .sana-play{width:54px;height:54px;}}'
   ].join('');
 
   function injectStyles() {
@@ -279,7 +274,7 @@
       var time = starts[i] || 0;
       return '<section class="sana-band" data-i="' + i + '" data-start="' + Math.round(time * 1000) + '">' +
         '<div class="sana-band-label">' + esc(c.label) + '</div>' +
-        (c.image ? '<div class="sana-band-text sana-band-image"><a class="sana-page-link" href="' + esc(c.image) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img class="sana-page-img" src="' + esc(c.image) + '" alt="' + esc(c.label) + '" loading="eager" decoding="async"></a><div class="sana-page-cap"><span>' + esc(c.label) + '</span><span>کرتە بکە بۆ گەورەکردن</span></div></div>' : '<div class="sana-band-text">' + String(c.text).split('\n').map(function (ln) { return '<span class="sana-line">' + esc(ln || ' ') + '</span>'; }).join('') + '</div>') + '</section>';
+        '<div class="sana-band-text">' + String(c.text).split('\n').map(function (ln) { return '<span class="sana-line">' + esc(ln || ' ') + '</span>'; }).join('') + '</div>' + '</section>';
     }).join('');
     Array.prototype.forEach.call(page.children, function (band) {
       band.addEventListener('click', function () {
