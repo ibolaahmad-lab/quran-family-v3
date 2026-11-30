@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var DATA_URL = 'mawahib_tafsir_data.js?v=v3_r40';
+  var DATA_URL = 'mawahib_tafsir_data.js?v=v3_r41';
   var M = window.MawahibReaderState = window.MawahibReaderState || {
     data: null,
     loading: null,
