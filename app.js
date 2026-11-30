@@ -1453,6 +1453,7 @@ const SUNNI_TAFSIR_INFO = {
   ar_ibnkathir: { name: 'تفسير ابن كثير', lang: 'ar', scholar: 'الحافظ ابن كثير', color: '#2563eb', icon: 'fa-solid fa-scale-balanced' },
   ar_qurtubi: { name: 'تفسير القرطبي', lang: 'ar', scholar: 'الجامع لأحكام القرآن - الإمام القرطبي', color: '#0ea5e9', icon: 'fa-solid fa-landmark' },
   ar_muyassar: { name: 'التفسير الميسر', lang: 'ar', scholar: 'مجمع الملك فهد لطباعة المصحف', color: '#10b981', icon: 'fa-solid fa-bolt' },
+  ar_mawahib: { name: 'مواهب الرحمن في تفسير القرآن', lang: 'ar', scholar: 'الشيخ عبد الكريم محمد المدرس · ٧ مجلدات', color: '#d4af37', icon: 'fa-solid fa-book-quran' },
   fa_khorramdel: { name: 'تفسیر نور (خرمدل)', lang: 'fa', scholar: 'دکتر مصطفی خرمدل', color: '#f59e0b', icon: 'fa-solid fa-sun' },
   fa_jalalayn: { name: 'تفسیر جلالین (فارسی)', lang: 'fa', scholar: 'تفسیر جلالین به زبان فارسی', color: '#d97706', icon: 'fa-solid fa-feather-pointed' },
   nami: { name: 'تەفسیری نامی (مودەڕڕیس)', lang: 'ku', scholar: 'مامۆستا مەلا عەبدولکەریمی مودەڕڕیس', color: '#a855f7', icon: 'fa-solid fa-feather-pointed' },
@@ -1545,6 +1546,11 @@ async function renderTafsirStudio() {
 
   const edition = state.tafsirEdition || 'none';
   const info = SUNNI_TAFSIR_INFO[edition] || { name: 'تەفسیر: هەڵبژاردن', scholar: '', color: '#3b82f6', icon: 'fa-solid fa-book' };
+
+  if (edition === 'ar_mawahib') {
+    await renderMawahibReader(container, info);
+    return;
+  }
 
   if (edition !== 'none') {
     container.innerHTML = `

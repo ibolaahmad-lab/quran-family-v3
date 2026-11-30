@@ -789,6 +789,10 @@ function setAppLanguage(lang) {
   if (typeof updateDashboardLabels === 'function') {
     updateDashboardLabels();
   }
+
+  try {
+    window.dispatchEvent(new CustomEvent('app-language-changed', { detail: { lang: lang } }));
+  } catch (e) {}
 }
 
 window.I18N_TRANSLATIONS = I18N_TRANSLATIONS;
