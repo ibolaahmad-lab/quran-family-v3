@@ -5,6 +5,22 @@
 (function () {
   'use strict';
 
+
+  // 0. Self-healing update: if a newer build exists on the server, wipe caches and reload once
+  (function () {
+    var BUILD = window.APP_BUILD || '';
+    if (!BUILD || !window.fetch) return;
+    fetch('build.json?_=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.v || j.v === BUILD) return;
+      if (sessionStorage.getItem('qk_force_upd') === '1') return;
+      sessionStorage.setItem('qk_force_upd', '1');
+      var jobs = [];
+      if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).catch(function () {}));
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }).catch(function () {}));
+      Promise.all(jobs).then(function () { location.reload(); }).catch(function () { location.reload(); });
+    }).catch(function () {});
+  })();
+
   // 1. Don't run if already installed / running in standalone mode
   const isStandalone = (
     window.navigator.standalone === true ||

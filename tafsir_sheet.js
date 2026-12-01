@@ -139,7 +139,7 @@
           return '<button type="button" class="tsh-tab' + (g.id === lang ? ' on' : '') + '" onclick="window.__tshLang(\'' + g.id + '\')">' + g.label + ' <i>' + nd(counts[g.id]) + '</i></button>';
         }).join('') + '</div>'
       + '<div class="tsh-body">' + body + '</div>'
-      + '<div class="tsh-ft"><span class="sum">' + nd(total.toFixed(0)) + ' ' + T('مێگا بایت', 'MB gesamt', 'MB total', 'م.ب إجمالي') + '</span>'
+      + '<div class="tsh-ft"><span class="sum">' + nd(total.toFixed(0)) + ' ' + T('مێگا بایت', 'MB gesamt', 'MB total', 'م.ب إجمالي') + ' · v3_r53</span>'
       + '<button type="button" class="tsh-no" onclick="window.closeTafsirSourcePickerModal()">\u2039 ' + T('پاشڤەگەڕان', 'Zurück', 'Back', 'رجوع') + '</button>'
       + '<button type="button" class="tsh-go" onclick="window.__tshApply()">' + T('پیشاندان', 'Anzeigen', 'Show', 'عرض') + '</button></div>'
       + '</div>';
