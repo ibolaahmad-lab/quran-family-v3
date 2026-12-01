@@ -52,6 +52,7 @@
   function toast(msg) { if (typeof window.showToast === 'function') { try { window.showToast(msg); } catch (e) {} } }
 
   var CSS = ''
+    + '.cp-fab{display:none!important}' /* removed per user request 2026-12-02 */
     + '.cp-fab{position:fixed;left:calc(100vw - 60px);bottom:92px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(212,175,55,.55);background:linear-gradient(150deg,rgba(24,32,46,.97),rgba(9,13,20,.99));box-shadow:0 10px 24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.05),0 0 0 0 rgba(212,175,55,.35);display:flex;align-items:center;justify-content:center;gap:2.5px;z-index:8200;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,box-shadow .25s ease}'
     + '.cp-fab:active{transform:scale(.94)}'
     + '.cp-fab .cp-b{width:3px;border-radius:2px;background:#d4af37;height:10px;opacity:.85;transition:height .2s ease,opacity .2s ease}'
