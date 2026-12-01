@@ -12,6 +12,12 @@
     return ku;
   }
   function isRTL() { return !(uiLang() === 'de' || uiLang() === 'en'); }
+  function nd(v) {
+    var out = String(v);
+    if (uiLang() === 'de' || uiLang() === 'en') return out;
+    var map = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
+    return out.replace(/[0-9]/g, function (d) { return map[+d]; });
+  }
 
   var LANGS = [
     { id: 'ar', label: T('عەرەبی', 'Arabisch', 'Arabic', 'عربي') },
@@ -52,9 +58,8 @@
     + '.tsh-tab.on{background:linear-gradient(135deg,#22d3ee,#0891b2);border-color:#67e8f9;color:#04141b;box-shadow:0 4px 14px rgba(34,211,238,.28)}'
     + '.tsh-body{flex:1;overflow-y:auto;padding:0 12px 6px}'
     + '.tsh-grp{font-size:.68rem;font-weight:800;color:#7dd3fc;padding:10px 4px 6px;letter-spacing:.02em}'
-    + '.tsh-row{width:100%;display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;padding:9px 10px;margin-bottom:7px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.032);text-align:right;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s}'
+    + '.tsh-row{width:100%;display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;padding:9px 10px;margin-bottom:7px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.032);text-align:right;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s}'
     + '.tsh-ov.ltr .tsh-row{text-align:left}'
-    + '.tsh-bd{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:900;color:#0b1220;background:linear-gradient(135deg,#7dd3fc,#22d3ee);box-shadow:0 3px 10px rgba(34,211,238,.22)}'
     + '.tsh-tt{min-width:0}'
     + '.tsh-tt b{display:block;font-size:.8rem;color:#eef6ff;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.tsh-tt s{display:block;text-decoration:none;font-size:.63rem;color:#8fa3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
@@ -116,9 +121,8 @@
         var ok = false;
         try { ok = !!x.has(); } catch (e) { ok = false; }
         return '<button type="button" class="tsh-row' + (x.id === state.pick ? ' on' : '') + '" onclick="window.__tshPick(\'' + x.id + '\')">'
-          + '<span class="tsh-bd">' + x.b + '</span>'
           + '<span class="tsh-tt"><b>' + x.n + '</b><s>' + x.s + '</s></span>'
-          + '<span class="tsh-st"><em>' + x.mb.toFixed(1).replace('.', T('٫', ',', '.', '٫')) + ' ' + T('مێگا', 'MB', 'MB', 'م.ب') + '</em>'
+          + '<span class="tsh-st"><em>' + nd(x.mb.toFixed(1)).replace('.', T('٫', ',', '.', '٫')) + ' ' + T('مێگا', 'MB', 'MB', 'م.ب') + '</em>'
           + (ok ? '<span class="ok"><i class="fa-solid fa-check"></i></span>' : '<span class="dl"><i class="fa-solid fa-download"></i></span>')
           + (f.indexOf(x.id) >= 0 ? '<span style="color:#fbbf24"><i class="fa-solid fa-star"></i></span>' : '')
           + '</span></button>';
@@ -129,14 +133,14 @@
     ov.className = 'tsh-ov' + (isRTL() ? '' : ' ltr');
     ov.innerHTML = '<div class="tsh" role="dialog" aria-modal="true">'
       + '<div class="tsh-hd"><i class="fa-solid fa-wand-magic-sparkles" style="color:#22d3ee"></i>'
-      + '<b>' + T('تەفسیر', 'Tafsir', 'Tafsir', 'تفسير') + ' · ' + SRC.length + ' ' + T('سەرچاوە', 'Quellen', 'sources', 'مصدر') + '</b>'
+      + '<b>' + T('تەفسیر', 'Tafsir', 'Tafsir', 'تفسير') + ' · ' + nd(SRC.length) + ' ' + T('سەرچاوە', 'Quellen', 'sources', 'مصدر') + '</b>'
       + '<button type="button" class="tsh-x" onclick="window.closeTafsirSourcePickerModal()"><i class="fa-solid fa-xmark"></i></button></div>'
       + '<div class="tsh-tabs">' + LANGS.map(function (g) {
-          return '<button type="button" class="tsh-tab' + (g.id === lang ? ' on' : '') + '" onclick="window.__tshLang(\'' + g.id + '\')">' + g.label + ' <i>' + counts[g.id] + '</i></button>';
+          return '<button type="button" class="tsh-tab' + (g.id === lang ? ' on' : '') + '" onclick="window.__tshLang(\'' + g.id + '\')">' + g.label + ' <i>' + nd(counts[g.id]) + '</i></button>';
         }).join('') + '</div>'
       + '<div class="tsh-body">' + body + '</div>'
-      + '<div class="tsh-ft"><span class="sum">' + total.toFixed(0) + ' ' + T('مێگا بایت', 'MB gesamt', 'MB total', 'م.ب إجمالي') + '</span>'
-      + '<button type="button" class="tsh-no" onclick="window.closeTafsirSourcePickerModal()">' + T('داخستن', 'Schließen', 'Close', 'إغلاق') + '</button>'
+      + '<div class="tsh-ft"><span class="sum">' + nd(total.toFixed(0)) + ' ' + T('مێگا بایت', 'MB gesamt', 'MB total', 'م.ب إجمالي') + '</span>'
+      + '<button type="button" class="tsh-no" onclick="window.closeTafsirSourcePickerModal()">\u2039 ' + T('پاشڤەگەڕان', 'Zurück', 'Back', 'رجوع') + '</button>'
       + '<button type="button" class="tsh-go" onclick="window.__tshApply()">' + T('پیشاندان', 'Anzeigen', 'Show', 'عرض') + '</button></div>'
       + '</div>';
   }

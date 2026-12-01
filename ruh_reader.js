@@ -165,7 +165,7 @@
         + ' onclick="window.rhJumpSurah(' + s.id + ')" title="' + esc(s.name || '') + '">'
         + '<b dir="rtl">' + esc(s.arabic || s.name || '') + '</b>'
         + '<s dir="auto">' + esc(s.name || '') + '</s>'
-        + '<i>' + num(s.id) + '</i>'
+        + '<i>' + num((window.TAFSIR_BOOK_INDEX && window.TAFSIR_BOOK_INDEX.ruh && window.TAFSIR_BOOK_INDEX.ruh[s.id]) ? window.TAFSIR_BOOK_INDEX.ruh[s.id][1] : s.id) + '</i>'
         + '</button>';
     }).join('');
   }
