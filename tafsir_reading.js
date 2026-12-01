@@ -70,9 +70,15 @@
     '.trMini{border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.08);border-radius:7px;color:#6ee7b7;font-size:.58rem;font-weight:800;font-family:inherit;cursor:pointer;padding:2px 7px}',
     '.trPlay{position:fixed;right:14px;left:auto;bottom:92px;z-index:8400;display:none;align-items:center;gap:7px;padding:6px;border-radius:30px;background:linear-gradient(150deg,rgba(18,24,36,.97),rgba(8,11,17,.99));border:1px solid rgba(212,175,55,.4);box-shadow:0 12px 28px rgba(0,0,0,.6)}',
     'body.tr-on-tafsir .trPlay{display:flex}',
-    'body.tr-on-tafsir .cp-fab,body.tr-on-tafsir .cp-orbit{display:none!important}',
+    'body.tr-on-tafsir .cp-fab{display:none!important}',
     '.trPlay .pp{width:40px;height:40px;border-radius:50%;border:1px solid rgba(34,211,238,.5);background:linear-gradient(150deg,rgba(34,211,238,.25),rgba(34,211,238,.07));color:#a5f3fc;display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer}',
     '.trPlay .st{width:30px;height:30px;border-radius:50%;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.12);color:#fca5a5;display:flex;align-items:center;justify-content:center;font-size:.6rem;cursor:pointer}',
+    '.trPop{position:fixed;right:14px;bottom:150px;z-index:8401;display:none;gap:8px}',
+    '.trPop.open{display:flex}',
+    '.trPop button{width:46px;height:46px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid rgba(212,175,55,.4);background:linear-gradient(150deg,rgba(20,28,40,.98),rgba(8,12,18,.99));color:#fde68a;font-size:.7rem;font-family:inherit;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.6)}',
+    '.trPop button s{text-decoration:none;font-size:.5rem;font-weight:800;color:#c9d6e3}',
+    '.trPop button.red{border-color:rgba(248,113,113,.45);color:#fca5a5}',
+    '.trPlay .mn{width:30px;height:30px;border-radius:50%;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.12);color:#fde68a;display:flex;align-items:center;justify-content:center;font-size:.66rem;cursor:pointer}',
     '.trPlay .qn{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:#e9d48a;font-size:.66rem;font-weight:800;font-family:inherit;cursor:pointer;padding:0 4px;text-align:start}',
     '.trStudy{position:fixed;inset:0;z-index:99999;background:rgba(4,8,13,.86);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
     '.trPanel{width:100%;max-width:720px;max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#0e1a27,#070d14);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:20px 20px 0 0;overflow:hidden}',
@@ -192,7 +198,16 @@
     el.id = 'trPlayBar';
     el.innerHTML = '<button type="button" class="pp" id="trPlayPP"><i class="fa-solid fa-play"></i></button>'
       + '<button type="button" class="qn" id="trPlayQari"></button>'
-      + '<button type="button" class="st" id="trPlayStop"><i class="fa-solid fa-stop"></i></button>';
+      + '<button type="button" class="st" id="trPlayStop"><i class="fa-solid fa-stop"></i></button>'
+      + '<button type="button" class="mn" id="trPlayMenu"><i class="fa-solid fa-ellipsis-vertical"></i></button>';
+    var pop = document.createElement('div');
+    pop.className = 'trPop';
+    pop.id = 'trPop';
+    pop.innerHTML = '<button type="button" data-act="pp"><i class="fa-solid fa-play"></i><s>' + T('پێدان', 'Play', 'Play', 'تشغيل') + '</s></button>'
+      + '<button type="button" data-act="qari"><i class="fa-solid fa-user"></i><s>' + T('قاری', 'Qari', 'Reciter', 'القارئ') + '</s></button>'
+      + '<button type="button" data-act="dl"><i class="fa-solid fa-download"></i><s>' + T('داگرتن', 'Laden', 'Download', 'تنزيل') + '</s></button>'
+      + '<button type="button" data-act="x" class="red"><i class="fa-solid fa-xmark"></i><s>' + T('داخستن', 'Zu', 'Close', 'إغلاق') + '</s></button>';
+    document.body.appendChild(pop);
     document.body.appendChild(el);
     el.querySelector('#trPlayPP').addEventListener('click', function () {
       var a = audioEl();
@@ -214,6 +229,35 @@
       var ed = (window.state && state.tafsirEdition) || 'nami';
       MODE[ed] = (MODE[ed] === 'index') ? 'text' : 'index';
       window.renderTafsirStudio();
+    });
+    el.querySelector('#trPlayMenu').addEventListener('click', function () {
+      var p = document.getElementById('trPop');
+      if (p) p.classList.toggle('open');
+    });
+    document.getElementById('trPop').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      var pop2 = document.getElementById('trPop');
+      if (act === 'x') { pop2.classList.remove('open'); return; }
+      if (act === 'pp') { var pp = document.getElementById('trPlayPP'); if (pp) pp.click(); pop2.classList.remove('open'); return; }
+      if (act === 'qari') { pop2.classList.remove('open'); if (window.CornerPlayer && window.CornerPlayer.openReciters) window.CornerPlayer.openReciters(); return; }
+      if (act === 'dl') {
+        pop2.classList.remove('open');
+        var sel = document.getElementById('settingsOfflineQariSelect');
+        var scope = document.getElementById('settingsOfflineScopeSelect');
+        var st2 = window.state || {};
+        if (sel && scope && typeof window.startOfflineQariDownload === 'function') {
+          var q = st2.qari || 'Alafasy_128kbps';
+          sel.value = q; scope.value = 'current';
+          st2.currentSurah = st2.currentSurah || st2.tafsirSurah || 1;
+          try { window.startOfflineQariDownload(); } catch (e) {}
+          if (typeof window.showToast === 'function') window.showToast(T('داگرتن دەستی پێکرد', 'Download gestartet', 'Download started', 'بدأ التنزيل'));
+        } else if (typeof window.showToast === 'function') {
+          window.showToast(T('داگرتن بەردەست نییە', 'Download nicht verfügbar', 'Download unavailable', 'التنزيل غير متاح'));
+        }
+        return;
+      }
     });
     el.querySelector('#trPlayQari').addEventListener('click', function () {
       if (window.CornerPlayer && window.CornerPlayer.openReciters) window.CornerPlayer.openReciters();
