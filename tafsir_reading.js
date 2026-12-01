@@ -60,6 +60,14 @@
     '.trT{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}',
     '.trT b{font-size:.78rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
     '.trT s{text-decoration:none;font-size:.62rem;color:#93a3b8}',
+    '.trRing{position:relative;width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border:0;background:transparent;padding:0;cursor:pointer}',
+    '.trRing svg{position:absolute;inset:0;transform:rotate(-90deg);width:46px;height:46px}',
+    '.trRing .tk{fill:none;stroke:rgba(255,255,255,.13);stroke-width:3}',
+    '.trRing .pg{fill:none;stroke:#22d3ee;stroke-width:3;stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:138;transition:stroke-dashoffset .25s linear}',
+    '.trRing .knob{position:relative;z-index:2;width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,rgba(34,211,238,.28),rgba(34,211,238,.08));border:1px solid rgba(34,211,238,.45);display:grid;place-items:center;color:#a5f3fc;font-size:.8rem}',
+    '.trRing.playing .pg{stroke:#fbbf24}',
+    '.trRing.playing .knob{background:linear-gradient(150deg,rgba(251,191,36,.3),rgba(251,191,36,.08));border-color:rgba(251,191,36,.5);color:#fde68a}',
+    '.trSpd{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c7d5e3;font-size:.6rem;font-weight:800;border-radius:7px;padding:2px 7px;font-family:inherit;cursor:pointer}',
     '.trIco{width:30px;height:30px;flex:0 0 auto;border-radius:9px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.14);color:#fde68a;font-size:.72rem;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '.trAya{direction:rtl;font-family:var(--quran-font,serif);font-size:1.5rem;line-height:2;color:#fef08a;text-align:center;padding:6px 2px 10px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}',
     '.trBar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:9px 0 8px;flex-wrap:wrap}',
@@ -174,6 +182,31 @@
     return null;
   }
 
+  function audioEl() { return window.mainQuranAudio || document.querySelector('audio'); }
+  function startRingPoll() {
+    if (window.__trPoll) return;
+    window.__trPoll = setInterval(function () {
+      var au = audioEl();
+      var cards = document.querySelectorAll('.trRing');
+      if (!cards.length) return;
+      var playing = window.__trPlaying || 0;
+      var dur = (au && isFinite(au.duration) && au.duration > 0) ? au.duration : 0;
+      var cur = (au && isFinite(au.currentTime)) ? au.currentTime : 0;
+      var pct = (dur && playing) ? Math.min(1, cur / dur) : 0;
+      var isP = !!(au && !au.paused && !au.ended && au.readyState > 2);
+      for (var i = 0; i < cards.length; i++) {
+        var el = cards[i];
+        var n = +el.getAttribute('data-ring');
+        var arc = el.querySelector('[data-pg]');
+        var knob = el.querySelector('.knob i');
+        var on = (n === playing);
+        el.classList.toggle('playing', on && isP);
+        if (arc) arc.style.strokeDashoffset = String(138 - 138 * (on ? pct : 0));
+        if (knob) knob.className = (on && isP) ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+      }
+    }, 350);
+  }
+
   function cardHtml(edition, info, surah, verse, data) {
     var page = data && data.p ? '<i>' + T('ص', 'S.', 'p.', 'ص') + ' ' + nd(data.p) + '</i>' : '';
     var vol = data && data.v ? '<i>' + T('ج', 'Bd.', 'vol.', 'ج') + ' ' + nd(data.v) + '</i>' : '';
@@ -182,11 +215,15 @@
     return '<article class="trCard" id="tafsir-card-' + surah + '-' + verse.num + '" data-ayah="' + verse.num + '">'
       + '<div class="trHead"><span class="trNum">' + nd(verse.num) + '</span>'
       + '<div class="trT"><b>' + esc(surahName(surah)) + '</b><s>' + T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(verse.num) + '</s></div>'
-      + '<button type="button" class="trIco" data-play="' + verse.num + '" title="' + T('گوێگرتن', 'Anhören', 'Listen', 'سماع') + '"><i class="fa-solid fa-volume-high"></i></button>'
+      + '<button type="button" class="trRing" data-ring="' + verse.num + '" title="' + T('گوێگرتن', 'Anhören', 'Listen', 'سماع') + '">'
+      + '<svg viewBox="0 0 46 46"><circle class="tk" cx="23" cy="23" r="21"></circle>'
+      + '<circle class="pg" cx="23" cy="23" r="21" data-pg="' + verse.num + '"></circle></svg>'
+      + '<span class="knob"><i class="fa-solid fa-play"></i></span></button>'
       + '<button type="button" class="trIco" data-star="' + verse.num + '" title="' + T('نیشانکردن', 'Merken', 'Save', 'حفظ') + '"><i class="fa-regular fa-star"></i></button></div>'
       + '<div class="trAya" data-play="' + verse.num + '">﴿ ' + esc(verse.ar || '') + ' ﴾</div>'
       + '<div class="trBar"><span class="trMeta"><i>' + T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(verse.num) + '</i>' + page + vol + '</span>'
-      + '<span class="trOff">✓ ' + T('ئۆفلاین', 'Offline', 'Offline', 'دون اتصال') + '</span></div>'
+      + '<span style="display:flex;align-items:center;gap:5px"><span class="trOff">✓ ' + T('ئۆفلاین', 'Offline', 'Offline', 'دون اتصال') + '</span>'
+      + '<button type="button" class="trSpd" data-spd="1">١×</button></span></div>'
       + '<div class="trSrc"><b>✦ ' + esc(info.name || '') + '</b><s>' + esc(info.scholar || '') + '</s></div>'
       + (body ? '<div class="trTxt' + (long ? ' clip' : '') + '">' + body + '</div>' : '<div class="trTxt"><p>' + T('بۆ ئەم ئایەتە دەق نەدۆزرایەوە.', 'Für diesen Vers wurde kein Text gefunden.', 'No text found for this ayah.', 'لم يُعثر على نص لهذه الآية.') + '</p></div>')
       + (long ? '<button type="button" class="trMore" data-more="' + verse.num + '">' + T('ادامە', 'Weiterlesen', 'Continue', 'المزيد') + ' ▾</button>' : '')
@@ -243,12 +280,36 @@
     }
     container.innerHTML = parts.join('');
     container.dataset.trEdition = edition;
+    startRingPoll();
     var dataCache = {};
     container.addEventListener('click', async function (ev) {
       var more = ev.target.closest('[data-more]');
       var play = ev.target.closest('[data-play]');
       var star = ev.target.closest('[data-star]');
       var pdf = ev.target.closest('[data-pdf]');
+      var ring = ev.target.closest('[data-ring]');
+      var spd = ev.target.closest('[data-spd]');
+      if (spd) {
+        var rates = [1, 1.25, 1.5, 0.75];
+        var cur = parseFloat(spd.getAttribute('data-spd')) || 1;
+        var next = rates[(rates.indexOf(cur) + 1) % rates.length];
+        spd.setAttribute('data-spd', String(next));
+        spd.textContent = nd(String(next).replace('.', ',')) + '×';
+        var au = audioEl(); if (au) { au.playbackRate = next; }
+        return;
+      }
+      if (ring) {
+        var rn = +ring.getAttribute('data-ring');
+        if (window.__trPlaying === rn) {
+          var au2 = audioEl();
+          if (au2) { if (au2.paused) au2.play().catch(function(){}); else au2.pause(); }
+        } else {
+          window.__trPlaying = rn;
+          if (typeof window.playSingleTafsirAyah === 'function') window.playSingleTafsirAyah(surah, rn);
+          setTimeout(startRingPoll, 300);
+        }
+        return;
+      }
       if (more) {
         var n = +more.getAttribute('data-more');
         if (!dataCache[n]) dataCache[n] = await dataFor(edition, surah, n);
