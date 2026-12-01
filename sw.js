@@ -3,7 +3,7 @@
 //   1. Only requests inside this app's own folder are handled.
 //   2. Only V3 caches are created or purged. V1/V2 caches are never touched.
 const APP_ROOT = new URL('./', self.location).pathname; // e.g. /quran-v3/ or /
-const CACHE_NAME = 'quran-karim-v3-cache-v3_r41';
+const CACHE_NAME = 'quran-karim-v3-cache-v3_r49';
 const V3_PREFIX = 'quran-karim-v3-cache-';
 const PRECACHE_ASSETS = [
   './',
@@ -18,7 +18,10 @@ const PRECACHE_ASSETS = [
   './word_by_word_data.js',
   './tafsir_data.js',
   './tafsir_data_offline.js',
-  './mawahib_reader.js?v=v3_r41',
+  './mawahib_reader.js?v=v3_r49',
+  './ruh_reader.js?v=v3_r49',
+  './nami_reader.js?v=v3_r49',
+  './corner_player.js?v=v3_r49',
   './quran_kurdish_tafsir.js',
   './pdf.min.js',
   './pdf.worker.min.js',
@@ -32,8 +35,8 @@ const PRECACHE_ASSETS = [
   './tafsir_nami_audio_data.js?v=v3_r41',
   './sana_skala_data.js?v=v3_r41',
   './sana_skala_ui.js?v=v3_r41',
-  './app.js?v=v3_r41',
-  './app_ultimate_extensions.js?v=v3_r41',
+  './app.js?v=v3_r48',
+  './app_ultimate_extensions.js?v=v3_r48',
   './dalail_chapters_data.js',
   './burda_chapters_data.js',
   './dalail_burda_tajweed_data.js',
@@ -41,11 +44,13 @@ const PRECACHE_ASSETS = [
   './asmaa_allah_data.js',
   './hujra_lessons_data.js?v=v3_r41',
   './hujra_lessons_engine.js?v=v3_r41',
-  './app_v4_master_overhaul.js?v=v3_r41',
+  './app_v4_master_overhaul.js?v=v3_r48',
   './murajaa_features_engine.js?v=v3_r41',
   './pwa_installer.js?v=v3_r41',
   './v3_enhancements.js?v=v3_r41',
-  './v3_l10n_runtime.js?v=v3_r41',
+  './v3_l10n_runtime.js?v=v3_r48',
+  './tafsir_nami_text_data.js?v=v3_r42',
+  './nami_tafsir_sync.js?v=v3_r42',
   './v3_ku_data_bridge.js?v=v3_r41',
   './UthmanicHafs1Ver18.woff2',
   './uthmanic_hafs.woff2',

@@ -1,26 +1,20 @@
-/* Mawahib al-Rahman fi Tafsir al-Quran — exact DOCX text reader
-   Source: 7 volumes supplied by the user (DOCX). Text is shown verbatim,
-   with the printed page numbers preserved. No per-ayah rewriting. */
+/* Mawahib al-Rahman fi Tafsir al-Quran — unified book reader (v3_r44)
+   Tabs (text / index / search), surah NAMES instead of numbers,
+   right-to-left page turning, page slider and a clear back affordance.
+   Text verbatim from the DOCX volumes; printed page numbers kept. */
 (function () {
   'use strict';
 
-  var DATA_URL = 'mawahib_tafsir_data.js?v=v3_r41';
-  var M = window.MawahibReaderState = window.MawahibReaderState || {
-    data: null,
-    loading: null,
-    vol: 0,
-    pi: 0,
-    currentSurah: null,
-    pendingSurah: null,
-    normCache: null
-  };
+  var DATA_URL = 'mawahib_tafsir_data.js?v=v3_r44';
+  var M = window.MawahibReaderState = window.MawahibReaderState || { data: null, loading: null, vol: 0, pi: 0, currentSurah: null, pendingSurah: null, normCache: null, tab: 'text', container: null };
+
+  var CSS = ".mw{--a:#d4af37;--a2:#f0d67a;direction:rtl;text-align:right;color:#e8eef7;background:linear-gradient(165deg,rgba(16,24,36,.98),rgba(7,11,18,.99));border:1px solid rgba(212,175,55,.32);border-radius:20px;box-shadow:0 18px 44px rgba(0,0,0,.5);overflow:hidden;display:flex;flex-direction:column;}\n.mw.ltr{direction:ltr;text-align:left;}\n.mw-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(212,175,55,.08),transparent);}\n.mw-ttl{flex:1;min-width:0;}\n.mw-ttl b{display:block;font-size:1rem;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n.mw-ttl small{display:block;font-size:.72rem;color:#94a3b8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n.mw-x{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.14);color:#fca5a5;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:transform .15s,background .15s;}\n.mw-x:hover{background:rgba(239,68,68,.24);}\n.mw-x:active{transform:scale(.94);}\n.mw-tabs{display:flex;gap:6px;padding:10px 12px 0;}\n.mw-tab{flex:1;min-height:40px;border-radius:12px 12px 0 0;border:1px solid transparent;border-bottom:none;background:rgba(255,255,255,.04);color:#94a3b8;font-family:inherit;font-size:.84rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .18s,color .18s;}\n.mw-tab.on{background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.06));border-color:rgba(212,175,55,.45);color:#fde68a;}\n.mw-panes{position:relative;flex:1;min-height:0;border-top:1px solid rgba(212,175,55,.35);}\n.mw-pane{display:none;padding:12px;max-height:56vh;overflow:auto;}\n.mw-pane.on{display:block;animation:mwIn .18s ease;}\n@keyframes mwIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}\n.mw-volrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}\n.mw-vol{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#cbd5e1;font-family:inherit;font-size:.8rem;font-weight:800;cursor:pointer;}\n.mw-vol.on{background:rgba(212,175,55,.22);border-color:rgba(212,175,55,.75);color:#fde68a;}\n.mw-srch{width:100%;box-sizing:border-box;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.16);border-radius:12px;color:#f8fafc;font-family:inherit;font-size:.86rem;padding:10px 12px;outline:none;margin-bottom:10px;}\n.mw-srch:focus{border-color:rgba(212,175,55,.7);}\n.mw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;}\n.mw-s{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#e2e8f0;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s;text-align:inherit;}\n.mw-s:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.35);}\n.mw-s b{font-family:\"Amiri\",\"Scheherazade New\",serif;font-size:1.02rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}\n.mw-s s{text-decoration:none;margin-inline-start:auto;font-size:.68rem;color:#7f8fa4;white-space:nowrap;}\n.mw-s.on{background:linear-gradient(135deg,rgba(212,175,55,.3),rgba(212,175,55,.12));border-color:rgba(212,175,55,.85);color:#fff;}\n.mw-s.on s{color:#fde68a;}\n.mw-s:disabled{opacity:.4;cursor:not-allowed;}\n.mw-p{font-family:\"Amiri\",\"Scheherazade New\",\"Traditional Arabic\",serif;font-size:1.18rem;line-height:2.15;color:#f8fafc;margin:0 0 14px;text-align:justify;}\n.mw-p.head{color:#fbbf24;font-weight:900;font-size:1.24rem;border-inline-start:3px solid rgba(212,175,55,.7);padding-inline-start:10px;text-align:start;}\n.mw-p.ayah{color:#fef3c7;}\n.mw-results{display:flex;flex-direction:column;gap:6px;}\n.mw-res{text-align:start;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#dbe3ee;border-radius:10px;padding:9px 11px;font-size:.84rem;line-height:1.7;cursor:pointer;font-family:inherit;}\n.mw-res:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.35);}\n.mw-res b{color:#fde68a;font-weight:800;}\n.mw-res mark{background:rgba(212,175,55,.35);color:#fff;border-radius:3px;padding:0 2px;}\n.mw-notice{border-radius:10px;padding:8px 10px;font-size:.8rem;line-height:1.7;margin:0 0 10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fcd34d;}\n.mw-notice.err{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.4);color:#fca5a5;}\n.mw-page{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.12);}\n.mw-rangebar{padding:6px 14px 2px;border-top:1px solid rgba(255,255,255,.07);background:rgba(0,0,0,.22);}\n.mw-range{width:100%;accent-color:#d4af37;height:24px;cursor:pointer;}\n.mw-ends{display:flex;justify-content:space-between;font-size:.68rem;color:#7f8fa4;margin-top:-6px;padding-bottom:4px;}\n.mw-jump{display:flex;gap:6px;align-items:center;margin-top:8px;}\n.mw-jump input{flex:1;min-width:0;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.16);border-radius:10px;color:#f8fafc;font-family:inherit;font-size:.9rem;padding:9px;text-align:center;outline:none;}\n.mw-jump button{min-height:44px;padding:0 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#d4af37,#a17c1f);color:#141008;font-family:inherit;font-weight:900;font-size:.86rem;cursor:pointer;}\n.mw-nav{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2);}\n.mw-nav.dl{direction:ltr;}\n.mw-arrow{min-height:44px;min-width:44px;flex:0 0 auto;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e2e8f0;font-family:inherit;font-size:.84rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;}\n.mw-arrow:hover{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.5);color:#fde68a;}\n.mw-arrow:disabled{opacity:.35;cursor:not-allowed;}\n.mw-pos{flex:1;text-align:center;font-size:.84rem;font-weight:900;color:#fde68a;white-space:nowrap;}\n.mw-back{margin:0 12px 12px;min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#e2e8f0;font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}\n.mw-back:hover{background:rgba(212,175,55,.14);border-color:rgba(212,175,55,.5);color:#fde68a;}\n.mw-load{text-align:center;padding:44px 18px;color:#fde68a;}\n.mw-load i{font-size:2rem;margin-bottom:10px;display:block;}\n@media(max-width:640px){.mw-grid{grid-template-columns:repeat(2,1fr);}.mw-pane{max-height:none;}.mw-p{font-size:1.08rem;}.mw-hd{padding:10px 11px;}}";
 
   function uiLang() {
-    try {
-      return window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku';
-    } catch (e) { return 'ku'; }
+    try { return window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku'; }
+    catch (e) { return 'ku'; }
   }
-
+  function isRTL() { var l = uiLang(); return l === 'ku' || l === 'ar'; }
   function T(ku, de, en, ar) {
     var l = uiLang();
     if (l === 'ar') return ar;
@@ -28,158 +22,175 @@
     if (l === 'de') return de;
     return ku;
   }
-
+  var AR_D = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+  function num(n) {
+    var s = String(n == null ? '' : n);
+    var l = uiLang();
+    if (l === 'de' || l === 'en') return s;
+    return s.replace(/[0-9]/g, function (d) { return AR_D.charAt(+d); });
+  }
   function norm(s) {
     return String(s || '')
       .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
-      .replace(/[أإآٱ]/g, 'ا')
-      .replace(/ى/g, 'ي')
-      .replace(/ة/g, 'ه')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
       .replace(/[\u060C\u061B\u061F\u066A-\u066D]/g, ' ')
       .replace(/[^\u0600-\u06FF\s]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
-
   function esc(s) {
     return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function surahMeta(id) {
+    if (typeof ALL_114_SURAHS === 'undefined') return null;
+    return ALL_114_SURAHS.filter(function (s) { return s.id === id; })[0] || null;
   }
 
   function injectStyles() {
-    if (document.getElementById('mawahibReaderStyles')) return;
+    if (document.getElementById('mwStyles')) return;
     var st = document.createElement('style');
-    st.id = 'mawahibReaderStyles';
-    st.textContent = [
-      '.mawahib-reader{direction:rtl;text-align:right;background:linear-gradient(165deg,rgba(16,28,42,.98),rgba(7,13,20,.99));border:1.4px solid rgba(212,175,55,.38);border-radius:20px;padding:14px;box-shadow:0 18px 44px rgba(0,0,0,.55);color:#e5e7eb;}',
-      '.mawahib-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.09);padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap;}',
-      '.mawahib-head-main{display:flex;align-items:center;gap:10px;min-width:0;}',
-      '.mawahib-orb{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d4af37,#8a6d1d);color:#111827;font-size:1.05rem;flex:0 0 auto;box-shadow:0 6px 16px rgba(212,175,55,.25);}',
-      '.mawahib-title{font-weight:900;font-size:1rem;color:#fff;line-height:1.5;}',
-      '.mawahib-sub{font-size:.7rem;color:#9ca3af;margin-top:2px;line-height:1.6;}',
-      '.mawahib-close{border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.12);color:#fca5a5;border-radius:10px;padding:6px 10px;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap;}',
-      '.mawahib-close:hover{background:rgba(239,68,68,.22);}',
-      '.mawahib-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px;}',
-      '.mawahib-field{display:flex;flex-direction:column;gap:3px;font-size:.66rem;color:#94a3b8;font-weight:700;min-width:0;max-width:100%;flex:1 1 140px;}',
-      '.mawahib-field select,.mawahib-field input{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#f8fafc;padding:6px 8px;font-size:.76rem;outline:none;max-width:100%;box-sizing:border-box;}',
-      '.mawahib-field select:focus,.mawahib-field input:focus{border-color:rgba(212,175,55,.65);}',
-      '.mawahib-pager{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}',
-      '.mawahib-btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#e5e7eb;border-radius:9px;padding:6px 9px;font-size:.72rem;font-weight:800;cursor:pointer;white-space:nowrap;}',
-      '.mawahib-btn:hover{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.45);color:#fde68a;}',
-      '.mawahib-btn:disabled{opacity:.4;cursor:not-allowed;}',
-      '.mawahib-pageinput{width:62px;text-align:center;}',
-      '.mawahib-searchrow{display:flex;gap:6px;margin:6px 0 4px;}',
-      '.mawahib-searchrow input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#f8fafc;padding:7px 10px;font-size:.78rem;outline:none;}',
-      '.mawahib-searchrow input:focus{border-color:rgba(212,175,55,.65);}',
-      '.mawahib-searchrow button{border:0;border-radius:10px;padding:7px 12px;background:linear-gradient(135deg,#d4af37,#a17c1f);color:#111827;font-weight:900;font-size:.76rem;cursor:pointer;white-space:nowrap;}',
-      '.mawahib-notice{border-radius:10px;padding:7px 9px;font-size:.72rem;line-height:1.7;margin:5px 0;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fcd34d;}',
-      '.mawahib-notice.err{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.4);color:#fca5a5;}',
-      '.mawahib-results{display:flex;flex-direction:column;gap:4px;margin:6px 0;max-height:220px;overflow:auto;}',
-      '.mawahib-result{text-align:right;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#d1d5db;border-radius:8px;padding:6px 8px;font-size:.72rem;line-height:1.6;cursor:pointer;}',
-      '.mawahib-result:hover{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.35);}',
-      '.mawahib-pagebar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);}',
-      '.mawahib-pagelabel{font-size:.73rem;font-weight:900;color:#fde68a;}',
-      '.mawahib-volmeta{font-size:.68rem;color:#94a3b8;}',
-      '.mawahib-body{max-height:62vh;overflow:auto;padding:4px 2px 10px;scroll-behavior:smooth;}',
-      '.mawahib-p{font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;font-size:1.16rem;line-height:2.15;color:#f8fafc;margin:0 0 14px;text-align:justify;}',
-      '.mawahib-heading{color:#fbbf24;font-weight:900;font-size:1.22rem;border-right:3px solid rgba(212,175,55,.7);padding-right:9px;text-align:right;}',
-      '.mawahib-ayah{color:#fef3c7;}',
-      '.mawahib-foot{margin-top:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:8px;font-size:.66rem;color:#94a3b8;line-height:1.8;}',
-      '.mawahib-loading{text-align:center;padding:42px 16px;color:#fde68a;}',
-      '.mawahib-loading i{font-size:2rem;margin-bottom:10px;}',
-      '@media(max-width:640px){.mawahib-reader{padding:11px;border-radius:16px;}.mawahib-body{max-height:none;}.mawahib-p{font-size:1.08rem;}.mawahib-title{font-size:.92rem;}}'
-    ].join('');
+    st.id = 'mwStyles';
+    st.textContent = CSS;
     document.head.appendChild(st);
   }
 
   function loadData() {
-    if (window.MAWAHIB_TAFSIR) {
-      M.data = window.MAWAHIB_TAFSIR;
-      return Promise.resolve(M.data);
-    }
+    if (window.MAWAHIB_TAFSIR) { M.data = window.MAWAHIB_TAFSIR; return Promise.resolve(M.data); }
     if (M.loading) return M.loading;
     M.loading = new Promise(function (resolve, reject) {
       var s = document.createElement('script');
       s.src = DATA_URL;
       s.async = true;
       s.onload = function () {
-        if (window.MAWAHIB_TAFSIR) {
-          M.data = window.MAWAHIB_TAFSIR;
-          resolve(M.data);
-        } else {
-          reject(new Error('MAWAHIB data missing after load'));
-        }
+        if (window.MAWAHIB_TAFSIR) { M.data = window.MAWAHIB_TAFSIR; resolve(M.data); }
+        else reject(new Error('MAWAHIB data missing after load'));
       };
-      s.onerror = function () {
-        reject(new Error('Unable to load MAWAHIB data'));
-      };
+      s.onerror = function () { reject(new Error('Unable to load MAWAHIB data')); };
       document.head.appendChild(s);
     });
     return M.loading;
   }
 
-  function surahMeta(id) {
-    if (typeof ALL_114_SURAHS === 'undefined') return null;
-    return ALL_114_SURAHS.find(function (s) { return s.id === id; }) || null;
-  }
-
   function jumpToSurah(id) {
-    var data = M.data;
-    if (!data) return false;
-    var x = data.surahIndex[String(id)];
+    if (!M.data) return false;
+    var x = M.data.surahIndex[String(id)];
     if (!x) return false;
-    M.vol = x[0] - 1;
-    M.pi = x[1];
-    M.currentSurah = id;
-    M.pendingSurah = id;
+    M.vol = x[0] - 1; M.pi = x[1]; M.currentSurah = id; M.pendingSurah = id;
     return true;
   }
 
-  function fillSelects() {
-    var surahSel = document.getElementById('mawahibSurahSelect');
-    if (surahSel && typeof ALL_114_SURAHS !== 'undefined') {
-      surahSel.innerHTML = '';
-      ALL_114_SURAHS.forEach(function (s) {
-        var o = document.createElement('option');
-        o.value = String(s.id);
-        o.textContent = s.id + '. ' + s.name + ' — ' + s.arabic;
-        surahSel.appendChild(o);
-      });
-      if (M.currentSurah) surahSel.value = String(M.currentSurah);
-    }
-    var volSel = document.getElementById('mawahibVolumeSelect');
-    if (volSel && M.data) {
-      volSel.innerHTML = '';
-      M.data.volumes.forEach(function (v, i) {
-        var o = document.createElement('option');
-        o.value = String(i);
-        o.textContent = v.label + ' (' + v.pages.length + ')';
-        volSel.appendChild(o);
-      });
-      volSel.value = String(M.vol);
-    }
-  }
-
-  function showNotice(text, isError) {
-    var n = document.getElementById('mawahibNotice');
-    if (!n) return;
-    n.textContent = text || '';
-    n.dir = 'auto';
-    n.className = 'mawahib-notice' + (isError ? ' err' : '');
-    n.style.display = text ? 'block' : 'none';
-  }
-
   function pageNorm(v, pi) {
-    if (!M.normCache) M.normCache = {};
+    M.normCache = M.normCache || {};
     var key = v + ':' + pi;
     if (M.normCache[key]) return M.normCache[key];
-    var pg = M.data.volumes[v].pages[pi];
-    var txt = norm(pg.paras.join(' '));
+    var txt = norm(M.data.volumes[v].pages[pi].paras.join(' '));
     M.normCache[key] = txt;
     return txt;
+  }
+
+  function surahPage(id) {
+    if (!M.data) return null;
+    var x = M.data.surahIndex[String(id)];
+    if (!x) return null;
+    var pg = M.data.volumes[x[0] - 1] && M.data.volumes[x[0] - 1].pages[x[1]];
+    return pg ? pg.p : null;
+  }
+
+  function shell(container, info) {
+    injectStyles();
+    if (typeof window.enterBookMode === 'function') window.enterBookMode(container);
+    M.container = container;
+    var meta = M.data.meta || {};
+    var title = meta.title || (info && info.name) || 'مواهب الرحمن في تفسير القرآن';
+    var sub = (meta.author || 'عبد الكريم محمد المدرس') + (meta.publisher ? ' · ' + meta.publisher : '');
+    container.innerHTML = ''
+      + '<div class="mw" id="mwRoot">'
+      +   '<div class="mw-hd">'
+      +     '<div class="mw-ttl"><b dir="auto">' + esc(title) + '</b><small dir="auto">' + esc(sub) + '</small></div>'
+      +     '<button type="button" class="mw-x" onclick="window.mwClose()" title="' + esc(T('داخستن', 'Schließen', 'Close', 'إغلاق')) + '" aria-label="' + esc(T('داخستن', 'Schließen', 'Close', 'إغلاق')) + '">✕</button>'
+      +   '</div>'
+      +   '<div class="mw-tabs" role="tablist">'
+      +     '<button type="button" class="mw-tab" id="mwTabText" onclick="window.mwTab(\'text\')"><i class="fa-solid fa-align-right"></i> ' + T('دەق', 'Text', 'Text', 'نص') + '</button>'
+      +     '<button type="button" class="mw-tab" id="mwTabIndex" onclick="window.mwTab(\'index\')"><i class="fa-solid fa-list"></i> ' + T('فهرست', 'Index', 'Index', 'فهرس') + '</button>'
+      +     '<button type="button" class="mw-tab" id="mwTabSearch" onclick="window.mwTab(\'search\')"><i class="fa-solid fa-magnifying-glass"></i> ' + T('گەڕان', 'Suche', 'Search', 'بحث') + '</button>'
+      +   '</div>'
+      +   '<div class="mw-panes">'
+      +     '<div class="mw-pane" id="mwPaneText"><div id="mwNotice" class="mw-notice" style="display:none"></div><article id="mwPageText"></article></div>'
+      +     '<div class="mw-pane" id="mwPaneIndex">'
+      +       '<div class="mw-volrow" id="mwVolRow"></div>'
+      +       '<input class="mw-srch" id="mwSurahFilter" dir="auto" type="search" placeholder="' + esc(T('گەڕان لە ناوی سورەتان...', 'Suren suchen...', 'Search surah names...', 'ابحث في أسماء السور...')) + '" oninput="window.mwFilterSurahs(this.value)">'
+      +       '<div class="mw-grid" id="mwSurahGrid"></div>'
+      +       '<div class="mw-page">'
+      +         '<div class="mw-jump">'
+      +           '<input id="mwPageInput" type="number" inputmode="numeric" min="1" onkeydown="if(event.key===\'Enter\')window.mwGoPage()">'
+      +           '<button type="button" onclick="window.mwGoPage()">' + T('چوون', 'Los', 'Go', 'انتقال') + '</button>'
+      +         '</div>'
+      +       '</div>'
+      +     '</div>'
+      +     '<div class="mw-pane" id="mwPaneSearch">'
+      +       '<input class="mw-srch" id="mwSearchInput" type="search" dir="auto" placeholder="' + esc(T('گەڕان لە دەقی کتێب...', 'Im Buchtext suchen...', 'Search the book text...', 'ابحث في نص الكتاب...')) + '" onkeydown="if(event.key===\'Enter\')window.mwSearch()">'
+      +       '<div id="mwSearchResults" class="mw-results"></div>'
+      +     '</div>'
+      +   '</div>'
+      +   '<div class="mw-rangebar">'
+      +     '<input class="mw-range" id="mwRange" type="range" min="1" max="1" step="1" oninput="window.mwSlider(this.value)">'
+      +     '<div class="mw-ends" id="mwEnds"></div>'
+      +   '</div>'
+      +   '<div class="mw-nav" id="mwNav">'
+      +     '<button type="button" class="mw-arrow" id="mwPrev" onclick="window.mwStep(-1)"><i class="fa-solid fa-chevron-right"></i> ' + T('پێشوو', 'Zurück', 'Previous', 'السابق') + '</button>'
+      +     '<span class="mw-pos" id="mwPos"></span>'
+      +     '<button type="button" class="mw-arrow" id="mwNext" onclick="window.mwStep(1)">' + T('دواتر', 'Weiter', 'Next', 'التالي') + ' <i class="fa-solid fa-chevron-left"></i></button>'
+      +   '</div>'
+      +   '<button type="button" class="mw-back" onclick="window.mwClose()"><span aria-hidden="true">‹</span> ' + T('پاشڤەگەڕان', 'Zurück', 'Back', 'رجوع') + '</button>'
+      + '</div>';
+    if (!isRTL()) document.getElementById('mwRoot').classList.add('ltr');
+    if (!isRTL()) document.getElementById('mwNav').classList.add('dl');
+    fillVolumes();
+    fillSurahs('');
+    switchTab(M.tab || 'text');
+    renderPage();
+  }
+
+  function fillVolumes() {
+    var row = document.getElementById('mwVolRow');
+    if (!row || !M.data) return;
+    row.innerHTML = M.data.volumes.map(function (v, i) {
+      return '<button type="button" class="mw-vol' + (i === M.vol ? ' on' : '') + '" onclick="window.mwVol(' + i + ')">' + T('بەرگ', 'Band', 'Vol.', 'ج') + ' ' + num(i + 1) + '</button>';
+    }).join('');
+  }
+
+  function fillSurahs(filter) {
+    var grid = document.getElementById('mwSurahGrid');
+    if (!grid || typeof ALL_114_SURAHS === 'undefined') return;
+    var q = norm(filter || '');
+    var curVol = M.vol;
+    grid.innerHTML = ALL_114_SURAHS.filter(function (s) {
+      if (!q) return true;
+      return norm(s.arabic || '').indexOf(q) >= 0 || norm(s.name || '').indexOf(q) >= 0 || String(s.id) === q;
+    }).map(function (s) {
+      var idx = M.data.surahIndex[String(s.id)];
+      var pg = idx ? surahPage(s.id) : null;
+      var inVol = idx && (idx[0] - 1) === curVol;
+      return '<button type="button" class="mw-s' + (s.id === M.currentSurah ? ' on' : '') + '"'
+        + (idx ? '' : ' disabled')
+        + ' onclick="window.mwSurah(' + s.id + ')" title="' + esc(s.name || '') + '">'
+        + '<b dir="rtl">' + esc(s.arabic || s.name || '') + '</b>'
+        + '<s>' + (pg == null ? '—' : num(pg) + (inVol ? '' : ' · ' + num(idx[0]))) + '</s>'
+        + '</button>';
+    }).join('');
+  }
+
+  function switchTab(tab) {
+    M.tab = tab;
+    ['text', 'index', 'search'].forEach(function (k) {
+      var p = document.getElementById('mwPane' + k.charAt(0).toUpperCase() + k.slice(1));
+      var b = document.getElementById('mwTab' + k.charAt(0).toUpperCase() + k.slice(1));
+      if (p) p.classList.toggle('on', k === tab);
+      if (b) b.classList.toggle('on', k === tab);
+    });
   }
 
   function renderPage() {
@@ -189,196 +200,61 @@
     if (M.pi < 0) M.pi = 0;
     if (M.pi >= vol.pages.length) M.pi = vol.pages.length - 1;
     var pg = vol.pages[M.pi];
-
-    var pl = document.getElementById('mawahibPageLabel');
-    if (pl) pl.textContent = T('پەڕە', 'Seite', 'Page', 'الصفحة') + ' ' + pg.p;
-    var vm = document.getElementById('mawahibVolMeta');
-    if (vm) vm.textContent = vol.label + (vol.edition ? ' · ' + vol.edition : '') + (vol.year ? ' · ' + vol.year : '');
-    var input = document.getElementById('mawahibPageInput');
+    var total = vol.pages.length;
+    var pos = document.getElementById('mwPos');
+    if (pos) pos.innerHTML = T('پەڕە', 'Seite', 'Page', 'صفحة') + ' ' + num(pg.p) + ' <span style="color:#7f8fa4;font-weight:700">' + T('ژ', 'von', 'of', 'من') + ' ' + num(total) + '</span>';
+    var range = document.getElementById('mwRange');
+    if (range) {
+      range.min = String(vol.pages[0].p);
+      range.max = String(vol.pages[vol.pages.length - 1].p);
+      range.value = String(pg.p);
+    }
+    var ends = document.getElementById('mwEnds');
+    if (ends) {
+      var first = num(vol.pages[0].p), last = num(vol.pages[vol.pages.length - 1].p);
+      ends.innerHTML = '<span>' + first + '</span><span>' + last + '</span>';
+    }
+    var input = document.getElementById('mwPageInput');
     if (input) input.value = String(pg.p);
-    var prev = document.getElementById('mawahibPrevBtn');
-    var next = document.getElementById('mawahibNextBtn');
+    var prev = document.getElementById('mwPrev');
+    var next = document.getElementById('mwNext');
     if (prev) prev.disabled = (M.vol === 0 && M.pi === 0);
     if (next) next.disabled = (M.vol === M.data.volumes.length - 1 && M.pi === vol.pages.length - 1);
-
-    var body = document.getElementById('mawahibPageText');
-    if (!body) return;
-    body.innerHTML = '';
-    var frag = document.createDocumentFragment();
-    pg.paras.forEach(function (text) {
-      var p = document.createElement('p');
-      var t = String(text || '').trim();
-      if (!t) return;
-      p.className = 'mawahib-p';
-      if (/^سورة\s/.test(t) && t.length < 140) p.className += ' mawahib-heading';
-      else if (t.charAt(0) === '﴿') p.className += ' mawahib-ayah';
-      p.textContent = t;
-      frag.appendChild(p);
-    });
-    body.appendChild(frag);
-
-    if (M.pendingSurah && M.pendingSurah === M.currentSurah) {
-      var heads = body.querySelectorAll('.mawahib-heading');
-      if (heads.length) {
-        try { heads[0].scrollIntoView({ block: 'center' }); } catch (e) {}
-      }
-      M.pendingSurah = null;
-    }
-  }
-
-  function renderShell(container, info) {
-    injectStyles();
-    var meta = M.data.meta || {};
-    container.innerHTML = [
-      '<div class="mawahib-reader" id="mawahibReader" dir="rtl">',
-        '<div class="mawahib-head">',
-          '<div class="mawahib-head-main">',
-            '<div class="mawahib-orb"><i class="fa-solid fa-book-quran"></i></div>',
-            '<div>',
-              '<div class="mawahib-title">' + esc(meta.title || 'مواهب الرحمن في تفسير القرآن') + '</div>',
-              '<div class="mawahib-sub" dir="auto">' + esc(meta.author || 'عبد الكريم محمد المدرس') + ' · ' + esc(meta.publisher || '') + '</div>',
-              '<div class="mawahib-sub" dir="auto">' + T('٧ مجلدات · دەقی تەواوی کتێب', '7 Bände · vollständiger Buchtext', '7 volumes · complete book text', '٧ مجلدات · النص الكامل للكتاب') + '</div>',
-            '</div>',
-          '</div>',
-          '<button type="button" class="mawahib-close" dir="auto" onclick="selectTafsirEdition(\'none\')"><i class="fa-solid fa-xmark"></i> ' + T('داخستن', 'Schließen', 'Close', 'إغلاق') + '</button>',
-        '</div>',
-        '<div class="mawahib-tools">',
-          '<label class="mawahib-field"><span dir="auto">' + T('سورت', 'Sure', 'Surah', 'السورة') + '</span><select id="mawahibSurahSelect" onchange="window.mawahibOnSurahChange(this.value)"></select></label>',
-          '<label class="mawahib-field"><span dir="auto">' + T('مجلد', 'Band', 'Volume', 'المجلد') + '</span><select id="mawahibVolumeSelect" onchange="window.mawahibOnVolumeChange(this.value)"></select></label>',
-          '<div class="mawahib-field"><span dir="auto">' + T('پەڕە', 'Seite', 'Page', 'الصفحة') + '</span><div class="mawahib-pager">',
-            '<button type="button" class="mawahib-btn" dir="auto" id="mawahibPrevBtn" onclick="window.mawahibStep(-1)">' + T('پێشوو', 'Zurück', 'Previous', 'السابق') + '</button>',
-            '<input class="mawahib-pageinput" id="mawahibPageInput" dir="ltr" type="number" inputmode="numeric" onkeydown="if(event.key===\'Enter\')window.mawahibGoPage()">',
-            '<button type="button" class="mawahib-btn" dir="auto" id="mawahibNextBtn" onclick="window.mawahibStep(1)">' + T('دواتر', 'Weiter', 'Next', 'التالي') + '</button>',
-          '</div></div>',
-        '</div>',
-        '<div class="mawahib-searchrow">',
-          '<input id="mawahibSearchInput" type="search" dir="auto" placeholder="' + T('گەڕان لە دەقی کتێب...', 'Im Buchtext suchen...', 'Search the book text...', 'ابحث في نص الكتاب...') + '" onkeydown="if(event.key===\'Enter\')window.mawahibSearch()">',
-          '<button type="button" dir="auto" onclick="window.mawahibSearch()"><i class="fa-solid fa-magnifying-glass"></i> ' + T('گەڕان', 'Suchen', 'Search', 'بحث') + '</button>',
-        '</div>',
-        '<div id="mawahibNotice" class="mawahib-notice" style="display:none"></div>',
-        '<div id="mawahibSearchResults" class="mawahib-results"></div>',
-        '<div class="mawahib-pagebar"><span class="mawahib-pagelabel" dir="auto" id="mawahibPageLabel"></span><span class="mawahib-volmeta" dir="auto" id="mawahibVolMeta"></span></div>',
-        '<article class="mawahib-body" id="mawahibPageText"></article>',
-        '<div class="mawahib-foot" dir="auto">' + T(
-          'دەق وەک خۆی لە فایلەکانی DOCX ھاتووە، بەبێ کورتکردنەوە. ژمارەکانی پەڕە ژمارەی چاپی کتێبن. سورەی ونبوو: الحج (لە فایلەکاندا نییە).',
-          'Der Text steht unverändert aus den DOCX-Dateien, ohne Kürzung. Seitenzahlen sind die Druckseiten. Fehlende Sure: Al-Hajj (in den Dateien nicht enthalten).',
-          'Text is verbatim from the DOCX files, without abridgement. Page numbers are the printed pages. Missing surah: Al-Hajj (not present in these files).',
-          'النص كما ورد في ملفات DOCX دون اختصار. أرقام الصفحات هي أرقام صفحات الطبعة. السورة غير الموجودة في الملفات: الحج.'
-        ) + '</div>',
-      '</div>'
-    ].join('');
-    fillSelects();
-    renderPage();
-  }
-
-  function renderError(container, err) {
-    injectStyles();
-    container.innerHTML = [
-      '<div class="mawahib-reader" dir="rtl">',
-        '<div class="mawahib-loading">',
-          '<i class="fa-solid fa-triangle-exclamation" style="color:#f87171"></i>',
-          '<div dir="auto" style="font-weight:900;color:#fca5a5;margin-bottom:6px">' + T('بارکردنی کتێب سەرکەوتوو نەبوو', 'Buch konnte nicht geladen werden', 'Could not load the book', 'تعذّر تحميل الكتاب') + '</div>',
-          '<div dir="auto" style="font-size:.74rem;color:#94a3b8;margin-bottom:10px">' + esc(err && err.message ? err.message : '') + '</div>',
-          '<button type="button" class="mawahib-btn" onclick="window.mawahibRetry()">' + T('دووبارە هەوڵبدەرەوە', 'Erneut versuchen', 'Try again', 'إعادة المحاولة') + '</button>',
-        '</div>',
-      '</div>'
-    ].join('');
-  }
-
-  async function renderMawahibReader(container, info) {
-    if (!container) return;
-    injectStyles();
-    container.innerHTML = '<div class="mawahib-reader" dir="rtl"><div class="mawahib-loading"><i class="fa-solid fa-spinner fa-spin"></i><div style="font-weight:800">' + T('دەقی کتێب بار دەکرێت...', 'Buchtext wird geladen...', 'Loading the book text...', 'جارٍ تحميل نص الكتاب...') + '</div><div style="font-size:.72rem;color:#94a3b8;margin-top:5px">' + esc(info && info.name ? info.name : '') + '</div></div></div>';
-    try {
-      await loadData();
-    } catch (e) {
-      renderError(container, e);
-      return;
-    }
-    var sid = (window.state && state.tafsirSurah) ? state.tafsirSurah : 1;
-    if (M.currentSurah !== sid || M.vol == null) {
-      var ok = jumpToSurah(sid);
-      if (!ok) {
-        M.vol = Math.min(4, M.data.volumes.length - 1);
-        M.pi = 0;
-        M.currentSurah = sid;
-      }
-    }
-    if (M.vol == null) { M.vol = 0; M.pi = 0; }
-    renderShell(container, info);
-    if (M.data.meta && M.data.meta.missingSurahs && M.data.meta.missingSurahs.indexOf(sid) >= 0) {
-      showNotice(T(
-        'سورەی الحج لە فایلەکانی ئەم کتێبەدا نییە. دەقی پەڕەکانی تر بەردەستە.',
-        'Sure Al-Hajj fehlt in diesen Buchdateien. Der übrige Text ist verfügbar.',
-        'Surah Al-Hajj is not present in these book files. The rest of the text is available.',
-        'سورة الحج غير موجودة في ملفات هذا الكتاب. بقية النص متاحة.'
-      ), true);
-    }
-  }
-
-  window.mawahibOnSurahChange = function (val) {
-    var id = parseInt(val, 10);
-    if (!id || !M.data) return;
-    if (!jumpToSurah(id)) {
-      var ss0 = document.getElementById('mawahibSurahSelect');
-      if (ss0) ss0.value = M.currentSurah ? String(M.currentSurah) : '';
-      showNotice(T(
-        'سورەی الحج لە فایلەکانی ئەم کتێبەدا نییە.',
-        'Sure Al-Hajj fehlt in diesen Buchdateien.',
-        'Surah Al-Hajj is not present in these book files.',
-        'سورة الحج غير موجودة في ملفات هذا الكتاب.'
-      ), true);
-      return;
-    }
-    M.normCache = M.normCache || {};
-    renderShell(document.getElementById('tafsirCardsContainer'), null);
-    showNotice('', false);
-  };
-
-  window.mawahibOnVolumeChange = function (val) {
-    var i = parseInt(val, 10);
-    if (!M.data || isNaN(i)) return;
-    M.vol = Math.max(0, Math.min(M.data.volumes.length - 1, i));
-    M.pi = 0;
-    M.currentSurah = null;
-    if (typeof ALL_114_SURAHS !== 'undefined') {
-      var first = ALL_114_SURAHS.find(function (s) {
-        var x = M.data.surahIndex[String(s.id)];
-        return x && x[0] === M.vol + 1;
+    var box = document.getElementById('mwPageText');
+    if (box) {
+      box.innerHTML = '';
+      var frag = document.createDocumentFragment();
+      pg.paras.forEach(function (text) {
+        var t = String(text || '').trim();
+        if (!t) return;
+        var el = document.createElement('p');
+        el.className = 'mw-p';
+        if (/^سورة\s/.test(t) && t.length < 140) el.className += ' head';
+        else if (t.charAt(0) === '﴿') el.className += ' ayah';
+        el.textContent = t;
+        frag.appendChild(el);
       });
-      if (first) M.pi = M.data.surahIndex[String(first.id)][1];
+      box.appendChild(frag);
     }
-    var ss = document.getElementById('mawahibSurahSelect');
-    if (ss) ss.value = '';
-    renderPage();
-    showNotice('', false);
-    var body = document.getElementById('mawahibPageText');
-    if (body) body.scrollTop = 0;
-  };
+    var sfilter = document.getElementById('mwSurahFilter');
+    if (sfilter) fillSurahs(sfilter.value);
+    fillVolumes();
+  }
 
-  window.mawahibStep = function (dir) {
-    if (!M.data) return;
-    var vol = M.data.volumes[M.vol];
-    M.pi += dir;
-    if (M.pi < 0) {
-      if (M.vol > 0) { M.vol--; M.pi = M.data.volumes[M.vol].pages.length - 1; }
-      else M.pi = 0;
-    } else if (M.pi >= vol.pages.length) {
-      if (M.vol < M.data.volumes.length - 1) { M.vol++; M.pi = 0; }
-      else M.pi = vol.pages.length - 1;
-    }
-    var vs = document.getElementById('mawahibVolumeSelect');
-    if (vs) vs.value = String(M.vol);
-    renderPage();
-  };
+  function showNotice(text, isError) {
+    var n = document.getElementById('mwNotice');
+    if (!n) return;
+    n.textContent = text || '';
+    n.dir = 'auto';
+    n.className = 'mw-notice' + (isError ? ' err' : '');
+    n.style.display = text ? 'block' : 'none';
+  }
 
-  window.mawahibGoPage = function () {
+  function goToPage(p) {
     if (!M.data) return;
-    var input = document.getElementById('mawahibPageInput');
-    var p = parseInt(input ? input.value : '', 10);
-    if (isNaN(p)) return;
     var pages = M.data.volumes[M.vol].pages;
-    var idx = pages.findIndex(function (x) { return x.p === p; });
+    var idx = -1;
+    for (var i = 0; i < pages.length; i++) { if (pages[i].p === p) { idx = i; break; } }
     if (idx < 0) {
       var best = 0, dist = Infinity;
       pages.forEach(function (x, i) {
@@ -389,63 +265,146 @@
     }
     M.pi = idx;
     renderPage();
-  };
+  }
 
-  window.mawahibSearch = function () {
+  function runSearch() {
     if (!M.data) return;
-    var input = document.getElementById('mawahibSearchInput');
-    var q = norm(input ? input.value : '');
-    var box = document.getElementById('mawahibSearchResults');
+    var input = document.getElementById('mwSearchInput');
+    var box = document.getElementById('mwSearchResults');
     if (!box) return;
+    var raw = input ? input.value.trim() : '';
+    var q = norm(raw);
     box.innerHTML = '';
     if (q.length < 3) {
-      showNotice(T('لانیکەم ٣ پیت بنووسە بۆ گەڕان.', 'Mindestens 3 Zeichen eingeben.', 'Enter at least 3 characters.', 'أدخل ٣ أحرف على الأقل للبحث.'), false);
+      box.innerHTML = '<div class="mw-notice">' + T('لانیکەم ٣ پیت بنووسە بۆ گەڕان.', 'Mindestens 3 Zeichen eingeben.', 'Enter at least 3 characters.', 'أدخل ٣ أحرف على الأقل للبحث.') + '</div>';
       return;
     }
-    showNotice('', false);
     var results = [];
     for (var vi = 0; vi < M.data.volumes.length && results.length < 30; vi++) {
       var pages = M.data.volumes[vi].pages;
       for (var pi = 0; pi < pages.length && results.length < 30; pi++) {
-        var n = pageNorm(vi, pi);
-        if (n.indexOf(q) >= 0) {
-          var raw = pages[pi].paras.join(' ');
-          var pos = raw.indexOf(q);
-          var start = Math.max(0, Math.min(raw.length - 1, pos >= 0 ? pos - 50 : 0));
-          results.push({ v: vi, pi: pi, p: pages[pi].p, snippet: raw.slice(start, start + 190) });
+        if (pageNorm(vi, pi).indexOf(q) < 0) continue;
+        var text = pages[pi].paras.join(' ');
+        var at = raw ? text.indexOf(raw) : -1;
+        var start = at > 90 ? at - 90 : 0;
+        var snip = text.slice(start, start + 200);
+        var safe;
+        if (at >= 0 && raw) {
+          var before = text.slice(start, at);
+          var mid = text.slice(at, at + raw.length);
+          var after = text.slice(at + raw.length, start + 200);
+          safe = esc(before) + '<mark>' + esc(mid) + '</mark>' + esc(after);
+        } else {
+          safe = esc(snip);
         }
+        results.push({ v: vi, pi: pi, p: pages[pi].p, html: safe });
       }
     }
     if (!results.length) {
-      showNotice(T('هیچ ئەنجامێک نەدۆزرایەوە.', 'Keine Treffer.', 'No results found.', 'لا توجد نتائج.'), false);
+      box.innerHTML = '<div class="mw-notice">' + T('هیچ ئەنجامێک نەدۆزرایەوە.', 'Keine Treffer.', 'No results found.', 'لا توجد نتائج.') + '</div>';
       return;
     }
-    results.forEach(function (r) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mawahib-result';
-      b.dir = 'auto';
-      b.textContent = M.data.volumes[r.v].label + ' · ' + T('پەڕە', 'Seite', 'Page', 'الصفحة') + ' ' + r.p + ' — ' + r.snippet;
-      b.addEventListener('click', function () {
+    box.innerHTML = results.map(function (r, i) {
+      return '<button type="button" class="mw-res" data-i="' + i + '"><b>' + T('بەرگ', 'Band', 'Vol.', 'ج') + ' ' + num(r.v + 1) + ' · ' + T('پەڕە', 'Seite', 'Page', 'صفحة') + ' ' + num(r.p) + '</b><br>' + r.html + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('.mw-res'), function (el) {
+      el.addEventListener('click', function () {
+        var r = results[+el.getAttribute('data-i')];
         M.vol = r.v; M.pi = r.pi; M.currentSurah = null;
-        var vs = document.getElementById('mawahibVolumeSelect');
-        if (vs) vs.value = String(M.vol);
-        var ss = document.getElementById('mawahibSurahSelect');
-        if (ss) ss.value = '';
-        var rb = document.getElementById('mawahibSearchResults');
-        if (rb) rb.innerHTML = '';
         renderPage();
-        var body = document.getElementById('mawahibPageText');
-        if (body) body.scrollTop = 0;
+        switchTab('text');
       });
-      box.appendChild(b);
     });
+  }
+
+  /* ---------- public handlers ---------- */
+  window.mwTab = function (t) { switchTab(t); };
+  window.mwVol = function (i) { M.vol = i; M.pi = 0; M.currentSurah = null; renderPage(); };
+  window.mwSlider = function (v) { goToPage(parseInt(v, 10)); };
+  window.mwGoPage = function () {
+    var el = document.getElementById('mwPageInput');
+    var p = el ? parseInt(el.value, 10) : NaN;
+    if (!isNaN(p)) goToPage(p);
+  };
+  window.mwStep = function (dir) {
+    if (!M.data) return;
+    var vol = M.data.volumes[M.vol];
+    if (dir > 0) {
+      if (M.pi < vol.pages.length - 1) M.pi++;
+      else if (M.vol < M.data.volumes.length - 1) { M.vol++; M.pi = 0; }
+    } else {
+      if (M.pi > 0) M.pi--;
+      else if (M.vol > 0) { M.vol--; M.pi = M.data.volumes[M.vol].pages.length - 1; }
+    }
+    M.currentSurah = null;
+    renderPage();
+    switchTab('text');
+  };
+  window.mwSurah = function (id) {
+    var meta = surahMeta(id);
+    if (!jumpToSurah(id)) {
+      showNotice(T('دەقی ئەم سورەتە لە فایلەکانی کتێبدا نییە.', 'Der Text dieser Sure fehlt in den Buchdateien.', 'This surah is not present in the book files.', 'نص هذه السورة غير موجود في ملفات الكتاب.'));
+      return;
+    }
+    showNotice('');
+    renderPage();
+    switchTab('text');
+    var root = document.getElementById('mwRoot');
+    if (root && root.scrollIntoView) root.scrollIntoView({ block: 'nearest' });
+    if (meta && window.state) window.state.tafsirSurah = id;
+  };
+  window.mwFilterSurahs = function (v) { fillSurahs(v); };
+  window.mwSearch = function () { runSearch(); };
+  window.mwClose = function () {
+    if (typeof window.exitBookMode === 'function') window.exitBookMode();
+    if (typeof window.selectTafsirEdition === 'function') window.selectTafsirEdition('none');
   };
 
+  /* legacy aliases kept for the old inline handlers */
+  window.mawahibStep = window.mwStep;
+  window.mawahibGoPage = window.mwGoPage;
+  window.mawahibSearch = window.mwSearch;
+  window.mawahibOnSurahChange = function (id) { window.mwSurah(parseInt(id, 10)); };
+  window.mawahibOnVolumeChange = function (i) { window.mwVol((parseInt(i, 10) || 1) - 1); };
+
+  /* ---------- entry ---------- */
+  function renderLoading(container, info) {
+    injectStyles();
+    container.innerHTML = '<div class="mw"><div class="mw-load"><i class="fa-solid fa-spinner fa-spin"></i><div style="font-weight:900">' + esc((info && info.name) || '') + '</div><div style="font-size:.8rem;color:#94a3b8;margin-top:6px">' + T('بارکردنی دەقی کتێب...', 'Buchtext wird geladen...', 'Loading the book text...', 'جارٍ تحميل نص الكتاب...') + '</div></div></div>';
+  }
+
+  function renderError(container, err) {
+    injectStyles();
+    container.innerHTML = '<div class="mw"><div class="mw-load">'
+      + '<i class="fa-solid fa-triangle-exclamation" style="color:#f87171"></i>'
+      + '<div style="font-weight:900;color:#fca5a5;margin-bottom:6px">' + T('بارکردنی کتێب سەرکەوتوو نەبوو', 'Buch konnte nicht geladen werden', 'Could not load the book', 'تعذّر تحميل الكتاب') + '</div>'
+      + '<div style="font-size:.78rem;color:#94a3b8;margin-bottom:12px">' + esc(err && err.message ? err.message : '') + '</div>'
+      + '<button type="button" class="mw-back" style="margin:0 auto;min-width:180px" onclick="window.mawahibRetry()">' + T('دووبارە هەوڵدان', 'Erneut versuchen', 'Retry', 'إعادة المحاولة') + '</button>'
+      + '</div></div>';
+  }
+
+  async function renderMawahibReader(container, info) {
+    if (!container) return;
+    renderLoading(container, info);
+    try {
+      await loadData();
+    } catch (e) {
+      renderError(container, e);
+      return;
+    }
+    if (window.state && state.tafsirSurah) {
+      var wanted = parseInt(state.tafsirSurah, 10);
+      if (wanted && wanted !== M.currentSurah) jumpToSurah(wanted);
+    }
+    shell(container, info);
+    if (window.state && state.tafsirSurah && !M.data.surahIndex[String(state.tafsirSurah)]) {
+      showNotice(T('دەقی ئەم سورەتە لە فایلەکانی کتێبدا نییە.', 'Der Text dieser Sure fehlt in den Buchdateien.', 'This surah is not present in the book files.', 'نص هذه السورة غير موجود في ملفات الكتاب.'));
+    }
+  }
+
   window.addEventListener('app-language-changed', function () {
-    if (window.state && state.tafsirEdition === 'ar_mawahib' && M.data) {
-      var c = document.getElementById('tafsirCardsContainer');
-      if (c && document.getElementById('mawahibReader')) renderShell(c, null);
+    if (window.state && state.tafsirEdition === 'ar_mawahib' && M.data && M.container && document.getElementById('mwRoot')) {
+      shell(M.container, null);
     }
   });
 
@@ -455,5 +414,30 @@
     if (c) renderMawahibReader(c, null);
   };
 
+  /* ---------- book mode: hide the legacy tafsir toolbar while a book shell is open ---------- */
+  var bmHidden = [];
+  window.enterBookMode = function (container) {
+    if (typeof window.exitBookMode === 'function') window.exitBookMode();
+    document.body.classList.add('book-mode');
+    var pane = document.getElementById('paneTafsir');
+    if (!pane || !container) return;
+    bmHidden = [];
+    Array.prototype.forEach.call(pane.children, function (ch) {
+      if (ch === container || ch.contains(container)) return;
+      ch.setAttribute('data-bm', ch.style.display || '');
+      ch.style.display = 'none';
+      bmHidden.push(ch);
+    });
+  };
+  window.exitBookMode = function () {
+    document.body.classList.remove('book-mode');
+    bmHidden.forEach(function (ch) {
+      ch.style.display = ch.getAttribute('data-bm') || '';
+      ch.removeAttribute('data-bm');
+    });
+    bmHidden = [];
+  };
+
+  window.mwInjectStyles = injectStyles;
   window.renderMawahibReader = renderMawahibReader;
 })();

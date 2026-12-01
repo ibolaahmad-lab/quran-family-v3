@@ -4198,7 +4198,10 @@
   <script src="word_by_word_data.js"></script>
   <script src="tafsir_data.js"></script>
   <script src="tafsir_data_offline.js"></script>
-  <script src="mawahib_reader.js?v=v3_r41"></script>
+  <script src="mawahib_reader.js?v=v3_r49"></script>
+  <script src="ruh_reader.js?v=v3_r49"></script>
+  <script src="nami_reader.js?v=v3_r49"></script>
+<script src="corner_player.js?v=v3_r49"></script>
   <script src="quran_kurdish_tafsir.js"></script>
 <script src="v3_ku_data_bridge.js?v=v3_r41"></script>
   <script src="pdf.min.js"></script>
@@ -4208,7 +4211,7 @@
   <script src="tafsir_nami_audio_data.js?v=v3_r41"></script>
   <script src="sana_skala_data.js?v=v3_r41"></script>
   <script src="sana_skala_ui.js?v=v3_r41"></script>
-  <script src="app.js?v=v3_r41"></script>
+  <script src="app.js?v=v3_r48"></script>
 
   <style id="neo3dMasterStyles">
     /* Permanently disable legacy PIN overlay */
@@ -5994,7 +5997,7 @@
             <button type="button" id="tafsirSurahPickerTrigger" onclick="openSurahPickerFor('tafsir')" class="neo3d-surah-trigger" style="flex: 1; min-width: 0; background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 7px 10px; justify-content: space-between;">
               <span style="display: flex; align-items: center; gap: 7px; overflow: hidden; text-overflow: ellipsis;">
                 <i class="fa-solid fa-book-open" style="color: #fbbf24; font-size: 0.9rem;"></i>
-                <span id="tafsirSurahTriggerLabel" style="overflow: hidden; text-overflow: ellipsis; font-size: 0.84rem;">1. Al-Faatiha (الفاتحة)</span>
+                <span id="tafsirSurahTriggerLabel" style="overflow: hidden; text-overflow: ellipsis; font-size: 0.84rem;">الفاتحة · Al-Faatiha</span>
               </span>
               <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: #94a3b8; flex-shrink: 0;"></i>
             </button>
@@ -6424,6 +6427,12 @@
               </button>
             </div>
           </div>
+
+          <!-- Page slider (RTL book direction) -->
+          <div style="display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 2px;">
+            <input type="range" id="namiDedicatedSlider" min="1" max="576" step="1" value="1" oninput="renderDedicatedNamiPdf(parseInt(this.value, 10))" style="flex: 1; accent-color: var(--gold-primary); height: 24px; cursor: pointer;">
+            <span id="namiDedicatedSliderEnds" style="font-size: 0.68rem; color: #7f8fa4; font-weight: 700; white-space: nowrap;"></span>
+          </div>
         </div>
 
         <!-- Reader Display: Dual Rendering (Interactive Canvas + Complete Authentic Text) -->
@@ -6636,6 +6645,9 @@
           <button id="namiVol3Btn" class="sub-btn" onclick="switchNamiVolume(3)">
             📚 بەرگی ٣ (لاپەڕە ١–٦٤٦)
           </button>
+          <button type="button" class="sub-btn" onclick="openSurahPickerFor('namipdf')" title="هەڵبژاردنی سورەت">
+            <i class="fa-solid fa-list-ul"></i> سورەت
+          </button>
         </div>
 
         <!-- Page Stepper & Direct Jump -->
@@ -6668,6 +6680,13 @@
         </div>
       </div>
 
+      <!-- Page slider (right-to-left book direction) -->
+      <div style="display: flex; align-items: center; gap: 12px; padding: 6px 18px 10px; background: rgba(22, 17, 14, 0.95); border-bottom: 1px solid rgba(229, 184, 76, 0.25);">
+        <span id="namiPdfPosLabel" style="font-size: 0.78rem; color: var(--gold-light); font-weight: 800; white-space: nowrap; min-width: 96px;">لاپەڕە ١</span>
+        <input type="range" id="namiPdfSlider" min="1" max="576" step="1" value="1" oninput="window.jumpNamiPdfPage(this.value)" style="flex: 1; accent-color: var(--gold-primary); height: 26px; cursor: pointer;">
+        <span id="namiPdfSliderEnds" style="font-size: 0.72rem; color: #7f8fa4; font-weight: 700; white-space: nowrap;"></span>
+      </div>
+
       <!-- PDF Canvas Viewport Container -->
       <div id="namiPdfFrameContainer" style="flex: 1; position: relative; background: #0c0907; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px;">
         <div id="namiPdfLoadingIndicator" style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--gold-light); font-size: 1.1rem; font-weight: 800; background: rgba(15, 12, 10, 0.95); border: 1.5px solid var(--gold-border); border-radius: 12px; padding: 14px 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.85); z-index: 20; align-items: center; gap: 12px;">
@@ -6689,6 +6708,13 @@
         <!-- Canvas for scanned PDF facsimile -->
         <canvas id="namiPdfCanvas" style="display: none; max-width: 100%; height: auto; border-radius: 6px;"></canvas>
         </div>
+      </div>
+
+      <!-- Bottom back bar -->
+      <div style="padding: 10px 18px; border-top: 1.5px solid var(--gold-border); background: rgba(20, 16, 12, 0.98);">
+        <button type="button" onclick="closeTafsirNamiPdfModal()" style="width: 100%; min-height: 46px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); color: #e2e8f0; font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer;">
+          ‹ پاشڤەگەڕان / بستن
+        </button>
       </div>
 
     </div>
@@ -6927,8 +6953,8 @@
             <i class="fa-solid fa-book-open"></i>
           </div>
           <div>
-            <div style="font-weight: 900; color: #fff; font-size: 1.05rem;" id="surahPickerTitle">Sure auswählen (1–114)</div>
-            <div style="font-size: 0.72rem; color: #34d399; font-weight: 700;">Alle 114 Suren · Schnelle 3D-Suche</div>
+            <div style="font-weight: 900; color: #fff; font-size: 1.05rem;" id="surahPickerTitle">سورەت هەڵبژێرە</div>
+            <div style="font-size: 0.72rem; color: #34d399; font-weight: 700;" id="surahPickerSubtitle">١١٤ سورەت · گەڕانی خێرا</div>
           </div>
         </div>
         <button onclick="closeSurahPickerModal()" class="neo3d-close-btn">✕</button>
@@ -7006,6 +7032,14 @@
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسير القرطبي</div>
                 <div style="font-size: 0.68rem; color: #94a3b8;">الجامع لأحكام القرآن - الإمام القرطبي</div>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectTafsirEdition('ar_ruh')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(168, 85, 247, 0.35); text-align: right; direction: rtl; background: linear-gradient(135deg, rgba(168,85,247,0.14), rgba(15,23,42,0.6));">
+              <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #a855f7, #6d28d9);"><i class="fa-solid fa-feather-pointed"></i></div>
+              <div style="flex: 1;">
+                <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسير روح المعاني <span style="font-size:0.66rem;color:#d8b4fe;background:rgba(168,85,247,0.2);border-radius:6px;padding:1px 6px;margin-right:4px;">جديد</span></div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">الإمام الألوسي · روح المعاني في تفسير القرآن العظيم والسبع المثاني · المكتبة الشاملة</div>
               </div>
             </button>
 
@@ -7764,7 +7798,7 @@
     </div>
   </div>
 
-  <script src="app_ultimate_extensions.js?v=v3_r41"></script>
+  <script src="app_ultimate_extensions.js?v=v3_r48"></script>
   <script src="dalail_chapters_data.js"></script>
   <script src="burda_chapters_data.js"></script>
   <script src="dalail_burda_tajweed_data.js"></script>
@@ -7772,11 +7806,13 @@
   <script src="asmaa_allah_data.js"></script>
   <script src="hujra_lessons_data.js?v=v3_r41"></script>
   <script src="hujra_lessons_engine.js?v=v3_r41"></script>
-  <script src="app_v4_master_overhaul.js?v=v3_r41"></script>
+  <script src="app_v4_master_overhaul.js?v=v3_r48"></script>
   <script src="murajaa_features_engine.js?v=v3_r41"></script>
   <script src="pwa_installer.js?v=v3_r41"></script>
   <script src="v3_enhancements.js?v=v3_r41"></script>
-<script src="v3_l10n_runtime.js?v=v3_r41"></script>
+<script src="v3_l10n_runtime.js?v=v3_r48"></script>
+  <script src="tafsir_nami_text_data.js?v=v3_r42"></script>
+  <script src="nami_tafsir_sync.js?v=v3_r42"></script>
   <script>
     window.toggleScreenFitMode = function() {
       const isFull = document.body.classList.contains('screen-fit-full');

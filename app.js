@@ -71,17 +71,26 @@ const audio = new Audio();
 window.mainQuranAudio = audio;
 audio.preload = 'auto';
 
-// Offline Audio fallback to Online EveryAyah CDN
+// Offline Audio fallback -> EveryAyah CDN -> Alafasy -> mp3quran
+audio.__fb = 0;
+audio.addEventListener('playing', () => { audio.__fb = 0; });
 audio.addEventListener('error', () => {
-  const src = audio.src;
-  if (src && src.includes('/audio/')) {
-    const match = src.match(/\/audio\/([^\/]+)\/(\d{6})\.mp3/);
-    if (match) {
-      const q = match[1];
-      const fn = match[2];
-      audio.src = `https://everyayah.com/data/${q}/${fn}.mp3`;
-      audio.play().catch(() => {});
-    }
+  const src = audio.src || '';
+  const match = src.match(/(?:\/audio\/|everyayah\.com\/data\/)([^\/]+)\/(\d{6})\.mp3/);
+  if (!match) return;
+  const q = match[1];
+  const fn = match[2];
+  const chain = [
+    `https://everyayah.com/data/${q}/${fn}.mp3`,
+    `https://everyayah.com/data/Alafasy_128kbps/${fn}.mp3`,
+    `https://everyayah.com/data/Husary_128kbps/${fn}.mp3`,
+    `https://server8.mp3quran.net/afs/${fn}.mp3`
+  ];
+  audio.__fb = (audio.__fb || 0) + 1;
+  const next = chain[audio.__fb - 1];
+  if (next && src.indexOf(next) === -1) {
+    audio.src = next;
+    audio.play().catch(() => {});
   }
 });
 
@@ -1109,7 +1118,7 @@ function setWordStudioMode(mode) {
     state.repeatSurah = state.currentSurah || 1;
     const s = (typeof ALL_114_SURAHS !== 'undefined') ? ALL_114_SURAHS.find(x => x.id === state.repeatSurah) : null;
     const repLbl = document.getElementById('repeatSurahTriggerLabel');
-    if (repLbl && s) repLbl.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+    if (repLbl && s) repLbl.textContent = `${surahLabel(s)}`;
     if (typeof updateRepetitionQueue === 'function') updateRepetitionQueue();
     if (typeof renderRepetitionDisplay === 'function') renderRepetitionDisplay();
     showToast('🔁 Stufen-Hifz aktiviert');
@@ -1376,7 +1385,7 @@ function onTafsirSurahChange(sId) {
   state.tafsirAyah = 1;
   const s = (typeof ALL_114_SURAHS !== 'undefined') ? ALL_114_SURAHS.find(x => x.id === state.tafsirSurah) : null;
   const lbl = document.getElementById('tafsirSurahTriggerLabel');
-  if (lbl && s) lbl.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+  if (lbl && s) lbl.textContent = `${surahLabel(s)}`;
   updateTafsirAyahSelect();
   renderTafsirStudio();
 }
@@ -1452,6 +1461,7 @@ const SUNNI_TAFSIR_INFO = {
   ar_jalalayn: { name: 'تفسير الجلالين', lang: 'ar', scholar: 'الإمامان المحلي والسيوطي', color: '#3b82f6', icon: 'fa-solid fa-book-open' },
   ar_ibnkathir: { name: 'تفسير ابن كثير', lang: 'ar', scholar: 'الحافظ ابن كثير', color: '#2563eb', icon: 'fa-solid fa-scale-balanced' },
   ar_qurtubi: { name: 'تفسير القرطبي', lang: 'ar', scholar: 'الجامع لأحكام القرآن - الإمام القرطبي', color: '#0ea5e9', icon: 'fa-solid fa-landmark' },
+  ar_ruh: { name: 'تفسير روح المعاني (الألوسي)', lang: 'ar', scholar: 'روح المعاني في تفسير القرآن العظيم والسبع المثاني · الإمام الألوسي', color: '#a855f7', icon: 'fa-solid fa-feather-pointed' },
   ar_muyassar: { name: 'التفسير الميسر', lang: 'ar', scholar: 'مجمع الملك فهد لطباعة المصحف', color: '#10b981', icon: 'fa-solid fa-bolt' },
   ar_mawahib: { name: 'مواهب الرحمن في تفسير القرآن', lang: 'ar', scholar: 'الشيخ عبد الكريم محمد المدرس · ٧ مجلدات', color: '#d4af37', icon: 'fa-solid fa-book-quran' },
   fa_khorramdel: { name: 'تفسیر نور (خرمدل)', lang: 'fa', scholar: 'دکتر مصطفی خرمدل', color: '#f59e0b', icon: 'fa-solid fa-sun' },
@@ -1536,6 +1546,47 @@ async function fetchIbnKathirSingleAyah(surahNum, ayahNum) {
   return null;
 }
 
+// Ruh al-Ma'ani (Al-Alusi) — local per-surah data extracted from Shamela (book 22835)
+window.RUH_CACHE = window.RUH_CACHE || {};
+async function loadRuhSurah(surahNum) {
+  const key = String(surahNum);
+  if (window.RUH_CACHE[key]) return window.RUH_CACHE[key];
+  try {
+    const res = await fetch('tafsir_ruh/s' + String(surahNum).padStart(3, '0') + '.json', { cache: 'force-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    window.RUH_CACHE[key] = json;
+    return json;
+  } catch (e) {
+    console.warn('[Tafsir Ruh al-Maani] failed to load surah', surahNum, e);
+    return null;
+  }
+}
+window.loadRuhSurah = loadRuhSurah;
+
+function ruhResolveText(surahNum, ayahNum) {
+  const data = window.RUH_CACHE[String(surahNum)];
+  if (!data) return '';
+  let e = data[String(ayahNum)];
+  let guard = 0;
+  while (e && !e.t && e.j && guard++ < 5) {
+    e = data[String(e.j)];
+  }
+  return e && e.t ? e.t : '';
+}
+
+window.expandRuhAyah = function (surahNum, ayahNum, btn) {
+  const box = document.getElementById('ruh-body-' + surahNum + '-' + ayahNum);
+  if (!box) return;
+  box.style.maxHeight = 'none';
+  box.innerHTML = ruhEscape(ruhResolveText(surahNum, ayahNum));
+  if (btn) btn.style.display = 'none';
+};
+
+function ruhEscape(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 async function renderTafsirStudio() {
   const container = document.getElementById('tafsirCardsContainer');
   if (!container) return;
@@ -1549,6 +1600,16 @@ async function renderTafsirStudio() {
 
   if (edition === 'ar_mawahib') {
     await renderMawahibReader(container, info);
+    return;
+  }
+
+  if (edition === 'ar_ruh' && typeof window.renderRuhReader === 'function') {
+    await window.renderRuhReader(container, info);
+    return;
+  }
+
+  if (edition === 'nami' && typeof window.renderNamiReader === 'function') {
+    await window.renderNamiReader(container, info);
     return;
   }
 
@@ -1566,6 +1627,9 @@ async function renderTafsirStudio() {
   let remoteSurahData = null;
   if (['ar_jalalayn', 'fa_khorramdel', 'ar_qurtubi', 'fa_jalalayn'].includes(edition)) {
     remoteSurahData = await fetchSurahRemoteTafsir(edition, state.tafsirSurah);
+  }
+  if (edition === 'ar_ruh') {
+    await loadRuhSurah(state.tafsirSurah);
   }
 
   const verses = await (window.fetchAuthenticGermanTafsir || fetchAuthenticGermanTafsir)(state.tafsirSurah);
@@ -1726,6 +1790,44 @@ async function renderTafsirStudio() {
           </div>
         </div>
       `;
+    } else if (edition === 'ar_ruh') {
+      const ruhSurah = window.RUH_CACHE[String(state.tafsirSurah)];
+      const entry = ruhSurah ? ruhSurah[String(v.num)] : null;
+      let ruhText = '';
+      let ruhNote = '';
+      let volNo = '', pageNo = '';
+      if (entry) {
+        volNo = entry.v; pageNo = entry.p;
+        if (entry.t) {
+          ruhText = entry.t;
+        } else if (entry.j) {
+          const src = ruhSurah[String(entry.j)];
+          ruhText = (src && src.t) ? src.t : '';
+          ruhNote = entry.n
+            ? 'ئەم ئایەتە لەگەڵ ئایەتی ' + toArDigits(entry.j) + ' باس کراوە'
+            : 'ئەم ئایەتە لەگەڵ ئایەتی ' + toArDigits(entry.j) + 'ی پێشوو باس کراوە';
+        }
+      }
+      const cite = (volNo !== '' && pageNo !== '' && volNo != null)
+        ? '<span style="font-size:0.72rem;color:#c4b5fd;background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.32);border-radius:7px;padding:2px 8px;margin-right:6px;"><i class="fa-solid fa-book"></i> المكتبة الشاملة · ج' + toArDigits(volNo) + ' ص' + toArDigits(pageNo) + '</span>'
+        : '';
+      const full = ruhEscape(ruhText);
+      const preview = ruhEscape(ruhText.slice(0, 2600));
+      const more = ruhText.length > 2600;
+      const bodyHtml = ruhText
+        ? '<div id="ruh-body-' + state.tafsirSurah + '-' + v.num + '" style="font-size:1.02rem;line-height:1.95;color:#f8fafc;font-family:var(--quran-font);max-height:520px;overflow-y:auto;padding-right:6px;">' + preview + '</div>'
+          + (more ? '<button type="button" class="neo3d-pill-btn" style="margin-top:10px;padding:6px 14px;font-size:0.78rem;" onclick="expandRuhAyah(' + state.tafsirSurah + ',' + v.num + ',this)"><i class="fa-solid fa-angles-down"></i> خوێندنی تەواو (' + Math.round(ruhText.length / 1000) + ' هەزار پیت)</button>' : '')
+        : '<div style="color:#94a3b8;font-size:0.9rem;">دەقی تەفسیر بۆ ئەم ئایەتە نەدۆزرایەوە.</div>';
+      tafsirBody = `
+        <div style="background: rgba(168, 85, 247, 0.08); border: 1.2px solid rgba(168, 85, 247, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; color: #d8b4fe; font-size: 0.82rem; margin-bottom: 10px;">
+            <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,0.18);padding:3px 9px;border-radius:8px;"><i class="fa-solid fa-feather-pointed"></i> روح المعاني (الإمام الألوسي)</span>
+            ${cite}
+            ${ruhNote ? '<span style="font-size:0.72rem;color:#fbbf24;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.3);border-radius:7px;padding:2px 8px;">' + ruhNote + '</span>' : ''}
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
     } else if (edition === 'ar_muyassar') {
       const muyassar = (typeof AUTHENTIC_TAFSIR_DB !== 'undefined' && AUTHENTIC_TAFSIR_DB[ayahKey]) ? AUTHENTIC_TAFSIR_DB[ayahKey].m : null;
       tafsirBody = `
@@ -1758,6 +1860,10 @@ async function renderTafsirStudio() {
         ? KURDISH_TAFSIR_DATA[state.tafsirSurah][v.num]
         : null;
 
+      const namiRec = (typeof window.NAMI_TAFSIR_TEXT !== 'undefined' && window.NAMI_TAFSIR_TEXT[state.tafsirSurah] && window.NAMI_TAFSIR_TEXT[state.tafsirSurah][v.num])
+        ? window.NAMI_TAFSIR_TEXT[state.tafsirSurah][v.num]
+        : null;
+      const namiAr = (n) => (typeof toArDigits === 'function') ? toArDigits(n) : n;
       tafsirBody = `
         <div style="background: rgba(168, 85, 247, 0.08); border: 1.2px solid rgba(168, 85, 247, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -1774,8 +1880,16 @@ async function renderTafsirStudio() {
             </div>
           </div>
           <div style="font-family: var(--kurdish-font); font-size: 1.05rem; line-height: 2.1; color: #f8fafc; text-align: right;">
-            ${detailedNami || kurdTxt || 'دەقی تەفسیری نامی ئامادە دەکرێت...'}
+            ${detailedNami || '<span style="color:#fca5a5;">بۆ ئەم ئایەتە دەقی تەفسیری نامی نەدۆزرایەوە.</span>'}
           </div>
+          ${namiRec ? `<div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(168,85,247,0.35); font-size: 0.72rem; color: #a5b4fc; display: flex; justify-content: space-between; align-items: center;">
+            <span>📖 خولاصەی تەفسیری نامی · بەرگی ${namiAr(namiRec.v)} · لاپەڕە ${namiAr(namiRec.p)}</span>
+            <span style="cursor: pointer;" onclick="if(window.NAMI_TAFSIR) window.NAMI_TAFSIR.show(${state.tafsirSurah}, ${v.num}, false)">کارتەکە بکەرەوە ⤢</span>
+          </div>` : ''}
+          ${(!detailedNami && kurdTxt) ? `<div style="margin-top: 12px; padding: 10px 12px; background: rgba(16,185,129,0.08); border-right: 3px solid #10b981; border-radius: 8px; font-size: 0.95rem; color: #d1fae5;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: #6ee7b7; margin-bottom: 4px;">وەرگێڕانی کوردی (تەفسیر نییە)</div>
+            ${kurdTxt}
+          </div>` : ''}
         </div>
       `;
     } else if (edition === 'asan_pukhta' || edition === 'rebar') {
@@ -1855,7 +1969,7 @@ function populateTafsirDropdowns() {
     ALL_114_SURAHS.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+      opt.textContent = `${surahLabel(s)}`;
       sSelect.appendChild(opt);
     });
   }
@@ -2332,7 +2446,7 @@ function populateRepeatSurahDropdown() {
     ALL_114_SURAHS.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+      opt.textContent = `${surahLabel(s)}`;
       sel.appendChild(opt);
     });
   }
@@ -2557,7 +2671,15 @@ function playAyahAt(idx) {
   const v = state.currentVersesData[idx];
 
   if (state.qari === 'Tafsir_Nami_Audio') {
-    playTafsirNamiSurahAudio(v.surahNum);
+    // The Nami tafsir itself is a whole-surah lecture, so an ayah click must
+    // still recite THAT ayah (the lecture stays on its own button).
+    const namiS = String(v.surahNum).padStart(3, '0');
+    const namiA = String(v.num).padStart(3, '0');
+    audio.src = `https://everyayah.com/data/Alafasy_128kbps/${namiS}${namiA}.mp3`;
+    audio.playbackRate = state.speed;
+    state.isPlaying = true;
+    audio.play().catch(e => console.log('Play notice', e));
+    updateDockDisplay();
     highlightActiveAyah();
     return;
   }
@@ -3092,7 +3214,7 @@ function populateReciteSurahDropdown() {
     ALL_114_SURAHS.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+      opt.textContent = `${surahLabel(s)}`;
       if (s.id === reciteSurah) opt.selected = true;
       sel.appendChild(opt);
     });
@@ -4097,7 +4219,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ALL_114_SURAHS.forEach(s => {
         const opt = document.createElement('option');
         opt.value = s.id;
-        opt.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+        opt.textContent = `${surahLabel(s)}`;
         sel.appendChild(opt);
       });
     }
@@ -4588,6 +4710,7 @@ async function switchNamiVolume(volNum, pageNum) {
 
   const totalLbl = document.getElementById('namiPdfTotalPagesLabel');
   if (totalLbl) totalLbl.textContent = `لە ${volCfg.maxPage}`;
+  if (typeof syncNamiPager === 'function') syncNamiPager();
 
   const downloadBtn = document.getElementById('namiDownloadBtn');
   if (downloadBtn) downloadBtn.href = volCfg.file;
@@ -4635,6 +4758,7 @@ async function renderNamiPdfPage(pageNum) {
 
     const pageInput = document.getElementById('namiPdfPageInput');
     if (pageInput) pageInput.value = safePage;
+    if (typeof syncNamiPager === 'function') syncNamiPager();
 
     const page = await pdfDoc.getPage(safePage);
     const container = document.getElementById('namiPdfFrameContainer');
@@ -4715,6 +4839,35 @@ function jumpNamiPdfPage(val) {
   renderNamiPdfPage(currentNamiPage);
 }
 window.jumpNamiPdfPage = jumpNamiPdfPage;
+
+function syncNamiPager() {
+  const volCfg = NAMI_VOL_PAGE_MAP[currentNamiVol] || NAMI_VOL_PAGE_MAP[1];
+  const max = volCfg.maxPage;
+  const rng = document.getElementById('namiPdfSlider');
+  if (rng) { rng.max = String(max); rng.value = String(currentNamiPage); }
+  const ends = document.getElementById('namiPdfSliderEnds');
+  if (ends) {
+    const lang = window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku';
+    const num = (n) => (lang === 'de' || lang === 'en') ? String(n) : String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    const rtl = lang === 'ku' || lang === 'ar';
+    const a = num(1), b = num(max);
+    ends.textContent = rtl ? b + ' \u2190 ' + a : a + ' \u2192 ' + b;
+  }
+  const pos = document.getElementById('namiPdfPosLabel');
+  if (pos) {
+    const lang = window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku';
+    const num = (n) => (lang === 'de' || lang === 'en') ? String(n) : String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    const L = (ku, de, en, ar) => (lang === 'ar' ? ar : lang === 'en' ? en : lang === 'de' ? de : ku);
+    pos.textContent = L('لاپەڕە', 'Seite', 'Page', 'صفحة') + ' ' + num(currentNamiPage) + ' / ' + num(max);
+  }
+}
+window.syncNamiPager = syncNamiPager;
+
+window.jumpNamiPdfToSurah = function (id) {
+  if (typeof closeSurahPickerModal === 'function') closeSurahPickerModal();
+  window.openTafsirNamiPdfModalForSurah(parseInt(id, 10));
+  setTimeout(function () { openTafsirNamiPdfModal(); }, 120);
+};
 
 function stepNamiPdfPage(delta) {
   jumpNamiPdfPage(currentNamiPage + delta);
@@ -5197,7 +5350,7 @@ function populateMushafSurahDropdown() {
     ALL_114_SURAHS.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.id;
-      opt.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+      opt.textContent = `${surahLabel(s)}`;
       if (s.id === state.currentSurah) opt.selected = true;
       sel.appendChild(opt);
     });
@@ -5373,7 +5526,17 @@ function openSurahPickerFor(target) {
   const modal = document.getElementById('surahPickerModal');
   if (!modal) return;
   modal.style.display = 'flex';
+  const lang = window.currentAppLanguage || (localStorage.getItem('quran_app_language') || 'ku');
+  const rtl = lang === 'ku' || lang === 'ar';
+  const L = (ku, de, en, ar) => (lang === 'ar' ? ar : lang === 'en' ? en : lang === 'de' ? de : ku);
+  const tEl = document.getElementById('surahPickerTitle');
+  if (tEl) tEl.textContent = L('سورەت هەڵبژێرە', 'Sure wählen', 'Choose a surah', 'اختر السورة');
+  const sEl = document.getElementById('surahPickerSubtitle');
+  if (sEl) sEl.textContent = L('١١٤ سورەت · ناوی سورەت بنووسە', 'Alle 114 Suren · Name eingeben', 'All 114 surahs · search by name', '١١٤ سورة · اكتب اسم السورة');
+  const box = document.getElementById('surahPickerModal');
+  if (box) box.setAttribute('dir', rtl ? 'rtl' : 'ltr');
   const input = document.getElementById('surahPickerSearchInput');
+  if (input) input.placeholder = L('گەڕان بە ناوی سورەت...', 'Sure suchen…', 'Search surah…', 'ابحث عن سورة…');
   if (input) {
     input.value = '';
     setTimeout(() => input.focus(), 150);
@@ -5391,12 +5554,20 @@ window.closeSurahPickerModal = closeSurahPickerModal;
 function renderSurahPickerCards(query = '') {
   const container = document.getElementById('surahPickerListContainer');
   if (!container || typeof ALL_114_SURAHS === 'undefined') return;
-  const q = query.trim().toLowerCase();
+  const q = (query || '').trim().toLowerCase();
+  const lang = window.currentAppLanguage || (localStorage.getItem('quran_app_language') || 'ku');
+  const isRTL = lang === 'ku' || lang === 'ar';
+  const digits = (n) => {
+    const s = String(n == null ? '' : n);
+    if (lang === 'de' || lang === 'en') return s;
+    return s.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  };
+  const L = (ku, de, en, ar) => (lang === 'ar' ? ar : lang === 'en' ? en : lang === 'de' ? de : ku);
 
   const filtered = ALL_114_SURAHS.filter(s => {
     if (!q) return true;
     return s.id.toString() === q ||
-           s.name.toLowerCase().includes(q) ||
+           (s.name && s.name.toLowerCase().includes(q)) ||
            (s.nameDe && s.nameDe.toLowerCase().includes(q)) ||
            (s.arabic && s.arabic.includes(q));
   });
@@ -5406,19 +5577,13 @@ function renderSurahPickerCards(query = '') {
   container.innerHTML = filtered.map(s => {
     const isCurrent = s.id === activeSurahId;
     return `
-      <div class="surah-picker-card ${isCurrent ? 'active' : ''}" onclick="onSelectSurahFromPicker(${s.id})" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: ${isCurrent ? 'linear-gradient(135deg, rgba(229,184,76,0.25), rgba(16,185,129,0.2))' : 'rgba(22, 17, 14, 0.85)'}; border: 1.5px solid ${isCurrent ? 'var(--gold-primary)' : 'rgba(229, 184, 76, 0.2)'}; border-radius: 14px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(229, 184, 76, 0.15); border: 1px solid var(--gold-border); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--gold-light); font-size: 0.92rem;">
-            ${s.id}
-          </div>
-          <div>
-            <div style="font-weight: 800; color: #fff; font-size: 0.95rem;">${s.name} <span style="font-size: 0.78rem; color: #94a3b8; font-weight: 600;">(${s.nameDe || ''})</span></div>
-            <div style="font-size: 0.74rem; color: #a7f3d0; font-weight: 600;">${s.ayahCount || 7} Verse · Juz ${s.juz || 1} · Seite ${s.startPage || 1}</div>
-          </div>
+      <div class="surah-picker-card ${isCurrent ? 'active' : ''}" onclick="onSelectSurahFromPicker(${s.id})" dir="${isRTL ? 'rtl' : 'ltr'}" style="display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: ${isCurrent ? 'linear-gradient(135deg, rgba(229,184,76,0.22), rgba(16,185,129,0.16))' : 'rgba(22, 17, 14, 0.85)'}; border: 1.5px solid ${isCurrent ? 'var(--gold-primary)' : 'rgba(229, 184, 76, 0.18)'}; border-radius: 14px; cursor: pointer; transition: transform 0.15s, border-color 0.15s; text-align: ${isRTL ? 'right' : 'left'};">
+        <div style="flex: 1; min-width: 0;">
+          <div style="font-family: var(--quran-font); font-size: 1.3rem; color: #fde68a; line-height: 1.6;">${s.arabic || s.name}</div>
+          <div style="font-weight: 800; color: #e2e8f0; font-size: 0.8rem;">${s.name || ''}</div>
+          <div style="font-size: 0.68rem; color: #7f8fa4; margin-top: 3px;">${digits(s.ayahCount || 7)} ${L('ئایەت', 'Vers', 'Ayah', 'آية')} · ${L('جوز', 'Juz', 'Juz', 'جزء')} ${digits(s.juz || 1)} · ${L('پەڕە', 'Seite', 'Page', 'صفحة')} ${digits(s.startPage || 1)}</div>
         </div>
-        <div style="font-family: var(--quran-font); font-size: 1.35rem; color: var(--gold-light); direction: rtl;">
-          ${s.arabic}
-        </div>
+        <div style="width: 30px; height: 30px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; border: 1.5px solid ${isCurrent ? 'var(--gold-primary)' : 'rgba(255,255,255,0.14)'}; color: ${isCurrent ? 'var(--gold-light)' : 'rgba(255,255,255,0.25)'}; font-size: 0.95rem;">${isCurrent ? '✓' : ''}</div>
       </div>
     `;
   }).join('');
@@ -5453,6 +5618,9 @@ function onSelectSurahFromPicker(surahId) {
     case 'tafsir':
       if (typeof onTafsirSurahChange === 'function') onTafsirSurahChange(surahId);
       break;
+    case 'namipdf':
+      if (typeof jumpNamiPdfToSurah === 'function') jumpNamiPdfToSurah(surahId);
+      break;
     case 'repeat':
       if (typeof onRepeatSurahChange === 'function') onRepeatSurahChange(surahId);
       break;
@@ -5466,8 +5634,20 @@ function onSelectSurahFromPicker(surahId) {
 }
 window.onSelectSurahFromPicker = onSelectSurahFromPicker;
 
+function surahLabel(s) {
+  if (!s) return '';
+  const lang = window.currentAppLanguage || (localStorage.getItem('quran_app_language') || 'ku');
+  const rtl = lang === 'ku' || lang === 'ar';
+  const ar = s.arabic || '';
+  const nm = s.name || '';
+  if (!ar) return nm;
+  if (!nm) return ar;
+  return rtl ? ar + ' · ' + nm : nm + ' · ' + ar;
+}
+window.surahLabel = surahLabel;
+
 function updateSurahTriggerLabels(s) {
-  const lblText = `${s.id}. ${s.name} (${s.arabic})`;
+  const lblText = `${surahLabel(s)}`;
   ['mushafSurahTriggerLabel', 'wsSurahTriggerLabel', 'tafsirSurahTriggerLabel', 'repeatSurahTriggerLabel', 'mqSurahTriggerLabel', 'reciteSurahTriggerLabel', 'tarteelSurahTriggerLabel', 'murajaaSurahTriggerLabel'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.textContent = lblText;
@@ -5772,7 +5952,7 @@ function jumpToRecitePage(pNum) {
     const s = (typeof ALL_114_SURAHS !== 'undefined') ? ALL_114_SURAHS.find(item => item.id === reciteCurrentSurah) : null;
     if (s) {
       const lbl = document.getElementById('reciteSurahTriggerLabel');
-      if (lbl) lbl.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+      if (lbl) lbl.textContent = `${surahLabel(s)}`;
     }
   }
   renderReciteMushafPage();

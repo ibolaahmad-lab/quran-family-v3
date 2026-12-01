@@ -11,12 +11,25 @@
     window.matchMedia('(display-mode: standalone)').matches ||
     document.referrer.includes('android-app://')
   );
-  if (isStandalone) return;
+  const IS_STANDALONE = isStandalone;
 
-  // 2. Register Service Worker for PWA compliance
+  // 2. Register Service Worker — ALWAYS (also inside the installed app), and keep it updated
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js?v=v3_r13', { scope: './' }).catch(err => {
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) return;
+      if (sessionStorage.getItem('qk_sw_reloaded') === '1') return;
+      sessionStorage.setItem('qk_sw_reloaded', '1');
+      location.reload();
+    });
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+        reg.update().catch(function () {});
+        setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+        document.addEventListener('visibilitychange', function () {
+          if (document.visibilityState === 'visible') reg.update().catch(function () {});
+        });
+      }).catch(function (err) {
         console.warn('SW Registration:', err);
       });
     });

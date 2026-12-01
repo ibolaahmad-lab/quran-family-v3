@@ -225,7 +225,7 @@
     var cur = state.tafsirEdition;
     var info = SUNNI_TAFSIR_INFO[cur];
     if (!info || !info.lang || info.lang === lang) return;
-    if (cur === 'none' || cur === 'all' || cur === 'ar_mawahib') return;
+    if (cur === 'none' || cur === 'all' || cur === 'ar_mawahib' || cur === 'ar_ruh') return;
     var want = lang === 'ku' ? 'nami' : (lang === 'ar' ? 'ar_ibnkathir' : (lang === 'de' ? 'bubenheim' : 'ar_ibnkathir'));
     if (!SUNNI_TAFSIR_INFO[want]) return;
     state.tafsirEdition = want;

@@ -1418,8 +1418,12 @@ function populateDedicatedNamiSurahSelect() {
 
   const surahs = (typeof ALL_114_SURAHS !== 'undefined' ? ALL_114_SURAHS : (window.ALL_114_SURAHS || []));
   if (surahs.length === 0) return;
+  const lang = window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku';
+  const rtl = lang === 'ku' || lang === 'ar';
   sel.innerHTML = surahs.map(s => {
-    return `<option value="${s.id}">${s.id}. سورة ${s.arabic || s.name} (${s.kurdish || s.germanMeaning || s.name})</option>`;
+    const ar = s.arabic ? 'سورة ' + s.arabic : (s.name || '');
+    const label = rtl ? ar : ((s.name || '') + ' · ' + ar);
+    return '<option value="' + s.id + '">' + label + '</option>';
   }).join('');
 }
 
@@ -1493,8 +1497,21 @@ function onDedicatedNamiSurahChanged(surahId) {
   renderDedicatedNamiPdf(currentDedicatedNamiPage);
 }
 
+function syncDedicatedNamiSlider() {
+  const cfg = DEDICATED_NAMI_VOLS[currentDedicatedNamiVol] || DEDICATED_NAMI_VOLS[1];
+  const slider = document.getElementById('namiDedicatedSlider');
+  const ends = document.getElementById('namiDedicatedSliderEnds');
+  const lang = window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku';
+  const rtl = lang === 'ku' || lang === 'ar';
+  const num = (n) => (lang === 'de' || lang === 'en') ? String(n) : String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+  if (slider) { slider.max = String(cfg.maxPage); slider.value = String(currentDedicatedNamiPage); }
+  if (ends) ends.textContent = '/ ' + num(cfg.maxPage);
+}
+window.syncDedicatedNamiSlider = syncDedicatedNamiSlider;
+
 async function renderDedicatedNamiPdf(pageNum) {
   currentDedicatedNamiPage = pageNum;
+  if (typeof syncDedicatedNamiSlider === 'function') syncDedicatedNamiSlider();
   const pageInput = document.getElementById('namiDedicatedPageInput');
   if (pageInput) pageInput.value = pageNum;
 

@@ -1374,32 +1374,32 @@
     if (!container) return;
     const surahs = window.ALL_114_SURAHS || (typeof ALL_114_SURAHS !== 'undefined' ? ALL_114_SURAHS : []);
     const activeSurahId = (window.state && window.state.currentSurah) || 1;
+    const lang = window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku';
+    const isRTL = lang === 'ku' || lang === 'ar';
+    const L = (ku, de, en, ar) => (lang === 'ar' ? ar : lang === 'en' ? en : lang === 'de' ? de : ku);
+    const digits = (n) => {
+      const s = String(n == null ? '' : n);
+      if (lang === 'de' || lang === 'en') return s;
+      return s.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+    };
 
     const filtered = surahs.filter(s => matchSurahSmart(s, query));
     if (filtered.length === 0) {
-      container.innerHTML = `<div style="text-align: center; padding: 28px; color: #94a3b8;">Keine Sure gefunden für "${query}".</div>`;
+      container.innerHTML = '<div style="text-align: center; padding: 28px; color: #94a3b8; font-weight: 700;">' + L('هیچ سورەتێک نەدۆزرایەوە.', 'Keine Sure gefunden.', 'No surah found.', 'لم يتم العثور على سورة.') + '</div>';
       return;
     }
 
     container.innerHTML = filtered.map(s => {
       const isCurrent = s.id === activeSurahId;
-      const vCount = s.versesCount || s.ayahCount || 7;
+      const vCount = s.ayahCount || s.versesCount || 7;
       return `
-        <div class="neo3d-surah-item ${isCurrent ? 'active' : ''}" onclick="onSelectSurahFromPicker(${s.id})">
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <div class="neo3d-num-badge">${s.id}</div>
-            <div>
-              <div style="font-weight: 800; color: #f8fafc; font-size: 0.96rem;">
-                ${s.name} <span style="font-size: 0.78rem; color: #94a3b8; font-weight: 600;">(${s.germanMeaning || ''})</span>
-              </div>
-              <div style="font-size: 0.75rem; color: #34d399; font-weight: 600;">
-                ${vCount} Verse · Seite ${s.startPage || 1} · ${s.kurdish || s.revelation || ''}
-              </div>
-            </div>
+        <div class="surah-picker-card ${isCurrent ? 'active' : ''}" onclick="onSelectSurahFromPicker(${s.id})" dir="${isRTL ? 'rtl' : 'ltr'}" style="display: flex; align-items: center; gap: 12px; padding: 11px 14px; background: ${isCurrent ? 'linear-gradient(135deg, rgba(229,184,76,0.22), rgba(16,185,129,0.16))' : 'rgba(22, 17, 14, 0.85)'}; border: 1.5px solid ${isCurrent ? 'var(--gold-primary)' : 'rgba(229, 184, 76, 0.18)'}; border-radius: 14px; cursor: pointer; transition: transform 0.15s, border-color 0.15s; text-align: ${isRTL ? 'right' : 'left'};">
+          <div style="flex: 1; min-width: 0;">
+            <div style="font-family: var(--quran-font); font-size: 1.32rem; color: #fde68a; line-height: 1.65;">${s.arabic || s.name}</div>
+            <div style="font-weight: 800; color: #e2e8f0; font-size: 0.8rem;">${s.name || ''}</div>
+            <div style="font-size: 0.68rem; color: #7f8fa4; margin-top: 3px;">${digits(vCount)} ${L('ئایەت', 'Vers', 'Ayah', 'آية')} · ${L('پەڕە', 'Seite', 'Page', 'صفحة')} ${digits(s.startPage || 1)}</div>
           </div>
-          <div style="font-family: var(--quran-font); font-size: 1.4rem; color: var(--gold-light); direction: rtl;">
-            ${s.arabic}
-          </div>
+          <div style="width: 30px; height: 30px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; border: 1.5px solid ${isCurrent ? 'var(--gold-primary)' : 'rgba(255,255,255,0.14)'}; color: ${isCurrent ? 'var(--gold-light)' : 'rgba(255,255,255,0.25)'}; font-size: 0.95rem;">${isCurrent ? '✓' : ''}</div>
         </div>
       `;
     }).join('');
@@ -1521,15 +1521,14 @@
     const surahsHtml = matchedSurahs.slice(0, q ? 30 : 114).map(s => {
       return `
         <div class="neo3d-surah-item" onclick="selectSearchResultSurah(${s.id}, ${s.startPage || 1})">
-          <div style="display: flex; align-items: center; gap: 12px;">
-            <div class="neo3d-num-badge">${s.id}</div>
-            <div>
-              <div style="font-weight: 800; font-size: 0.96rem; color: #fff;">${s.name} <span style="font-size: 0.8rem; color: #94a3b8;">(${s.germanMeaning || ''})</span></div>
-              <div style="font-size: 0.76rem; color: #34d399;">Seite ${s.startPage || 1} · ${s.versesCount || 7} Verse · ${s.kurdish || s.revelation || ''}</div>
+          <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+            <div style="min-width: 0;">
+              <div style="font-weight: 800; font-size: 0.96rem; color: #fff;">${s.name}</div>
+              <div style="font-size: 0.76rem; color: #34d399;">${s.versesCount || 7} Verse · Seite ${s.startPage || 1}</div>
             </div>
           </div>
-          <div style="font-family: var(--quran-font); font-size: 1.4rem; color: var(--gold-light); direction: rtl;">
-            سورة ${s.arabic}
+          <div style="font-family: var(--quran-font); font-size: 1.4rem; color: var(--gold-light); direction: rtl; white-space: nowrap;">
+            ${s.arabic}
           </div>
         </div>
       `;
@@ -6016,7 +6015,13 @@
     const sel = document.getElementById('namiDedicatedSurahSelect');
     if (sel && sel.options.length === 0) {
       const surahs = window.ALL_114_SURAHS || [];
-      sel.innerHTML = surahs.map(s => '<option value="' + s.id + '">' + s.id + '. سورة ' + (s.arabic || s.name) + ' (' + (s.kurdish || s.germanMeaning || s.name) + ')</option>').join('');
+      const _lng = window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku';
+      const _rtl = _lng === 'ku' || _lng === 'ar';
+      sel.innerHTML = surahs.map(s => {
+        const _ar = s.arabic ? 'سورة ' + s.arabic : (s.name || '');
+        const _label = _rtl ? _ar : ((s.name || '') + ' · ' + _ar);
+        return '<option value="' + s.id + '">' + _label + '</option>';
+      }).join('');
     }
     const targetSurah = (window.state && window.state.tafsirSurah) || 1;
     if (sel) sel.value = targetSurah;
@@ -6024,6 +6029,7 @@
       window.setNamiDisplayMode(window.currentNamiDisplayMode || 'text');
     }
     window.onDedicatedNamiSurahChanged(targetSurah);
+    if (typeof window.syncDedicatedNamiSlider === 'function') window.syncDedicatedNamiSlider();
   };
 
 
