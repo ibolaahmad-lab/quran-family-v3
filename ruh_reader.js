@@ -123,6 +123,7 @@
       +       '<article id="rhText"></article>'
       +     '</div>'
       +     '<div class="mw-pane" id="rhPaneIndex">'
+      +       '<div class="mw-volrow" id="rhVolRow"></div>'
       +       '<input class="mw-srch" id="rhSurahFilter" dir="auto" type="search" placeholder="' + esc(T('گەڕان لە ناوی سورەتان...', 'Suren suchen...', 'Search surah names...', 'ابحث في أسماء السور...')) + '" oninput="window.rhFilterSurahs(this.value)">'
       +       '<div class="mw-grid" id="rhSurahGrid"></div>'
       +     '</div>'
@@ -146,6 +147,7 @@
     if (!isRTL()) document.getElementById('rhRoot').classList.add('ltr');
     if (!isRTL() && document.getElementById('rhNav')) document.getElementById('rhNav').classList.add('dl');
     fillSurahs('');
+    fillVols('rh');
     switchTab(R.tab || 'text');
     renderText();
     syncPager();
@@ -163,9 +165,27 @@
         + ' onclick="window.rhJumpSurah(' + s.id + ')" title="' + esc(s.name || '') + '">'
         + '<b dir="rtl">' + esc(s.arabic || s.name || '') + '</b>'
         + '<s dir="auto">' + esc(s.name || '') + '</s>'
+        + '<i>' + num(s.id) + '</i>'
         + '</button>';
     }).join('');
   }
+
+  function fillVols(prefix) {
+    var row = document.getElementById(prefix + 'VolRow');
+    if (!row) return;
+    var seen = {}, list = [];
+    R.entries.forEach(function (e) { if (e.v != null && !seen[e.v]) { seen[e.v] = 1; list.push(e.v); } });
+    list.sort(function (a, b) { return a - b; });
+    row.innerHTML = list.map(function (v) {
+      var on = R.entries[R.pi] && R.entries[R.pi].v === v;
+      return '<button type="button" class="mw-vol' + (on ? ' on' : '') + '" onclick="window.' + prefix + 'VolJump(' + v + ')" title="' + T('بەرگ', 'Band', 'Vol.', 'ج') + ' ' + num(v) + '">' + num(v) + '</button>';
+    }).join('');
+  }
+  window.rhVolJump = function (v) {
+    for (var i = 0; i < R.entries.length; i++) {
+      if (R.entries[i].v === v) { R.pi = nearestPage(R.entries[i].p || 0); switchTab('text'); syncPager(); highlightCurrent(); fillVols('rh'); return; }
+    }
+  };
 
   function switchTab(tab) {
     R.tab = tab;

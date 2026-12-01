@@ -49,7 +49,31 @@
     return ALL_114_SURAHS.filter(function (s) { return s.id === id; })[0] || null;
   }
 
+
+  var IDX_CSS = ''
+    + '.mw-volrow{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px;flex-wrap:nowrap;scrollbar-width:none}'
+    + '.mw-volrow::-webkit-scrollbar{display:none}'
+    + '.mw-vol{width:36px;height:36px;min-width:36px;padding:0;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:900;color:#c7d2e0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);font-family:inherit;cursor:pointer}'
+    + '.mw-vol.on{background:linear-gradient(135deg,#f0d67a,#c99b1e);color:#0b1220;border-color:#f0d67a;box-shadow:0 4px 14px rgba(212,175,55,.35)}'
+    + '.mw-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}'
+    + '.mw-s,.rh-s,.nm-s{display:grid;grid-template-columns:26px 1fr;grid-template-rows:auto auto;gap:0 8px;align-items:center;min-height:54px;padding:8px 10px;border-radius:13px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.028);text-align:right;cursor:pointer;font-family:inherit;color:#e2e8f0}'
+    + '.mw-s b,.rh-s b,.nm-s b{grid-column:2;grid-row:1;font-family:var(--quran-font);font-size:1.03rem;font-weight:700;color:#f0d67a;line-height:1.45;direction:rtl}'
+    + '.mw-s s,.rh-s s,.nm-s s{grid-column:2;grid-row:2;text-decoration:none;font-size:.62rem;font-weight:700;color:#8fa0b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    + '.mw-s i,.rh-s i,.nm-s i{grid-column:1;grid-row:1/span 2;font-style:normal;font-size:.72rem;font-weight:800;color:#b9c6d6;text-align:center}'
+    + '.mw-s.on,.rh-s.on,.nm-s.on{border-color:#d4af37;background:rgba(212,175,55,.14)}'
+    + '.mw-s[disabled]{opacity:.4}';
+
+  window.mwIdxStyle = function () {
+    var s = document.getElementById('mwIdx3');
+    if (s) s.remove();
+    s = document.createElement('style');
+    s.id = 'mwIdx3';
+    s.textContent = IDX_CSS;
+    document.head.appendChild(s);
+  };
+
   function injectStyles() {
+    window.mwIdxStyle();
     if (document.getElementById('mwStyles')) return;
     var st = document.createElement('style');
     st.id = 'mwStyles';
@@ -158,7 +182,7 @@
     var row = document.getElementById('mwVolRow');
     if (!row || !M.data) return;
     row.innerHTML = M.data.volumes.map(function (v, i) {
-      return '<button type="button" class="mw-vol' + (i === M.vol ? ' on' : '') + '" onclick="window.mwVol(' + i + ')">' + T('بەرگ', 'Band', 'Vol.', 'ج') + ' ' + num(i + 1) + '</button>';
+      return '<button type="button" class="mw-vol' + (i === M.vol ? ' on' : '') + '" onclick="window.mwVol(' + i + ')" title="' + T('بەرگ', 'Band', 'Vol.', 'ج') + ' ' + num(i + 1) + '">' + num(i + 1) + '</button>';
     }).join('');
   }
 
@@ -178,7 +202,8 @@
         + (idx ? '' : ' disabled')
         + ' onclick="window.mwSurah(' + s.id + ')" title="' + esc(s.name || '') + '">'
         + '<b dir="rtl">' + esc(s.arabic || s.name || '') + '</b>'
-        + '<s>' + (pg == null ? '—' : num(pg) + (inVol ? '' : ' · ' + num(idx[0]))) + '</s>'
+        + '<s>' + esc(s.name || '') + '</s>'
+        + '<i>' + (pg == null ? '—' : num(pg)) + '</i>'
         + '</button>';
     }).join('');
   }
