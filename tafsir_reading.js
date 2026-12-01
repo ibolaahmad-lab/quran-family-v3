@@ -1,10 +1,9 @@
-/* Tafsir reading view (design #11/#12): ayah + tafsir card, meta row, continue/study mode.
-   Loaded last so it can wrap the book readers while keeping them as the «فهرست» tab. */
+/* Tafsir reading view (mockup #10): ONE ayah at a time, surah pill top-right,
+   ayah pill top-left, tafsir under the ayah, corner player bottom-right with stop + reciter. */
 (function () {
   'use strict';
 
   function uiLang() { return window.currentAppLanguage || localStorage.getItem('quran_app_language') || 'ku'; }
-  function isRTL() { var l = uiLang(); return !(l === 'de' || l === 'en'); }
   function T(ku, de, en, ar) {
     var l = uiLang();
     if (l === 'ar') return ar;
@@ -37,52 +36,44 @@
     if (l === 'ku') return 'سورەتی ' + (s.kurdish || s.name);
     return s.name || '';
   }
+  function qariName() {
+    try {
+      var id = (window.state && state.qari) || 'Alafasy_128kbps';
+      var sel = document.getElementById('dockQariSelect') || document.getElementById('mushafToolbarQariSelect') || document.getElementById('qariSelect');
+      if (sel) { for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === id) return sel.options[i].textContent.replace(/^[^\w\u0600-\u06FF]+\s*/u, '').trim(); }
+      return id.replace(/_\d+kbps$/i, '').replace(/_/g, ' ');
+    } catch (e) { return ''; }
+  }
 
   var CSS = [
+    '#tafsirCardsContainer{padding-bottom:170px}',
     '.trTop{display:flex;align-items:center;gap:7px;margin-bottom:8px}',
     '.trChip{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:13px;border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(34,211,238,.05));color:#a5f3fc;font-weight:800;font-size:.8rem;font-family:inherit;cursor:pointer}',
     '.trChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:start}',
-    '.trSeg{display:flex;gap:2px;padding:2px;border-radius:11px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1)}',
-    '.trSeg button{border:0;background:transparent;color:#94a3b8;font-size:.68rem;font-weight:800;padding:6px 9px;border-radius:9px;font-family:inherit;cursor:pointer}',
-    '.trSeg button.active{background:rgba(34,211,238,.22);color:#a5f3fc}',
     '.trX{width:36px;height:36px;flex:0 0 auto;border-radius:11px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.14);color:#fca5a5;display:flex;align-items:center;justify-content:center;cursor:pointer}',
-    '.trSub{display:flex;align-items:center;gap:6px;margin-bottom:12px}',
-    '.trSubBtn{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#e2e8f0;font-size:.76rem;font-weight:700;font-family:inherit;cursor:pointer;overflow:hidden}',
-    '.trSubBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.trStep{display:flex;align-items:center;gap:2px;padding:2px 3px;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.35)}',
-    '.trStep button{width:24px;height:26px;border:0;background:transparent;color:#fde68a;font-size:.8rem;cursor:pointer}',
-    '.trStep i{font-style:normal;font-size:.72rem;font-weight:800;color:#fde68a;padding:0 3px;min-width:22px;text-align:center}',
-    '#tafsirCardsContainer{padding-bottom:96px}',
-    '.trCard{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:linear-gradient(160deg,rgba(16,28,42,.96),rgba(9,15,24,.98));padding:13px 13px 11px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.55)}',
-    '.trCard.flash{box-shadow:0 0 0 2px rgba(34,211,238,.55),0 12px 30px rgba(0,0,0,.55)}',
-    '.trHead{display:flex;align-items:center;gap:8px;margin-bottom:9px}',
-    '.trNum{width:26px;height:26px;flex:0 0 auto;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;color:#0b1119;background:linear-gradient(135deg,#fde68a,#d4af37)}',
-    '.trT{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}',
-    '.trT b{font-size:.78rem;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
-    '.trT s{text-decoration:none;font-size:.62rem;color:#93a3b8}',
-    '.trRing{position:relative;width:46px;height:46px;flex:0 0 auto;display:grid;place-items:center;border:0;background:transparent;padding:0;cursor:pointer}',
-    '.trRing svg{position:absolute;inset:0;transform:rotate(-90deg);width:46px;height:46px}',
-    '.trRing .tk{fill:none;stroke:rgba(255,255,255,.13);stroke-width:3}',
-    '.trRing .pg{fill:none;stroke:#22d3ee;stroke-width:3;stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:138;transition:stroke-dashoffset .25s linear}',
-    '.trRing .knob{position:relative;z-index:2;width:34px;height:34px;border-radius:50%;background:linear-gradient(150deg,rgba(34,211,238,.28),rgba(34,211,238,.08));border:1px solid rgba(34,211,238,.45);display:grid;place-items:center;color:#a5f3fc;font-size:.8rem}',
-    '.trRing.playing .pg{stroke:#fbbf24}',
-    '.trRing.playing .knob{background:linear-gradient(150deg,rgba(251,191,36,.3),rgba(251,191,36,.08));border-color:rgba(251,191,36,.5);color:#fde68a}',
-    '.trSpd{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c7d5e3;font-size:.6rem;font-weight:800;border-radius:7px;padding:2px 7px;font-family:inherit;cursor:pointer}',
-    '.trIco{width:30px;height:30px;flex:0 0 auto;border-radius:9px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.14);color:#fde68a;font-size:.72rem;display:flex;align-items:center;justify-content:center;cursor:pointer}',
-    '.trAya{direction:rtl;font-family:var(--quran-font,serif);font-size:1.5rem;line-height:2;color:#fef08a;text-align:center;padding:6px 2px 10px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer}',
-    '.trBar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:9px 0 8px;flex-wrap:wrap}',
-    '.trMeta{display:flex;gap:5px;flex-wrap:wrap}',
-    '.trMeta i{font-style:normal;font-size:.6rem;font-weight:800;color:#a7b8c9;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:2px 7px}',
-    '.trOff{font-size:.6rem;font-weight:800;color:#6ee7b7;background:rgba(52,211,153,.14);border-radius:7px;padding:2px 7px}',
-    '.trSrc{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}',
-    '.trSrc b{font-size:.72rem;font-weight:900;color:#e9d48a}',
-    '.trSrc s{text-decoration:none;font-size:.6rem;color:#8ea1b6}',
-    '.trTxt{font-size:.88rem;line-height:1.9;color:#e8eef7;position:relative;max-height:15.2em;overflow:hidden}',
-    '.trTxt p{margin:0 0 .6em}',
-    '.trTxt.clip:after{content:"";position:absolute;inset-inline:0;bottom:0;height:2.6em;background:linear-gradient(rgba(9,15,24,0),rgba(9,15,24,.98))}',
-    '.trPdf{margin-top:6px;border:0;background:transparent;color:#6ee7b7;font-size:.66rem;font-weight:800;font-family:inherit;cursor:pointer;padding:2px 0;text-decoration:underline}',
-    '.trMore{margin-top:6px;width:100%;padding:8px;border-radius:11px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.1);color:#a5f3fc;font-size:.72rem;font-weight:800;font-family:inherit;cursor:pointer}',
-    '.trNote{margin-top:6px;font-size:.62rem;color:#8ea1b6;line-height:1.7}',
+    '.trRow2{display:flex;align-items:center;gap:7px;margin-bottom:10px}',
+    '.trPill{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.1);color:#fde68a;font-size:.74rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden}',
+    '.trYah{display:flex;align-items:center;gap:1px;padding:2px;border-radius:11px;border:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.4);margin-inline-start:auto}',
+    '.trYah button{width:26px;height:28px;border:0;background:transparent;color:#a5f3fc;font-size:.85rem;cursor:pointer}',
+    '.trYah b{font-size:.72rem;color:#fde68a;min-width:30px;text-align:center}',
+    '.trVerse{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:linear-gradient(160deg,rgba(16,28,42,.96),rgba(9,15,24,.98));padding:14px 14px 12px;box-shadow:0 12px 30px rgba(0,0,0,.55)}',
+    '.trAyaBig{direction:rtl;font-family:var(--quran-font,serif);font-size:1.62rem;line-height:2.05;color:#fef08a;text-align:center;padding:2px 0 12px;border-bottom:1px solid rgba(255,255,255,.07)}',
+    '.trSrcLine{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0 8px}',
+    '.trSrcLine b{font-size:.74rem;font-weight:900;color:#e9d48a}',
+    '.trSrcLine i{font-style:normal;font-size:.6rem;color:#a7b8c9;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:2px 7px}',
+    '.trSrcLine s{text-decoration:none;font-size:.6rem;color:#8ea1b6}',
+    '.trBody{font-size:.9rem;line-height:1.95;color:#e8eef7;position:relative;max-height:16em;overflow:hidden}',
+    '.trBody p{margin:0 0 .65em}',
+    '.trBody.clip:after{content:"";position:absolute;inset-inline:0;bottom:0;height:2.6em;background:linear-gradient(rgba(9,15,24,0),rgba(9,15,24,.98))}',
+    '.trMore{margin-top:8px;width:100%;padding:9px;border-radius:11px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.1);color:#a5f3fc;font-size:.72rem;font-weight:800;font-family:inherit;cursor:pointer}',
+    '.trPdf{margin-top:8px;border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.08);border-radius:11px;color:#6ee7b7;font-size:.68rem;font-weight:800;font-family:inherit;cursor:pointer;padding:8px 10px;width:100%}',
+    '.trMini{border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.08);border-radius:7px;color:#6ee7b7;font-size:.58rem;font-weight:800;font-family:inherit;cursor:pointer;padding:2px 7px}',
+    '.trPlay{position:fixed;right:14px;left:auto;bottom:92px;z-index:8400;display:none;align-items:center;gap:7px;padding:6px;border-radius:30px;background:linear-gradient(150deg,rgba(18,24,36,.97),rgba(8,11,17,.99));border:1px solid rgba(212,175,55,.4);box-shadow:0 12px 28px rgba(0,0,0,.6)}',
+    'body.tr-on-tafsir .trPlay{display:flex}',
+    'body.tr-on-tafsir .cp-fab,body.tr-on-tafsir .cp-orbit{display:none!important}',
+    '.trPlay .pp{width:40px;height:40px;border-radius:50%;border:1px solid rgba(34,211,238,.5);background:linear-gradient(150deg,rgba(34,211,238,.25),rgba(34,211,238,.07));color:#a5f3fc;display:flex;align-items:center;justify-content:center;font-size:.85rem;cursor:pointer}',
+    '.trPlay .st{width:30px;height:30px;border-radius:50%;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.12);color:#fca5a5;display:flex;align-items:center;justify-content:center;font-size:.6rem;cursor:pointer}',
+    '.trPlay .qn{max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;color:#e9d48a;font-size:.66rem;font-weight:800;font-family:inherit;cursor:pointer;padding:0 4px;text-align:start}',
     '.trStudy{position:fixed;inset:0;z-index:99999;background:rgba(4,8,13,.86);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
     '.trPanel{width:100%;max-width:720px;max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#0e1a27,#070d14);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:20px 20px 0 0;overflow:hidden}',
     '.trPH{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.08)}',
@@ -117,26 +108,17 @@
       + '<i class="fa-solid fa-wand-magic-sparkles" style="color:#22d3ee"></i>'
       + '<span id="activeTafsirEditionBtnLabel">' + T('تەفسیر هەڵبژێرە', 'Tafsir wählen', 'Choose tafsir', 'اختر التفسير') + '</span>'
       + '<i class="fa-solid fa-chevron-down" style="font-size:.66rem;color:#67e8f9"></i></button>'
-      + '<div class="trSeg"><button type="button" id="tafsirScopeSingleBtn" onclick="setTafsirScope(\'single\')">' + T('ئایەت', 'Vers', 'Ayah', 'آية') + '</button>'
-      + '<button type="button" id="tafsirScopeSurahBtn" onclick="setTafsirScope(\'surah\')">' + T('سورەت', 'Sure', 'Surah', 'سورة') + '</button></div>'
       + '<button type="button" class="trX" onclick="selectTafsirEdition(\'none\')" title="' + T('داخستن', 'Schließen', 'Close', 'إغلاق') + '"><i class="fa-solid fa-xmark"></i></button>';
-    var sub = document.createElement('div');
-    sub.className = 'trSub';
-    sub.innerHTML = '<button type="button" class="trSubBtn" id="tafsirSurahPickerTrigger" onclick="openSurahPickerFor(\'tafsir\')">'
-      + '<i class="fa-solid fa-book-open" style="color:#fbbf24"></i><span id="tafsirSurahTriggerLabel"></span></button>'
-      + '<div class="trStep"><button type="button" onclick="stepTafsirAyah(-1)">‹</button>'
-      + '<i id="tafsirAyahStepperLabel"></i>'
+    var row2 = document.createElement('div');
+    row2.className = 'trRow2';
+    row2.innerHTML = '<button type="button" class="trPill" id="tafsirSurahPickerTrigger" onclick="openSurahPickerFor(\'tafsir\')">'
+      + '<i class="fa-solid fa-book-open"></i><span id="tafsirSurahTriggerLabel"></span><i class="fa-solid fa-chevron-down" style="font-size:.6rem"></i></button>'
+      + '<div class="trYah"><button type="button" onclick="stepTafsirAyah(-1)">‹</button>'
+      + '<b id="tafsirAyahStepperLabel"></b>'
       + '<button type="button" onclick="stepTafsirAyah(1)">›</button></div>'
-      + '<button type="button" class="trIco" id="tafsirStarBtn" onclick="toggleCurrentSectionStar(\'Tafsīr\')"><i class="fa-regular fa-star"></i></button>';
+      + '<button type="button" class="trPill" id="trIdxBtn" title="index"><i class="fa-solid fa-table-cells-large"></i></button>';
     bar.appendChild(top);
-    bar.appendChild(sub);
-    try {
-      if (typeof setTafsirScope === 'function' && window.state) {
-        var b1 = document.getElementById('tafsirScopeSingleBtn'), b2 = document.getElementById('tafsirScopeSurahBtn');
-        if (b1) b1.classList.toggle('active', state.tafsirScope === 'single');
-        if (b2) b2.classList.toggle('active', state.tafsirScope !== 'single');
-      }
-    } catch (e) {}
+    bar.appendChild(row2);
   }
 
   function syncLabels() {
@@ -144,21 +126,15 @@
       var s = (window.state && state.tafsirSurah) || 1;
       var lbl = document.getElementById('tafsirSurahTriggerLabel');
       var meta = surahMeta(s);
-      if (lbl && meta) lbl.textContent = surahName(s) + ' · ' + (uiLang() === 'ar' ? nd(meta.versesCount) + ' آية' : nd(meta.versesCount) + ' ' + T('ئایەت', 'Verse', 'verses', 'آية'));
+      if (lbl && meta) lbl.textContent = surahName(s) + ' · ' + nd(meta.versesCount);
+      var step = document.getElementById('tafsirAyahStepperLabel');
+      if (step) step.textContent = nd((window.state && state.tafsirAyah) || 1);
       var ed = (window.state && state.tafsirEdition) || 'none';
       var chipLbl = document.getElementById('activeTafsirEditionBtnLabel');
       if (chipLbl) {
         if (ed === 'none') chipLbl.textContent = T('تەفسیر هەڵبژێرە', 'Tafsir wählen', 'Choose tafsir', 'اختر التفسير');
-        else {
-          var inf = window.__trInfo || {};
-          chipLbl.textContent = inf.name || ed;
-        }
+        else chipLbl.textContent = (window.__trInfo && window.__trInfo.name) || ed;
       }
-      var step = document.getElementById('tafsirAyahStepperLabel');
-      if (step) step.textContent = nd((window.state && state.tafsirAyah) || 1);
-      var b1 = document.getElementById('tafsirScopeSingleBtn'), b2 = document.getElementById('tafsirScopeSurahBtn');
-      if (b1 && window.state) b1.classList.toggle('active', state.tafsirScope === 'single');
-      if (b2 && window.state) b2.classList.toggle('active', state.tafsirScope !== 'single');
     } catch (e) {}
   }
 
@@ -182,51 +158,6 @@
     return null;
   }
 
-  function audioEl() { return window.mainQuranAudio || document.querySelector('audio'); }
-  function startRingPoll() {
-    if (window.__trPoll) return;
-    window.__trPoll = setInterval(function () {
-      var au = audioEl();
-      var cards = document.querySelectorAll('.trRing');
-      if (!cards.length) return;
-      var playing = window.__trPlaying || 0;
-      var dur = (au && isFinite(au.duration) && au.duration > 0) ? au.duration : 0;
-      var cur = (au && isFinite(au.currentTime)) ? au.currentTime : 0;
-      var pct = (dur && playing) ? Math.min(1, cur / dur) : 0;
-      var isP = !!(au && !au.paused && !au.ended && au.readyState > 2);
-      for (var i = 0; i < cards.length; i++) {
-        var el = cards[i];
-        var n = +el.getAttribute('data-ring');
-        var arc = el.querySelector('[data-pg]');
-        var knob = el.querySelector('.knob i');
-        var on = (n === playing);
-        el.classList.toggle('playing', on && isP);
-        if (arc) arc.style.strokeDashoffset = String(138 - 138 * (on ? pct : 0));
-        if (knob) knob.className = (on && isP) ? 'fa-solid fa-pause' : 'fa-solid fa-play';
-      }
-    }, 350);
-  }
-
-  function cardHtml(edition, info, surah, verse, data) {
-    var page = data && data.p ? '<i>' + T('ص', 'S.', 'p.', 'ص') + ' ' + nd(data.p) + '</i>' : '';
-    var vol = data && data.v ? '<i>' + T('ج', 'Bd.', 'vol.', 'ج') + ' ' + nd(data.v) + '</i>' : '';
-    var body = data && data.t ? paras(data.t) : '';
-    var long = (data && data.t ? data.t.length : 0) > 620;
-    return '<article class="trCard" id="tafsir-card-' + surah + '-' + verse.num + '" data-ayah="' + verse.num + '">'
-      + '<div class="trHead"><span class="trNum">' + nd(verse.num) + '</span>'
-      + '<div class="trT"><b>' + esc(surahName(surah)) + '</b><s>' + T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(verse.num) + '</s></div>'
-      + '<button type="button" class="trIco" data-play="' + verse.num + '" title="' + T('گوێگرتن', 'Anhören', 'Listen', 'سماع') + '"><i class="fa-solid fa-volume-high"></i></button>'
-      + '<button type="button" class="trIco" data-star="' + verse.num + '" title="' + T('نیشانکردن', 'Merken', 'Save', 'حفظ') + '"><i class="fa-regular fa-star"></i></button></div>'
-      + '<div class="trAya" data-play="' + verse.num + '">﴿ ' + esc(verse.ar || '') + ' ﴾</div>'
-      + '<div class="trBar"><span class="trMeta"><i>' + T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(verse.num) + '</i>' + page + vol + '</span>'
-      + '<span class="trOff">✓ ' + T('ئۆفلاین', 'Offline', 'Offline', 'دون اتصال') + '</span></div>'
-      + '<div class="trSrc"><b>✦ ' + esc(info.name || '') + '</b><s>' + esc(info.scholar || '') + '</s></div>'
-      + (body ? '<div class="trTxt' + (long ? ' clip' : '') + '">' + body + '</div>' : '<div class="trTxt"><p>' + T('بۆ ئەم ئایەتە دەق نەدۆزرایەوە.', 'Für diesen Vers wurde kein Text gefunden.', 'No text found for this ayah.', 'لم يُعثر على نص لهذه الآية.') + '</p></div>')
-      + (long ? '<button type="button" class="trMore" data-more="' + verse.num + '">' + T('ادامە', 'Weiterlesen', 'Continue', 'المزيد') + ' ▾</button>' : '')
-      + (edition === 'nami' ? '<button type="button" class="trPdf" data-pdf="' + verse.num + '">' + T('لاپەڕەی PDF ↗', 'PDF-Seite ↗', 'PDF page ↗', 'صفحة PDF ↗') + '</button>' : '')
-      + '</article>';
-  }
-
   function openStudy(info, surah, verse, data, edition) {
     var old = document.getElementById('trStudyOverlay');
     if (old) old.remove();
@@ -247,10 +178,65 @@
     ov.addEventListener('click', function (ev) {
       var t = ev.target;
       if (t.closest('[data-close]') || t === ov) { ov.remove(); return; }
-      if (t.closest('[data-pdf]')) {
-        if (typeof window.openTafsirNamiPdfModalForSurah === 'function') window.openTafsirNamiPdfModalForSurah(surah);
+      if (t.closest('[data-pdf]') && typeof window.openTafsirNamiPdfModalForSurah === 'function') window.openTafsirNamiPdfModalForSurah(surah);
+    });
+  }
+
+  function audioEl() { return window.mainQuranAudio || document.querySelector('audio'); }
+
+  function ensurePlayer() {
+    var el = document.getElementById('trPlayBar');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'trPlay';
+    el.id = 'trPlayBar';
+    el.innerHTML = '<button type="button" class="pp" id="trPlayPP"><i class="fa-solid fa-play"></i></button>'
+      + '<button type="button" class="qn" id="trPlayQari"></button>'
+      + '<button type="button" class="st" id="trPlayStop"><i class="fa-solid fa-stop"></i></button>';
+    document.body.appendChild(el);
+    el.querySelector('#trPlayPP').addEventListener('click', function () {
+      var a = audioEl();
+      var st = window.state || {};
+      if (a && a.src && !a.paused) { a.pause(); return; }
+      if (a && a.src && a.currentTime > 0 && a.paused && window.__trPlayedAyah) { a.play().catch(function(){}); return; }
+      if (typeof window.playSingleTafsirAyah === 'function') {
+        window.__trPlayedAyah = st.tafsirAyah || 1;
+        window.playSingleTafsirAyah(st.tafsirSurah || 1, st.tafsirAyah || 1);
       }
     });
+    el.querySelector('#trPlayStop').addEventListener('click', function () {
+      var a = audioEl(); if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} }
+      window.__trPlayedAyah = null;
+      syncPlayer();
+    });
+    var idxBtn = document.getElementById('trIdxBtn');
+    if (idxBtn) idxBtn.addEventListener('click', function () {
+      var ed = (window.state && state.tafsirEdition) || 'nami';
+      MODE[ed] = (MODE[ed] === 'index') ? 'text' : 'index';
+      window.renderTafsirStudio();
+    });
+    el.querySelector('#trPlayQari').addEventListener('click', function () {
+      if (window.CornerPlayer && window.CornerPlayer.openReciters) window.CornerPlayer.openReciters();
+    });
+    setInterval(syncPlayer, 700);
+    setInterval(function () {
+      var pane = document.getElementById('paneTafsir');
+      var on = !!(pane && pane.offsetParent !== null);
+      document.body.classList.toggle('tr-on-tafsir', on);
+    }, 500);
+    syncPlayer();
+    return el;
+  }
+
+  function syncPlayer() {
+    var el = document.getElementById('trPlayBar');
+    if (!el) return;
+    var a = audioEl();
+    var playing = !!(a && !a.paused && !a.ended && a.readyState > 2);
+    var ic = el.querySelector('#trPlayPP i');
+    if (ic) ic.className = playing ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    var q = el.querySelector('#trPlayQari');
+    if (q) q.textContent = T('قاری', 'Rezitator', 'Reciter', 'القارئ') + ': ' + qariName();
   }
 
   async function renderReading(container, info, edition) {
@@ -258,62 +244,41 @@
     installToolbar();
     window.__trInfo = info || {};
     syncLabels();
+    ensurePlayer();
     var st = window.state || {};
     var surah = parseInt(st.tafsirSurah, 10) || 1;
-    var scope = st.tafsirScope === 'single' ? 'single' : 'surah';
+    var ayah = parseInt(st.tafsirAyah, 10) || 1;
     var verses = (typeof getVersesForSurah === 'function') ? getVersesForSurah(surah) : [];
-    if (!verses || !verses.length) { container.innerHTML = '<div style="padding:30px;text-align:center;color:#93a3b8">' + T('داتا نەدۆزرایەوە', 'Keine Daten', 'No data', 'لا بيانات') + '</div>'; return; }
-    if (scope === 'single') {
-      var one = null;
-      for (var i = 0; i < verses.length; i++) if (verses[i].num === st.tafsirAyah) { one = verses[i]; break; }
-      verses = one ? [one] : [verses[0]];
-    }
-    var parts = [];
-    for (var k = 0; k < verses.length; k++) {
-      var v = verses[k];
-      var d = await dataFor(edition, surah, v.num);
-      parts.push(cardHtml(edition, info, surah, v, d));
-    }
-    container.innerHTML = parts.join('');
+    var verse = null;
+    for (var i = 0; i < verses.length; i++) if (verses[i].num === ayah) { verse = verses[i]; break; }
+    if (!verse) verse = verses[0] || { num: ayah, ar: '' };
+    var data = await dataFor(edition, surah, verse.num);
+    var page = (data && data.p) ? '<i>ص ' + nd(data.p) + '</i>' : '';
+    var vol = (data && data.v) ? '<i>ج ' + nd(data.v) + '</i>' : '';
+    var long = (data && data.t ? data.t.length : 0) > 700;
+    var body = data && data.t ? paras(data.t) : '<p>' + T('بۆ ئەم ئایەتە دەق نەدۆزرایەوە.', 'Für diesen Vers wurde kein Text gefunden.', 'No text found for this ayah.', 'لم يُعثر على نص لهذه الآية.') + '</p>';
+    container.innerHTML = '<article class="trVerse" id="tafsir-card-' + surah + '-' + verse.num + '">'
+      + '<div class="trAyaBig" data-play="' + verse.num + '">﴿ ' + esc(verse.ar || '') + ' ﴾</div>'
+      + '<div class="trSrcLine"><b>✦ ' + esc(info.name || '') + '</b>' + page + vol
+      + '<s>' + esc(info.scholar || '') + '</s>'
+      + (edition === 'nami' ? '<button type="button" class="trMini" data-pdf="1">PDF ↗</button>' : '') + '</div>'
+      + '<div class="trBody' + (long ? ' clip' : '') + '">' + body + '</div>'
+      + (long ? '<button type="button" class="trMore" data-more="1">' + T('ادامە', 'Weiterlesen', 'Continue', 'المزيد') + ' ▾</button>' : '')
+
+      + '</article>';
     container.dataset.trEdition = edition;
-    startRingPoll();
-    var dataCache = {};
-    container.addEventListener('click', async function (ev) {
-      var more = ev.target.closest('[data-more]');
-      var play = ev.target.closest('[data-play]');
-      var star = ev.target.closest('[data-star]');
-      var pdf = ev.target.closest('[data-pdf]');
-      var ring = ev.target.closest('[data-ring]');
-      var spd = ev.target.closest('[data-spd]');
-      if (spd) {
-        var rates = [1, 1.25, 1.5, 0.75];
-        var cur = parseFloat(spd.getAttribute('data-spd')) || 1;
-        var next = rates[(rates.indexOf(cur) + 1) % rates.length];
-        spd.setAttribute('data-spd', String(next));
-        spd.textContent = nd(String(next).replace('.', ',')) + '×';
-        var au = audioEl(); if (au) { au.playbackRate = next; }
-        return;
-      }
-      if (more) {
-        var n = +more.getAttribute('data-more');
-        if (!dataCache[n]) dataCache[n] = await dataFor(edition, surah, n);
-        var vv = null;
-        for (var j = 0; j < verses.length; j++) if (verses[j].num === n) vv = verses[j];
-        openStudy(info, surah, vv || { num: n, ar: '' }, dataCache[n], edition);
-      } else if (pdf) {
-        if (typeof window.openTafsirNamiPdfModalForSurah === 'function') window.openTafsirNamiPdfModalForSurah(surah);
-      } else if (play) {
-        var pn = +play.getAttribute('data-play');
-        if (typeof window.playSingleTafsirAyah === 'function') window.playSingleTafsirAyah(surah, pn);
-      } else if (star) {
-        var sn = +star.getAttribute('data-star');
-        var card = star.closest('.trCard');
-        var aya = card ? card.querySelector('.trAya') : null;
-        if (typeof toggleVerseBookmark === 'function') toggleVerseBookmark(surah, sn, aya ? aya.textContent.replace(/﴿|﴾/g, '').trim() : '', 'Tafsīr');
-        var ic = star.querySelector('i');
-        if (ic) ic.className = (ic.className.indexOf('fa-solid') >= 0) ? 'fa-regular fa-star' : 'fa-solid fa-star';
+    var ib = document.getElementById('trIdxBtn');
+    if (ib) ib.onclick = function () { MODE[edition] = 'index'; window.renderTafsirStudio(); };
+    container.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-more]')) { openStudy(info, surah, verse, data, edition); return; }
+      if (ev.target.closest('[data-pdf]') && typeof window.openTafsirNamiPdfModalForSurah === 'function') { window.openTafsirNamiPdfModalForSurah(surah); return; }
+
+      if (ev.target.closest('[data-play]') && typeof window.playSingleTafsirAyah === 'function') {
+        window.__trPlayedAyah = verse.num;
+        window.playSingleTafsirAyah(surah, verse.num);
       }
     });
+    syncPlayer();
   }
 
   function wrap(edition, key) {
@@ -322,27 +287,16 @@
     window[key] = async function (container, info) {
       ensureCSS();
       if (MODE[edition] === 'index') return orig.call(this, container, info);
-      try {
-        await renderReading(container, info || {}, edition);
-      } catch (e) {
-        console.warn('[tafsir reading] fallback', e);
-        return orig.call(this, container, info);
-      }
-      var tabs = document.createElement('div');
-      tabs.className = 'trSub';
-      tabs.style.marginTop = '14px';
-      tabs.innerHTML = '<button type="button" class="trSubBtn" style="justify-content:center" data-tr-index="1"><i class="fa-solid fa-table-cells-large" style="color:#a5f3fc"></i> ' + T('فهرست و بەرگەکان', 'Index & Bände', 'Index & volumes', 'الفهرس والمجلدات') + '</button>';
-      container.appendChild(tabs);
-      tabs.addEventListener('click', function () { MODE[edition] = 'index'; window.renderTafsirStudio(); });
+      try { await renderReading(container, info || {}, edition); }
+      catch (e) { console.warn('[tafsir reading] fallback', e); return orig.call(this, container, info); }
     };
   }
-
-  window.__trSetMode = function (edition, mode) { MODE[edition] = mode; window.renderTafsirStudio(); };
 
   function boot() {
     ensureCSS();
     installToolbar();
     syncLabels();
+    ensurePlayer();
     wrap('nami', 'renderNamiReader');
     wrap('ar_ruh', 'renderRuhReader');
   }
