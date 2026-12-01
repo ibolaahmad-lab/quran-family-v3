@@ -215,15 +215,11 @@
     return '<article class="trCard" id="tafsir-card-' + surah + '-' + verse.num + '" data-ayah="' + verse.num + '">'
       + '<div class="trHead"><span class="trNum">' + nd(verse.num) + '</span>'
       + '<div class="trT"><b>' + esc(surahName(surah)) + '</b><s>' + T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(verse.num) + '</s></div>'
-      + '<button type="button" class="trRing" data-ring="' + verse.num + '" title="' + T('گوێگرتن', 'Anhören', 'Listen', 'سماع') + '">'
-      + '<svg viewBox="0 0 46 46"><circle class="tk" cx="23" cy="23" r="21"></circle>'
-      + '<circle class="pg" cx="23" cy="23" r="21" data-pg="' + verse.num + '"></circle></svg>'
-      + '<span class="knob"><i class="fa-solid fa-play"></i></span></button>'
+      + '<button type="button" class="trIco" data-play="' + verse.num + '" title="' + T('گوێگرتن', 'Anhören', 'Listen', 'سماع') + '"><i class="fa-solid fa-volume-high"></i></button>'
       + '<button type="button" class="trIco" data-star="' + verse.num + '" title="' + T('نیشانکردن', 'Merken', 'Save', 'حفظ') + '"><i class="fa-regular fa-star"></i></button></div>'
       + '<div class="trAya" data-play="' + verse.num + '">﴿ ' + esc(verse.ar || '') + ' ﴾</div>'
       + '<div class="trBar"><span class="trMeta"><i>' + T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(verse.num) + '</i>' + page + vol + '</span>'
-      + '<span style="display:flex;align-items:center;gap:5px"><span class="trOff">✓ ' + T('ئۆفلاین', 'Offline', 'Offline', 'دون اتصال') + '</span>'
-      + '<button type="button" class="trSpd" data-spd="1">١×</button></span></div>'
+      + '<span class="trOff">✓ ' + T('ئۆفلاین', 'Offline', 'Offline', 'دون اتصال') + '</span></div>'
       + '<div class="trSrc"><b>✦ ' + esc(info.name || '') + '</b><s>' + esc(info.scholar || '') + '</s></div>'
       + (body ? '<div class="trTxt' + (long ? ' clip' : '') + '">' + body + '</div>' : '<div class="trTxt"><p>' + T('بۆ ئەم ئایەتە دەق نەدۆزرایەوە.', 'Für diesen Vers wurde kein Text gefunden.', 'No text found for this ayah.', 'لم يُعثر على نص لهذه الآية.') + '</p></div>')
       + (long ? '<button type="button" class="trMore" data-more="' + verse.num + '">' + T('ادامە', 'Weiterlesen', 'Continue', 'المزيد') + ' ▾</button>' : '')
@@ -296,18 +292,6 @@
         spd.setAttribute('data-spd', String(next));
         spd.textContent = nd(String(next).replace('.', ',')) + '×';
         var au = audioEl(); if (au) { au.playbackRate = next; }
-        return;
-      }
-      if (ring) {
-        var rn = +ring.getAttribute('data-ring');
-        if (window.__trPlaying === rn) {
-          var au2 = audioEl();
-          if (au2) { if (au2.paused) au2.play().catch(function(){}); else au2.pause(); }
-        } else {
-          window.__trPlaying = rn;
-          if (typeof window.playSingleTafsirAyah === 'function') window.playSingleTafsirAyah(surah, rn);
-          setTimeout(startRingPoll, 300);
-        }
         return;
       }
       if (more) {
