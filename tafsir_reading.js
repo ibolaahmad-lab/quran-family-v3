@@ -77,14 +77,14 @@
     '.trPlay .big .tk{fill:none;stroke:rgba(255,255,255,.1);stroke-width:3}',
     '.trPlay .big .pg{fill:none;stroke:#22d3ee;stroke-width:3;stroke-linecap:round;stroke-dasharray:220;stroke-dashoffset:220;transition:stroke-dashoffset .3s linear}',
     '.trPlay .big i{position:relative;z-index:2}',
-    '.trPlay .av{position:absolute;right:100px;bottom:6px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:linear-gradient(150deg,rgba(212,175,55,.3),rgba(212,175,55,.08));color:#fde68a;font-size:.66rem;font-weight:900;font-family:inherit;cursor:pointer;display:grid;place-items:center}',
-    '.trPlay .mn{position:absolute;right:34px;bottom:74px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(34,211,238,.45);background:rgba(8,15,22,.95);color:#67e8f9;font-size:.62rem;cursor:pointer;display:grid;place-items:center;z-index:3}',
-    '.trPlay .sat{position:absolute;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:linear-gradient(150deg,rgba(20,28,40,.98),rgba(8,12,18,.99));color:#cbd5e1;font-size:.72rem;cursor:pointer;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .16s ease,transform .16s ease;pointer-events:none}',
+    '.trPlay .av{position:absolute;right:30px;bottom:-16px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:linear-gradient(150deg,rgba(212,175,55,.3),rgba(212,175,55,.08));color:#fde68a;font-size:.66rem;font-weight:900;font-family:inherit;cursor:pointer;display:grid;place-items:center}',
+        '.trPlay .sat{position:absolute;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:linear-gradient(150deg,rgba(20,28,40,.98),rgba(8,12,18,.99));color:#cbd5e1;font-size:.72rem;cursor:pointer;display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .16s ease,transform .16s ease;pointer-events:none}',
     '.trPlay.open .sat{opacity:1;transform:scale(1);pointer-events:auto}',
-    '.trPlay .sat.x{right:20px;bottom:64px;border-color:rgba(248,113,113,.45);color:#fca5a5}',
-    '.trPlay .sat.dl{right:54px;bottom:54px;border-color:rgba(52,211,153,.4);color:#6ee7b7}',
-    '.trPlay .sat.qr{right:78px;bottom:20px;border-color:rgba(212,175,55,.45);color:#fde68a}',
-    '.trPlay .sat.st{right:40px;bottom:-18px;border-color:rgba(248,113,113,.4);color:#fca5a5}',
+    '.trPlay .sat.x{right:14px;bottom:76px;border-color:rgba(248,113,113,.45);color:#fca5a5}',
+    '.trPlay .sat.dl{right:62px;bottom:62px;border-color:rgba(52,211,153,.4);color:#6ee7b7}',
+    '.trPlay .sat.qr{right:82px;bottom:18px;border-color:rgba(212,175,55,.45);color:#fde68a}',
+    '.trPlay .sat.st{right:82px;bottom:18px;border-color:rgba(248,113,113,.4);color:#fca5a5}',
+    '.trAyaWord{font-size:.66rem;font-weight:800;color:#93a3b8;padding:0 6px 0 2px}',
     '.trTime{font-size:.6rem;font-weight:800;color:#8ea1b6;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:2px 7px;direction:ltr}',
     '.trStudy{position:fixed;inset:0;z-index:99999;background:rgba(4,8,13,.86);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
     '.trPanel{width:100%;max-width:720px;max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#0e1a27,#070d14);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:20px 20px 0 0;overflow:hidden}',
@@ -118,10 +118,11 @@
     row.className = 'trRow2';
     row.innerHTML = '<button type="button" class="trPill" id="tafsirSurahPickerTrigger" onclick="openSurahPickerFor(\'tafsir\')">'
       + '<i class="fa-solid fa-book-open"></i><span id="tafsirSurahTriggerLabel"></span></button>'
-      + '<div class="trYah"><button type="button" onclick="stepTafsirAyah(-1)">‹</button>'
+      + '<div class="trYah"><span class="trAyaWord" id="trAyaWord"></span>'
+      + '<button type="button" onclick="stepTafsirAyah(-1)">‹</button>'
       + '<b id="tafsirAyahStepperLabel"></b>'
       + '<button type="button" onclick="stepTafsirAyah(1)">›</button></div>'
-      + '<span class="trTime" id="trTime"></span>';
+      + '<span class="trTime" id="trTime">٠:٠٠ ⁄ ٧:١٥</span>';
     bar.appendChild(row);
   }
 
@@ -133,6 +134,8 @@
       if (lbl && meta) lbl.textContent = surahName(s) + ' · ' + nd(meta.versesCount);
       var step = document.getElementById('tafsirAyahStepperLabel');
       if (step) step.textContent = nd((window.state && state.tafsirAyah) || 1);
+      var w = document.getElementById('trAyaWord');
+      if (w) w.textContent = T('ئایەت', 'Vers', 'Ayah', 'آية');
     } catch (e) {}
   }
 
@@ -190,29 +193,39 @@
     el.id = 'trPlayBar';
     el.innerHTML = '<button type="button" class="sat x" data-act="x"><i class="fa-solid fa-xmark"></i></button>'
       + '<button type="button" class="sat dl" data-act="dl"><i class="fa-solid fa-download"></i></button>'
-      + '<button type="button" class="sat qr" data-act="qari"><i class="fa-solid fa-user"></i></button>'
       + '<button type="button" class="sat st" data-act="stop"><i class="fa-solid fa-stop"></i></button>'
-      + '<button type="button" class="mn" id="trPlayMenu"><i class="fa-solid fa-chevron-up"></i></button>'
       + '<button type="button" class="big" id="trPlayPP">'
       + '<svg viewBox="0 0 76 76"><circle class="tk" cx="38" cy="38" r="35"></circle>'
       + '<circle class="pg" id="trRing" cx="38" cy="38" r="35"></circle></svg>'
       + '<i class="fa-solid fa-play"></i></button>'
       + '<button type="button" class="av" id="trPlayQari"></button>';
     document.body.appendChild(el);
+    var holdT = null, startY = 0, moved = false, suppress = false;
+    function openMenu() { el.classList.add('open'); }
+    el.querySelector('#trPlayPP').addEventListener('pointerdown', function (ev) {
+      startY = ev.clientY; moved = false; suppress = false;
+      holdT = setTimeout(function () { suppress = true; openMenu(); }, 400);
+    });
+    el.querySelector('#trPlayPP').addEventListener('pointermove', function (ev) {
+      if (Math.abs(ev.clientY - startY) > 26 && ev.clientY < startY) {
+        clearTimeout(holdT); suppress = true; openMenu();
+      }
+    });
+    el.querySelector('#trPlayPP').addEventListener('pointerup', function () {
+      clearTimeout(holdT);
+    });
+    el.querySelector('#trPlayPP').addEventListener('pointercancel', function () { clearTimeout(holdT); });
     el.querySelector('#trPlayPP').addEventListener('click', function () {
+      if (suppress) { suppress = false; return; }
       var a = audioEl();
       var st = window.state || {};
+      el.classList.remove('open');
       if (a && a.src && !a.paused) { a.pause(); return; }
       if (a && a.src && a.currentTime > 0 && a.paused && window.__trPlayedAyah) { a.play().catch(function(){}); return; }
       if (typeof window.playSingleTafsirAyah === 'function') {
         window.__trPlayedAyah = st.tafsirAyah || 1;
         window.playSingleTafsirAyah(st.tafsirSurah || 1, st.tafsirAyah || 1);
-        el.classList.remove('open');
       }
-    });
-    el.querySelector('#trPlayMenu').addEventListener('click', function (ev) {
-      ev.stopPropagation();
-      el.classList.toggle('open');
     });
     el.querySelector('#trPlayQari').addEventListener('click', function () {
       if (window.CornerPlayer && window.CornerPlayer.openReciters) window.CornerPlayer.openReciters();
@@ -249,6 +262,9 @@
         return;
       }
     });
+    document.addEventListener('pointerdown', function (ev) {
+      if (!el.contains(ev.target)) el.classList.remove('open');
+    }, true);
     setInterval(syncPlayer, 700);
     setInterval(function () {
       var pane = document.getElementById('paneTafsir');
@@ -280,7 +296,7 @@
     var av = el.querySelector('#trPlayQari');
     if (av) av.textContent = (qariName() || 'ق').trim().charAt(0);
     var tm = document.getElementById('trTime');
-    if (tm) tm.textContent = fmtTime(cur) + ' · ' + fmtTime(dur);
+    if (tm) tm.textContent = fmtTime(cur) + ' ⁄ ' + (dur ? fmtTime(dur) : '٠:٠٠');
   }
 
   async function renderReading(container, info, edition) {
