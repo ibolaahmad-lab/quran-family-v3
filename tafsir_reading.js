@@ -52,9 +52,12 @@
     '.trChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:start}',
     '.trX{width:36px;height:36px;flex:0 0 auto;border-radius:11px;border:1px solid rgba(248,113,113,.35);background:rgba(248,113,113,.14);color:#fca5a5;display:flex;align-items:center;justify-content:center;cursor:pointer}',
     '.trRow2{display:flex;align-items:center;gap:7px;margin-bottom:10px}',
-    '.trPill{display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:11px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.1);color:#fde68a;font-size:.74rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden}',
-    '.trYah{display:flex;align-items:center;gap:1px;padding:2px;border-radius:11px;border:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.4)}',
+    '.trPill{display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:11px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.1);color:#fde68a;font-size:.68rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden}',
+    '.trYah{display:flex;align-items:center;gap:0;padding:2px;border-radius:11px;border:1px solid rgba(255,255,255,.13);background:rgba(0,0,0,.4)}',
     '.trRow2 #tafsirSurahPickerTrigger{margin-inline-start:auto}',
+    '.trSrc{max-width:104px;padding:6px 9px}',
+    '.trSrc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.trPill i{font-size:.62rem;opacity:.9}',
     '.trYah button{width:26px;height:28px;border:0;background:transparent;color:#a5f3fc;font-size:.85rem;cursor:pointer}',
     '.trYah b{font-size:.72rem;color:#fde68a;min-width:30px;text-align:center}',
     '.trVerse{border:1px solid rgba(255,255,255,.1);border-radius:18px;background:linear-gradient(160deg,rgba(16,28,42,.96),rgba(9,15,24,.98));padding:14px 14px 12px;box-shadow:0 12px 30px rgba(0,0,0,.55)}',
@@ -63,7 +66,7 @@
     '.trSrcLine b{font-size:.74rem;font-weight:900;color:#e9d48a}',
     '.trSrcLine i{font-style:normal;font-size:.6rem;color:#a7b8c9;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:7px;padding:2px 7px}',
     '.trSrcLine s{text-decoration:none;font-size:.6rem;color:#8ea1b6}',
-    '.trBody{font-size:.9rem;line-height:1.95;color:#e8eef7;position:relative;max-height:14em;overflow:hidden;cursor:pointer}',
+    '.trBody{font-size:.86rem;line-height:1.9;color:#cbd8e6;position:relative;max-height:7.6em;overflow:hidden;cursor:pointer}',
     '.trBody p{margin:0 0 .65em}',
     '.trBody.clip:after{content:"";position:absolute;inset-inline:0;bottom:0;height:2.6em;background:linear-gradient(rgba(9,15,24,0),rgba(9,15,24,.98))}',
     '.trMore{margin-top:8px;width:100%;padding:9px;border-radius:11px;border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.1);color:#a5f3fc;font-size:.72rem;font-weight:800;font-family:inherit;cursor:pointer}',
@@ -84,8 +87,8 @@
     '.trPlay .sat.dl{right:62px;bottom:62px;border-color:rgba(52,211,153,.4);color:#6ee7b7}',
     '.trPlay .sat.qr{right:82px;bottom:18px;border-color:rgba(212,175,55,.45);color:#fde68a}',
     '.trPlay .sat.st{right:82px;bottom:18px;border-color:rgba(248,113,113,.4);color:#fca5a5}',
-    '.trAyaWord{font-size:.66rem;font-weight:800;color:#93a3b8;padding:0 6px 0 2px}',
-    '.trTime{font-size:.6rem;font-weight:800;color:#8ea1b6;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:2px 7px;direction:ltr}',
+    '.trAyaWord{font-size:.58rem;font-weight:800;color:#93a3b8;padding:0 6px 0 2px}',
+    '.trTime{flex:0 0 auto;white-space:nowrap;font-size:.54rem;font-weight:800;color:#8ea1b6;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:3px 6px;direction:ltr}',
     '.trStudy{position:fixed;inset:0;z-index:99999;background:rgba(4,8,13,.86);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
     '.trPanel{width:100%;max-width:720px;max-height:92vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#0e1a27,#070d14);border:1px solid rgba(255,255,255,.12);border-bottom:0;border-radius:20px 20px 0 0;overflow:hidden}',
     '.trPH{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid rgba(255,255,255,.08)}',
@@ -118,6 +121,8 @@
     row.className = 'trRow2';
     row.innerHTML = '<button type="button" class="trPill" id="tafsirSurahPickerTrigger" onclick="openSurahPickerFor(\'tafsir\')">'
       + '<i class="fa-solid fa-book-open"></i><span id="tafsirSurahTriggerLabel"></span></button>'
+      + '<button type="button" class="trPill trSrc" id="trSrcChip" onclick="openTafsirSourcePickerModal()">'
+      + '<i class="fa-solid fa-wand-magic-sparkles"></i><span id="trSrcChipLabel"></span></button>'
       + '<div class="trYah"><span class="trAyaWord" id="trAyaWord"></span>'
       + '<button type="button" onclick="stepTafsirAyah(-1)">‹</button>'
       + '<b id="tafsirAyahStepperLabel"></b>'
@@ -131,9 +136,11 @@
       var s = (window.state && state.tafsirSurah) || 1;
       var lbl = document.getElementById('tafsirSurahTriggerLabel');
       var meta = surahMeta(s);
-      if (lbl && meta) lbl.textContent = surahName(s) + ' · ' + nd(meta.versesCount);
+      if (lbl && meta) lbl.textContent = surahName(s);
       var step = document.getElementById('tafsirAyahStepperLabel');
       if (step) step.textContent = nd((window.state && state.tafsirAyah) || 1);
+      var sc = document.getElementById('trSrcChipLabel');
+      if (sc) sc.textContent = (window.__trInfo && window.__trInfo.name) || T('تەفسیر', 'Tafsir', 'Tafsir', 'تفسير');
       var w = document.getElementById('trAyaWord');
       if (w) w.textContent = T('ئایەت', 'Vers', 'Ayah', 'آية');
     } catch (e) {}
@@ -319,8 +326,7 @@
     var body = data && data.t ? paras(data.t) : '<p>' + T('بۆ ئەم ئایەتە دەق نەدۆزرایەوە.', 'Für diesen Vers wurde kein Text gefunden.', 'No text found for this ayah.', 'لم يُعثر على نص لهذه الآية.') + '</p>';
     container.innerHTML = '<article class="trVerse" id="tafsir-card-' + surah + '-' + verse.num + '">'
       + '<div class="trAyaBig" data-play="' + verse.num + '">﴿ ' + esc(verse.ar || '') + ' ﴾</div>'
-      + '<div class="trSrcLine" data-src="1"><b>✦ ' + esc(info.name || '') + '</b>' + page + vol + '</div>'
-      + '<div class="trBody' + (long ? ' clip' : '') + '" data-more="1">' + body + '</div>'
+      + '<div class="trBody" data-more="1">' + body + '</div>'
       + '</article>';
     container.dataset.trEdition = edition;
     container.addEventListener('click', function (ev) {
