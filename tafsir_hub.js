@@ -126,7 +126,7 @@
   function applyFont(p) {
     p = p || fontPref();
     var size = p.size || 18, face = FACES[p.face || 'naskh'], lh = LHS[p.lh || 'mid'];
-    document.querySelectorAll('.qkHub,.qkReaderBody').forEach(function (el) {
+    document.querySelectorAll('.qkHub,.qkReaderBody,.qkRbody').forEach(function (el) {
       el.style.setProperty('--qkf-size', size + 'px');
       el.style.setProperty('--qkf-face', face);
       el.style.setProperty('--qkf-lh', String(lh));
@@ -194,7 +194,7 @@
     '.qkChip.gold{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.1);color:#fde68a}',
     '.qkChip.exit{border-color:rgba(248,113,113,.32);background:rgba(248,113,113,.08);color:#fca5a5;width:34px;justify-content:center;padding:8px 0}',
     '.qkPen{width:38px;height:38px;flex:0 0 auto;border-radius:12px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(150deg,rgba(212,175,55,.18),rgba(212,175,55,.04));display:flex;align-items:center;justify-content:center;cursor:pointer;margin-inline-start:auto;box-shadow:0 0 12px rgba(212,175,55,.18)}',
-    '.qkAyah{font-family:var(--quran-font,"Amiri Quran",serif);font-size:calc(var(--qkf-size,18px) + 15px);line-height:2.35;color:#f8e7b0;text-align:center;direction:rtl;overflow:hidden;position:relative;cursor:pointer;padding:10px 6px 4px;text-shadow:0 2px 0 rgba(0,0,0,.32),0 0 34px rgba(250,204,21,.34)}',
+    '.qkAyah{font-family:var(--qkf-face,"KFGQPC Uthman Taha Naskh","Amiri","Scheherazade New",serif);font-size:calc(var(--qkf-size,18px) + 15px);line-height:2.35;color:#f8e7b0;text-align:center;direction:rtl;overflow:hidden;position:relative;cursor:pointer;padding:10px 6px 4px;text-shadow:0 2px 0 rgba(0,0,0,.32),0 0 34px rgba(250,204,21,.34)}',
     '.qkAyah.clamp{max-height:5.1em}',
     '.qkExp{display:inline-flex;align-items:center;gap:6px;margin:10px 4px 0;font-size:.8rem;font-weight:800;color:#dcb964;background:transparent;border:0;padding:4px 2px;cursor:pointer;font-family:inherit;letter-spacing:.2px;transition:color .15s}',
     '.qkExp:hover{color:#fde68a}',
