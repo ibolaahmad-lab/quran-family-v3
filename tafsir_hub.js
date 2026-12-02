@@ -180,8 +180,13 @@
 
   /* ---------- CSS ---------- */
   var CSS = [
-    '.qkHub{direction:inherit;padding:2px 2px 236px}',
-    '.qkPenFloat{position:absolute;inset-block-start:-4px;inset-inline-end:0;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#fde68a;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.85;z-index:3}',
+    '.qkHub{direction:inherit;padding:32px 4px 236px;position:relative}',
+    '.qkHub:before{content:"";position:absolute;left:50%;top:-70px;width:min(620px,130%);height:380px;transform:translateX(-50%);background:radial-gradient(58% 58% at 50% 42%,rgba(212,175,55,.17),rgba(212,175,55,0) 72%);pointer-events:none}',
+    '.qkDiv{display:flex;align-items:center;justify-content:center;gap:11px;margin:18px 10px 15px;pointer-events:none}',
+    '.qkDiv i{height:1px;flex:1;max-width:118px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.6))}',
+    '.qkDiv i:last-child{background:linear-gradient(270deg,transparent,rgba(212,175,55,.6))}',
+    '.qkDiv span{color:#d9b45c;font-size:.95rem;letter-spacing:3px;text-shadow:0 0 14px rgba(212,175,55,.5)}',
+    '.qkPenFloat{position:absolute;inset-block-start:0;inset-inline-end:2px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(212,175,55,.32);background:rgba(212,175,55,.08);color:#f2d489;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.9;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.32),0 0 14px rgba(212,175,55,.16)}',
     '.qkHubWrap{position:relative}',
     '.qkChips{display:flex;align-items:center;gap:6px;margin:0 0 10px;flex-wrap:nowrap}',
     '.qkChip{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:12px;border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(34,211,238,.04));color:#a5f3fc;font-weight:800;font-size:.78rem;font-family:inherit;cursor:pointer;min-width:0}',
@@ -189,14 +194,18 @@
     '.qkChip.gold{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.1);color:#fde68a}',
     '.qkChip.exit{border-color:rgba(248,113,113,.32);background:rgba(248,113,113,.08);color:#fca5a5;width:34px;justify-content:center;padding:8px 0}',
     '.qkPen{width:38px;height:38px;flex:0 0 auto;border-radius:12px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(150deg,rgba(212,175,55,.18),rgba(212,175,55,.04));display:flex;align-items:center;justify-content:center;cursor:pointer;margin-inline-start:auto;box-shadow:0 0 12px rgba(212,175,55,.18)}',
-    '.qkAyah{font-family:var(--quran-font,"Amiri",serif);font-size:calc(var(--qkf-size,18px) + 6px);line-height:var(--qkf-lh,2.05);color:#fef08a;text-align:center;direction:rtl;overflow:hidden;position:relative;cursor:pointer}',
-    '.qkAyah.clamp{max-height:4.4em}',
-    '.qkExp{display:inline-flex;align-items:center;gap:5px;margin:6px 2px 2px;font-size:.74rem;font-weight:800;color:#67e8f9;background:transparent;border:0;padding:4px 2px;cursor:pointer;font-family:inherit}',
-    '.qkExp.gold{color:#fde68a}',
-    '.qkTf,.qkHub{font-variant-numeric:tabular-nums}.qkTf{font-family:var(--qkf-face,"Amiri",serif);font-size:var(--qkf-size,18px);line-height:var(--qkf-lh,2.05);color:#d7e2ee;text-align:start;margin-top:10px;overflow:hidden;position:relative}',
-    '.qkTf.clamp{max-height:9.2em}',
-    '.qkTf p{margin:0 0 .7em}',
-    '.qkNote{margin-top:10px;font-size:.78rem;color:#94a3b8;background:rgba(148,163,184,.07);border:1px dashed rgba(148,163,184,.3);border-radius:12px;padding:10px 12px}',
+    '.qkAyah{font-family:var(--quran-font,"Amiri Quran",serif);font-size:calc(var(--qkf-size,18px) + 15px);line-height:2.35;color:#f8e7b0;text-align:center;direction:rtl;overflow:hidden;position:relative;cursor:pointer;padding:10px 6px 4px;text-shadow:0 2px 0 rgba(0,0,0,.32),0 0 34px rgba(250,204,21,.34)}',
+    '.qkAyah.clamp{max-height:5.1em}',
+    '.qkExp{display:inline-flex;align-items:center;gap:6px;margin:10px 4px 0;font-size:.8rem;font-weight:800;color:#dcb964;background:transparent;border:0;padding:4px 2px;cursor:pointer;font-family:inherit;letter-spacing:.2px;transition:color .15s}',
+    '.qkExp:hover{color:#fde68a}',
+    '.qkHub button,.qkHub .qkRes,.qkSrow,.qkTab,.qkPill,.tsh-row{touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    '.qkExp:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:rgba(212,175,55,.6);border-radius:1px}',
+    '.qkExp.gold{color:#f0d283}',
+    '.qkTf,.qkHub{font-variant-numeric:tabular-nums}.qkTf{font-family:var(--qkf-face,"Amiri",serif);font-size:var(--qkf-size,18px);line-height:var(--qkf-lh,2.2);color:#c9d5e4;text-align:start;margin-top:2px;overflow:hidden;position:relative;padding:0 4px}',
+    '.qkTf.clamp{max-height:10.4em}',
+    '.qkTf p{margin:0 0 .85em;text-align:justify;text-justify:inter-word}',
+    '.qkTf p:first-child{color:#dde7f2}',
+    '.qkNote{margin-top:12px;font-size:.82rem;color:#9fb2c6;background:rgba(148,163,184,.06);border:1px dashed rgba(212,175,55,.28);border-radius:14px;padding:13px 15px;line-height:1.9}',
     '.qkScrim{position:fixed;inset:0;z-index:13700;background:rgba(4,8,14,.6);backdrop-filter:blur(5px);display:flex;align-items:flex-end;justify-content:center}',
     '.qkCard{width:100%;max-width:520px;background:linear-gradient(170deg,#0e1a26,#070d14);border:1px solid rgba(120,200,230,.2);border-radius:22px 22px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.7);max-height:88vh;display:flex;flex-direction:column}',
     '.qkHd{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}',
@@ -226,23 +235,30 @@
     '.qkPill{flex:1;text-align:center;font-size:.78rem;font-weight:800;color:#cbd8e6;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 2px;background:rgba(255,255,255,.04);cursor:pointer;font-family:inherit}',
     '.qkPill.on{border-color:rgba(212,175,55,.7);color:#fde68a;background:rgba(212,175,55,.1)}',
     /* morph player */
-    '.qkPl{position:fixed;right:14px;bottom:14px;width:58px;height:58px;z-index:8300;transition:transform .3s cubic-bezier(.2,.9,.3,1.15)}',
+    '.qkPl{position:fixed;right:14px;bottom:14px;width:58px;height:58px;z-index:8300;transition:transform .3s cubic-bezier(.2,.9,.3,1.15);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '.qkPl *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
+    '.qkPl button{-webkit-tap-highlight-color:transparent}',
     'body:not(.qkPlIdle) .qkCore{transition:transform .2s cubic-bezier(.2,.9,.3,1.2)}',
     'body.qkPlUp .qkCore{transform:scale(1.35)}',
     '.qkArcw{position:absolute;left:50%;top:50%;width:0;height:0}',
+    'body.qkPlDial .qkArcw:before{content:"";position:absolute;left:0;top:0;width:560px;height:560px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(3,8,15,.82),rgba(3,8,15,.5) 42%,rgba(3,8,15,0) 70%);pointer-events:none;z-index:-1}',
+    'body.qkPlDial #qkHub{filter:brightness(.5) saturate(.72);transition:filter .28s ease}',
+    'body.qkPlUp #qkHub{filter:brightness(.62) saturate(.85);transition:filter .28s ease}',
     '.qkBub{position:absolute;left:0;top:0;width:68px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .18s ease;pointer-events:none;transform:translate(-50%,-50%) translate(var(--ox),var(--oy))}',
     'body.qkPlUp .qkBub{opacity:1;pointer-events:auto}',
-    '.qkBub .o{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.28),rgba(255,255,255,.05) 42%,rgba(6,12,20,.92) 75%);border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 4px rgba(255,255,255,.04),0 8px 18px rgba(0,0,0,.6),0 0 18px var(--g);cursor:pointer;transform:scale(.4);transition:transform .2s cubic-bezier(.2,.9,.3,1.25)}',
+    '.qkBub .o{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.32),rgba(255,255,255,.06) 42%,rgba(6,12,20,.94) 76%);border:1px solid rgba(255,255,255,.26);box-shadow:0 0 0 4px rgba(255,255,255,.05),0 10px 22px rgba(0,0,0,.62),0 0 22px var(--g),inset 0 -5px 12px rgba(0,0,0,.4);cursor:pointer;transform:scale(.4);transition:transform .22s cubic-bezier(.2,.9,.3,1.25)}',
     'body.qkPlUp .qkBub .o{transform:scale(1)}',
-    '.qkCore{position:absolute;inset:0;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#5eead4,#0e7490 75%);color:#04121a;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(34,211,238,.4);font-size:1.22rem}',
-    'body.qkPlaying .qkCore{animation:qkBreathe 1.6s ease-in-out infinite}',
-    '@keyframes qkBreathe{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(34,211,238,.4),0 0 0 0 rgba(34,211,238,.35)}50%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 30px rgba(34,211,238,.65),0 0 0 16px rgba(34,211,238,0)}}',
+    '.qkCore{position:absolute;inset:0;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 34% 27%,#7ef2e2,#14879f 58%,#0a4f66 100%);color:#04121a;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(150,235,225,.35),0 0 34px rgba(34,211,238,.45),inset 0 -7px 16px rgba(2,30,42,.5),inset 0 7px 14px rgba(255,255,255,.32);font-size:1.22rem}',
+    '.qkCore:after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1.5px dashed rgba(212,175,55,.42);pointer-events:none;animation:qkSpin 22s linear infinite}',
+    '@keyframes qkSpin{to{transform:rotate(360deg)}}',
     '.qkCore svg.arc{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg)}',
-    '.qkCore .bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:3}',
-    '.qkCore .pg{fill:none;stroke:#22d3ee;stroke-width:3;stroke-linecap:round;stroke-dasharray:157;stroke-dashoffset:157;transition:stroke-dashoffset .3s linear}',
+    '.qkCore .bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:3}',
+    '.qkCore .pg{fill:none;stroke:#ffd75e;stroke-width:3.2;stroke-linecap:round;stroke-dasharray:157;stroke-dashoffset:157;transition:stroke-dashoffset .3s linear}',
+    'body.qkPlaying .qkCore{animation:qkBreathe 2.2s ease-in-out infinite}',
+    '@keyframes qkBreathe{0%,100%{box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(150,235,225,.35),0 0 30px rgba(34,211,238,.42),inset 0 -7px 16px rgba(2,30,42,.5),inset 0 7px 14px rgba(255,255,255,.32),0 0 0 0 rgba(126,242,226,.35)}50%{box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(150,235,225,.5),0 0 48px rgba(34,211,238,.72),inset 0 -7px 16px rgba(2,30,42,.5),inset 0 7px 14px rgba(255,255,255,.32),0 0 0 18px rgba(126,242,226,0)}}',
     'body.qkAyahDone .qkCore .pg{stroke:#facc15;stroke-dashoffset:0}',
-    'body.qkAyahDone .qkCore{animation:qkBurst .85s ease-out 1}',
-    '@keyframes qkBurst{0%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 0 0 rgba(250,204,21,.75)}60%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 34px 18px rgba(250,204,21,.12)}100%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(34,211,238,.4)}}',
+    'body.qkAyahDone .qkCore{animation:qkBurst .95s ease-out 1}',
+    '@keyframes qkBurst{0%{box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(150,235,225,.35),0 0 0 0 rgba(250,204,21,.8),inset 0 -7px 16px rgba(2,30,42,.5),inset 0 7px 14px rgba(255,255,255,.32)}60%{box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(150,235,225,.35),0 0 46px 22px rgba(250,204,21,.13),inset 0 -7px 16px rgba(2,30,42,.5),inset 0 7px 14px rgba(255,255,255,.32)}100%{box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 1.5px rgba(150,235,225,.35),0 0 30px rgba(34,211,238,.42),inset 0 -7px 16px rgba(2,30,42,.5),inset 0 7px 14px rgba(255,255,255,.32)}}',
     '.qkSp{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#fde68a;box-shadow:0 0 8px #facc15;opacity:0}',
     'body.qkPlaying .qkSp{animation:qkRise 2.2s ease-in infinite}',
     '@keyframes qkRise{0%{transform:translate(-50%,-50%) rotate(var(--r)) translateY(-24px) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--r)) translateY(-58px) scale(.9);opacity:0}}',
@@ -256,15 +272,15 @@
     '.qkPl .bb1{--ox:0px;--oy:-122px}',
     '.qkPl .bb2{--ox:-86px;--oy:-86px}',
     '.qkPl .bb3{--ox:-122px;--oy:0px}',
-    '.qkMini{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:900;background:linear-gradient(150deg,rgba(18,26,38,.98),rgba(7,11,17,.99));border:1px solid var(--c);color:var(--c);box-shadow:0 0 10px var(--g);cursor:pointer;opacity:0;transform:translate(-50%,-50%) translate(var(--ox),var(--oy)) scale(.3);transition:opacity .16s,transform .16s;pointer-events:none}',
+    '.qkMini{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:900;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.2),rgba(10,18,28,.97) 62%);border:1.5px solid var(--c);color:var(--c);box-shadow:0 0 14px var(--g),0 8px 18px rgba(0,0,0,.55);cursor:pointer;opacity:0;transform:translate(-50%,-50%) translate(var(--ox),var(--oy)) scale(.3);transition:opacity .18s,transform .18s;pointer-events:none}',
     'body.qkPlPaused .qkMini,body.qkPlaying .qkMini{opacity:1;transform:translate(-50%,-50%) translate(var(--ox),var(--oy)) scale(1);pointer-events:auto}',
     '.qkPl .mm1{--c:#fde68a;--g:rgba(250,204,21,.3);--ox:8px;--oy:-56px}',
     '.qkPl .mm2{--c:#c4b5fd;--g:rgba(167,139,250,.35);--ox:-40px;--oy:-40px}',
     '.qkPl .mm3{--c:#a5f3fc;--g:rgba(34,211,238,.3);--ox:-56px;--oy:8px}',
     /* ayah dial */
     '.qkDial{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}',
-    '.qkDn{position:absolute;font-size:.82rem;font-weight:900;color:#9fb2c8;transform:translate(-50%,-50%);transition:color .15s;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.8)}',
-    '.qkDn.on{color:#04121a;background:radial-gradient(circle at 35% 30%,#fde68a,#b45309 80%);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:.85rem;box-shadow:0 0 20px rgba(250,204,21,.6)}',
+    '.qkDn{position:absolute;font-size:1.06rem;font-weight:900;color:#a9bdd2;transform:translate(-50%,-50%);transition:color .15s;white-space:nowrap;text-shadow:0 2px 8px rgba(0,0,0,.9)}',
+    '.qkDn.on{color:#04121a;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c8862a 82%);border-radius:50%;width:56px;height:56px;display:grid;place-items:center;font-size:1.12rem;box-shadow:0 0 26px rgba(250,204,21,.66),0 6px 16px rgba(0,0,0,.5)}',
     'body.qkPlDial .qkDial{pointer-events:auto}',
     'body.qkPlDial .qkMini,body.qkPlDial .qkBub{opacity:0!important;pointer-events:none!important}',
     /* reader overlay */
@@ -346,6 +362,7 @@
       + '</div>'
       + '<div class="qkAyah clamp" id="qkAyah">﴿ ' + esc(v.ar || '') + ' ﴾</div>'
       + '<button type="button" class="qkExp" id="qkExpAyah">▾ ' + T('نمایش کامل ئایەت', 'Vers vollständig', 'Full ayah', 'عرض الآية كاملة') + '</button>'
+      + '<div class="qkDiv"><i></i><span>❖</span><i></i></div>'
       + '<div id="qkTfWrap"></div>';
     var tfWrap = box.querySelector('#qkTfWrap');
 
@@ -640,7 +657,7 @@
     document.body.appendChild(el);
 
     var core = el.querySelector('#qkCore');
-    var holdT = null, sx = 0, sy = 0, mode = null, suppress = false, holdOpen = false;
+    var holdT = null, sx = 0, sy = 0, lx = 0, ly = 0, mode = null, suppress = false, holdOpen = false, pid = null;
     function doBub(bub) {
       var act = bub.getAttribute('data-act');
       closeGestures();
@@ -662,23 +679,27 @@
       if (document.body.__qkMenuL) { var s = document.body.__qkMenuL; document.body.__qkMenuL = null; QkL.close(s); }
     }
     core.addEventListener('pointerdown', function (ev) {
-      sx = ev.clientX; sy = ev.clientY; mode = null; suppress = false; holdOpen = false;
+      sx = ev.clientX; sy = ev.clientY; lx = ev.clientX; ly = ev.clientY; mode = null; suppress = false; holdOpen = false;
+      pid = ev.pointerId;
+      try { core.setPointerCapture(ev.pointerId); } catch (e) {} /* keep events on real touch even while the finger runs away */
       holdT = setTimeout(function () { suppress = true; holdOpen = true; openMenu(); }, 400);
     });
     core.addEventListener('pointermove', function (ev) {
+      try { ev.preventDefault(); } catch (e) {} /* stop page scroll during the gesture */
       var dx = ev.clientX - sx, dy = ev.clientY - sy;
+      var speed = Math.abs(ev.clientX - lx) + Math.abs(ev.clientY - ly); /* movementX is 0 on touch */
+      lx = ev.clientX; ly = ev.clientY;
+      if (dialState) { dialMove(ev, speed); return; }
       if (!mode) {
         if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
         clearTimeout(holdT);
         if (Math.abs(dy) >= Math.abs(dx) && dy < -24) { suppress = true; mode = 'menu'; openMenu(); }
         else if (Math.abs(dx) > Math.abs(dy) && (isRTL() ? dx < -24 : dx > 24)) {
           suppress = true; mode = 'dial';
-          var rc0 = core.getBoundingClientRect();
-          openDial(ev.clientX, ev.clientY, rc0.left + rc0.width / 2, rc0.top + rc0.height / 2);
+          openDial(ev.clientX, ev.clientY, 0, 0);
         }
         else if (Math.abs(dx) > 24 || Math.abs(dy) > 24) { suppress = true; } /* wrong-way drag: no action */
       }
-      if (mode === 'dial') dialMove(ev);
     });
     core.addEventListener('pointerup', function (ev) {
       clearTimeout(holdT);
@@ -697,7 +718,10 @@
         suppress = true; return;
       }
     });
-    core.addEventListener('pointercancel', function () { clearTimeout(holdT); });
+    core.addEventListener('pointercancel', function () {
+      clearTimeout(holdT);
+      try { if (pid != null) core.releasePointerCapture(pid); } catch (e) {}
+    });
     core.addEventListener('click', function () {
       var up = document.body.classList.contains('qkPlUp');
       var dl = document.body.classList.contains('qkPlDial');
@@ -788,14 +812,20 @@
       pl.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(1.35)';
     } else pl.style.transform = '';
   }
-  function openDial(px, py, cx, cy) {
+  function plCenter() { /* the player's on-screen centre (it glides here in dial mode) */
+    var pl = document.getElementById('qkPl');
+    if (pl && document.body.classList.contains('qkPlDial')) return { x: window.innerWidth / 2, y: window.innerHeight * 0.46 };
+    var r = pl ? pl.getBoundingClientRect() : { left: innerWidth - 72, top: innerHeight - 72, width: 58, height: 58 };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+  function openDial(px, py) {
     document.body.classList.add('qkPlDial');
     plToCenter(true);
     var host = document.getElementById('qkDial');
     if (!host) return;
     var a0 = ayah();
-    var rc = document.getElementById('qkPl').getBoundingClientRect();
-    dialState = { fixed: a0, a0: a0, cx: rc.left + rc.width / 2, cy: rc.top + rc.height / 2, start: Math.atan2((py || cy) - cy, (px || cx + 150) - cx) };
+    var c = plCenter();
+    dialState = { fixed: a0, a0: a0, cx: c.x, cy: c.y, start: Math.atan2((py || c.y) - c.y, (px || c.x - 150) - c.x) };
     buildDial(a0, a0);
     host.onclick = function (ev) {
       var d = ev.target.closest ? ev.target.closest('.qkDn') : null;
@@ -806,14 +836,15 @@
       togglePlay();
     };
   }
-  function dialMove(ev) {
+  function dialMove(ev, speed) {
     if (!dialState) return;
+    var c = plCenter();
+    if (!dialState._c) { dialState.cx = c.x; dialState.cy = c.y; dialState._c = 1; }
     var a1 = Math.atan2(ev.clientY - dialState.cy, ev.clientX - dialState.cx);
     var d = (a1 - dialState.start) * 180 / Math.PI;
     while (d > 180) d -= 360; while (d < -180) d += 360;
     var steps = Math.round(d / 15);
-    var vel = Math.abs(ev.movementX || 0) + Math.abs(ev.movementY || 0);
-    var jump = vel > 28 ? 10 : 1;
+    var jump = (speed || 0) > 16 ? 10 : 1; /* fast flick = jump 10 ayahs */
     var V = verses(surah());
     var na = dialState.a0 + steps * jump;
     na = Math.max(1, Math.min(V.length || 1, na));
@@ -825,8 +856,7 @@
   function toggleDial() {
     if (document.body.classList.contains('qkPlDial')) { hideDial(); return; }
     document.body.classList.add('qkPlUp');
-    var rc0 = document.getElementById('qkPl').getBoundingClientRect();
-    openDial(rc0.left - 150, rc0.top + rc0.height / 2, rc0.left + rc0.width / 2, rc0.top + rc0.height / 2);
+    openDial(0, 0);
   }
 
   function fmt(t) {
