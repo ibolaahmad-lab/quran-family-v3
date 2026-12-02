@@ -183,7 +183,9 @@
 
   /* ---------- CSS ---------- */
   var CSS = [
-    '.qkHub{direction:inherit;padding:2px 2px 176px}',
+    '.qkHub{direction:inherit;padding:2px 2px 236px}',
+    '.qkPenFloat{position:absolute;inset-block-start:-4px;inset-inline-end:0;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:#fde68a;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.85;z-index:3}',
+    '.qkHubWrap{position:relative}',
     '.qkChips{display:flex;align-items:center;gap:6px;margin:0 0 10px;flex-wrap:nowrap}',
     '.qkChip{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:12px;border:1px solid rgba(34,211,238,.35);background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(34,211,238,.04));color:#a5f3fc;font-weight:800;font-size:.78rem;font-family:inherit;cursor:pointer;min-width:0}',
     '.qkChip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
@@ -192,9 +194,8 @@
     '.qkPen{width:38px;height:38px;flex:0 0 auto;border-radius:12px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(150deg,rgba(212,175,55,.18),rgba(212,175,55,.04));display:flex;align-items:center;justify-content:center;cursor:pointer;margin-inline-start:auto;box-shadow:0 0 12px rgba(212,175,55,.18)}',
     '.qkAyah{font-family:var(--quran-font,"Amiri",serif);font-size:calc(var(--qkf-size,18px) + 6px);line-height:var(--qkf-lh,2.05);color:#fef08a;text-align:center;direction:rtl;overflow:hidden;position:relative;cursor:pointer}',
     '.qkAyah.clamp{max-height:4.4em}',
-    '.qkAyah.clamp:after,.qkTf.clamp:after{content:"";position:absolute;inset-inline:0;bottom:0;height:2.2em;background:linear-gradient(rgba(9,15,24,0),rgba(10,18,28,.98))}',
-    '.qkExp{display:inline-flex;align-items:center;gap:5px;margin:6px 2px 2px;font-size:.72rem;font-weight:800;color:#67e8f9;background:rgba(103,232,249,.08);border:1px solid rgba(103,232,249,.3);border-radius:9px;padding:5px 10px;cursor:pointer;font-family:inherit}',
-    '.qkExp.gold{color:#fde68a;background:rgba(250,204,21,.07);border-color:rgba(250,204,21,.35)}',
+    '.qkExp{display:inline-flex;align-items:center;gap:5px;margin:6px 2px 2px;font-size:.74rem;font-weight:800;color:#67e8f9;background:transparent;border:0;padding:4px 2px;cursor:pointer;font-family:inherit}',
+    '.qkExp.gold{color:#fde68a}',
     '.qkTf,.qkHub{font-variant-numeric:tabular-nums}.qkTf{font-family:var(--qkf-face,"Amiri",serif);font-size:var(--qkf-size,18px);line-height:var(--qkf-lh,2.05);color:#d7e2ee;text-align:start;margin-top:10px;overflow:hidden;position:relative}',
     '.qkTf.clamp{max-height:9.2em}',
     '.qkTf p{margin:0 0 .7em}',
@@ -343,13 +344,8 @@
     var v = verseAt(s, a);
     var srcLbl = ed === 'none' ? T('هەڵبژاردنی تەفسیر', 'Tafsir wählen', 'Choose tafsir', 'اختر التفسير') : srcName(ed);
     box.innerHTML = ''
-      + '<div class="qkChips">'
-      + '<button type="button" class="qkChip" id="qkChipSurah"><i class="fa-solid fa-book-quran" style="color:#6ee7b7"></i><span>' + esc(surahName(s)) + '</span></button>'
-      + '<button type="button" class="qkChip gold" id="qkChipAyah"><span>' + T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(a) + '</span></button>'
-      + '<button type="button" class="qkChip" id="qkChipSrc"><i class="fa-solid fa-wand-magic-sparkles" style="color:#c4b5fd"></i><span>' + esc(srcLbl) + '</span></button>'
-      + '<button type="button" class="qkPen" id="qkChipPen" title="' + T('قەڵەم', 'Schrift', 'Font', 'القلم') + '">' + IC.pen + '</button>'
-      + '<button type="button" class="qkChip gold" id="qkChipStatus" style="margin-inline-start:auto;pointer-events:none;font-size:.64rem;padding:8px 8px"></button>'
-      + '<button type="button" class="qkChip exit" id="qkChipExit" title="' + T('چوونە دەرەوە', 'Verlassen', 'Exit', 'خروج') + '">✕</button>'
+      + '<div class="qkHubWrap">'
+      + '<button type="button" class="qkPenFloat" id="qkPenBtn" title="' + T('قەڵەم', 'Schrift', 'Font', 'القلم') + '">' + IC.pen + '</button>'
       + '</div>'
       + '<div class="qkAyah clamp" id="qkAyah">﴿ ' + esc(v.ar || '') + ' ﴾</div>'
       + '<button type="button" class="qkExp" id="qkExpAyah">▾ ' + T('نمایش کامل ئایەت', 'Vers vollständig', 'Full ayah', 'عرض الآية كاملة') + '</button>'
@@ -386,29 +382,7 @@
   }
 
   function wire(box) {
-    box.querySelector('#qkChipStatus').addEventListener('click', function () {
-      if (edition() !== 'nami') return;
-      var s = st().tafsirSurah || 1;
-      var bi = bookIndex()[String(s)] || [1, 1];
-      var vol = bi[0];
-      if (volStatus(vol) === 'ok') { openPdfReader({ surah: s }); return; }
-      var cfg = PDF_VOLS[vol], lbl = box.querySelector('#qkChipStatus');
-      if (!cfg) return;
-      lbl.textContent = '⤓ 0%';
-      volDownload(vol, function (pct) { if (lbl) lbl.textContent = '⤓ ' + pct + '%'; }).then(function (ok) {
-        if (lbl) lbl.textContent = ok ? 'PDF ✓' : 'PDF ⤓';
-        if (ok) { toast(T('بەرگ داگیرا — ئێستا ئۆفلاینە', 'Band gespeichert — jetzt offline', 'Volume saved — now offline', 'تم حفظ المجلد')); openPdfReader({ surah: s }); }
-        else toast(T('داگرتن سەرکەوتوو نەبوو', 'Download fehlgeschlagen', 'Download failed', 'فشل التنزيل'));
-      });
-    });
-    box.querySelector('#qkChipSurah').addEventListener('click', function () { openSurahSheet('name'); });
-    box.querySelector('#qkChipAyah').addEventListener('click', function () { toggleDial(); });
-    box.querySelector('#qkChipSrc').addEventListener('click', function () { if (typeof window.openTafsirSourcePickerModal === 'function') window.openTafsirSourcePickerModal(); });
-    box.querySelector('#qkChipPen').addEventListener('click', openPen);
-    box.querySelector('#qkChipExit').addEventListener('click', function () {
-      closeGestures();
-      if (typeof window.switchMainTab === 'function') window.switchMainTab('home');
-    });
+    box.querySelector('#qkPenBtn').addEventListener('click', openPen);
     var ay = box.querySelector('#qkAyah'), ea = box.querySelector('#qkExpAyah');
     function toggleAyah() {
       var on = ay.classList.toggle('clamp');
@@ -423,26 +397,7 @@
     });
   }
 
-  function syncChips() {
-    var box = document.getElementById('qkHub');
-    if (!box) return;
-    var l = box.querySelector('#qkChipSurah span'); if (l) l.textContent = surahName(surah());
-    var a = box.querySelector('#qkChipAyah span'); if (a) a.textContent = T('ئایەت', 'Vers', 'Ayah', 'آية') + ' ' + nd(ayah());
-    var ed = edition();
-    var s2 = box.querySelector('#qkChipSrc span'); if (s2) s2.textContent = ed === 'none' ? T('هەڵبژاردنی تەفسیر', 'Tafsir wählen', 'Choose tafsir', 'اختر التفسير') : srcName(ed);
-    var sc = box.querySelector('.qkChips #qkChipStatus');
-    if (sc) {
-      if (ed === 'nami') {
-        var i1 = st().tafsirSurah || 1, b = bookIndex()[String(i1)] || [1, 1], vs = volStatus(b[0]);
-        sc.textContent = vs === 'ok' ? 'PDF ✓' : 'PDF ⤓';
-        sc.title = vs === 'ok' ? T('بەرگ داگیراوە', 'Offline', 'Downloaded', 'محفوظ') : T('کرتە بکە بۆ داگرتنی بەرگ', 'Tippen zum Herunterladen', 'Tap to download volume', 'اضغط للتنزيل');
-      } else if (DETAIL[ed]) {
-        sc.textContent = T('دەقی تەواو', 'Volltext', 'Full text', 'النص الكامل');
-      } else {
-        sc.textContent = status(ed) === 'ok' ? T('دەق لە ناو ئەپ', 'Im App', 'In-app text', 'النص في التطبيق') : T('بەم زووانە', 'Bald', 'Soon', 'قريبًا');
-      }
-    }
-  }
+  function syncChips() { /* item 5: the page is ayah + tafsir only — no chips; state syncs through the player */ }
 
   /* ---------- surah / word sheet ---------- */
   function normAr(s) {
@@ -865,9 +820,17 @@
       ring.style.strokeDashoffset = String(157 - 157 * pct);
     }
     var pane = document.getElementById('paneTafsir');
-    var on = !!(pane && pane.offsetParent !== null);
+    var on = false;
+    if (pane) { var prc = pane.getBoundingClientRect(); on = prc.height > 0 && getComputedStyle(pane).display !== 'none'; }
     var pl = document.getElementById('qkPl');
-    if (pl) pl.style.display = on ? '' : 'none';
+    if (pl) {
+      pl.style.display = on ? '' : 'none';
+      var nav = document.querySelector('.android-bottom-nav');
+      var nh = 0;
+      if (nav) { var nrc = nav.getBoundingClientRect(); if (nrc.height > 0 && getComputedStyle(nav).display !== 'none') nh = Math.round(nrc.height); }
+      var b = nh ? nh + 16 : 14;
+      if (pl.__bot !== b) { pl.__bot = b; pl.style.bottom = b + 'px'; }
+    }
   }
 
   /* ---------- css + boot ---------- */
@@ -941,6 +904,7 @@
       + '<button type="button" class="qkChip gold" style="pointer-events:none"><i style="color:#fde68a">✦</i><span>' + T('نامی · PDF', 'Namī · PDF', 'Namī · PDF', 'نامي · PDF') + '</span></button>'
       + '<button type="button" class="qkChip" id="qkPSurah" style="margin-inline-start:auto"><i class="fa-solid fa-book-quran" style="color:#6ee7b7"></i><span id="qkPSurahLbl">' + esc(surahName(s)) + ' ▾</span></button>'
       + '<button type="button" class="qkChip" id="qkPQari"><i class="fa-solid fa-microphone" style="color:#fde68a"></i><span>' + T('قاری', 'Rezitator', 'Reciter', 'القارئ') + '</span></button>'
+      + '<button type="button" class="qkChip gold" id="qkPVdl"><span>⤓ بەرگ</span></button>'
       + '<button type="button" class="qkX" id="qkPx">✕</button>'
       + '</div>'
       + '<div class="qkPaper" id="qkPaper"><canvas id="qkPdfCv"></canvas></div>'
@@ -995,6 +959,19 @@
       render();
     }
     ov.querySelector('#qkPx').addEventListener('click', function () { QkL.close(ov); });
+    var vdl = ov.querySelector('#qkPVdl');
+    function vdlLabel() { var s0 = volStatus(pdfState ? pdfState.vol : 1); vdl.querySelector('span').textContent = s0 === 'ok' ? '✓ ' + T('ئۆفلاین', 'offline', 'offline', 'دون اتصال') : '⤓ ' + T('بەرگ', 'Band', 'Volume', 'المجلد'); }
+    vdlLabel();
+    vdl.addEventListener('click', function () {
+      if (!pdfState) return;
+      var v = pdfState.vol;
+      if (volStatus(v) === 'ok') { toast(T('ئەم بەرگە ئۆفلاینە', 'Dieser Band ist offline', 'This volume is offline', 'هذا المجلد محفوظ')); return; }
+      var sp = vdl.querySelector('span');
+      volDownload(v, function (pct) { sp.textContent = '⤓ ' + pct + '٪'; }).then(function (ok) {
+        sp.textContent = ok ? '✓ ' + T('ئۆفلاین', 'offline', 'offline', 'دون اتصال') : '⤓ ' + T('دووبارە هەوڵ بدە', 'Erneut versuchen', 'Retry', 'أعد المحاولة');
+        if (ok) { toast(T('بەرگ داگیرا — ئێستا ئۆفلاینە', 'Band gespeichert', 'Volume saved — offline now', 'تم الحفظ')); delete pdfDocs[PDF_VOLS[v].file]; render(); }
+      });
+    });
     ov.querySelector('#qkPQari').addEventListener('click', function () { if (window.CornerPlayer && window.CornerPlayer.openReciters) window.CornerPlayer.openReciters(); });
     ov.querySelector('#qkPSurah').addEventListener('click', function () {
       window.__qkSurahHook = function (sid) {
@@ -1058,6 +1035,17 @@
 
   function boot() {
     ensureCSS();
+    /* OWN the system back while any hub layer is open — the app's global popstate
+       handler would otherwise jump to Home and the sheet would seem to "do nothing". */
+    var _hab = window.handleAppBackNavigation;
+    if (!_hab || !_hab.__qkHub) {
+      window.handleAppBackNavigation = function () {
+        if (stack.length > 0 || skipPop > 0) return true; /* hub owns this back press */
+        return _hab ? _hab.apply(this, arguments) : false;
+      };
+      window.handleAppBackNavigation.__qkHub = 1;
+      window.handleBottomBackClick = window.handleAppBackNavigation;
+    }
     if (typeof window.renderTafsirStudio === 'function' && !window.renderTafsirStudio.__qk) {
       var old = window.renderTafsirStudio;
       window.renderTafsirStudio = function () {

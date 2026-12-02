@@ -3,7 +3,7 @@
 //   1. Only requests inside this app's own folder are handled.
 //   2. Only V3 caches are created or purged. V1/V2 caches are never touched.
 const APP_ROOT = new URL('./', self.location).pathname; // e.g. /quran-v3/ or /
-const CACHE_NAME = 'quran-karim-v3-cache-v3_r65';
+const CACHE_NAME = 'quran-karim-v3-cache-v3_r66';
 const V3_PREFIX = 'quran-karim-v3-cache-';
 const PRECACHE_ASSETS = [
   './',
@@ -18,13 +18,13 @@ const PRECACHE_ASSETS = [
   './word_by_word_data.js',
   './tafsir_data.js',
   './tafsir_data_offline.js',
-  './tafsir_index_data.js?v=v3_r65',
-  './mawahib_reader.js?v=v3_r65',
-  './ruh_reader.js?v=v3_r65',
-  './nami_reader.js?v=v3_r65',
-  './corner_player.js?v=v3_r65',
-  './tafsir_sheet.js?v=v3_r65',
-  './tafsir_hub.js?v=v3_r65',
+  './tafsir_index_data.js?v=v3_r66',
+  './mawahib_reader.js?v=v3_r66',
+  './ruh_reader.js?v=v3_r66',
+  './nami_reader.js?v=v3_r66',
+  './corner_player.js?v=v3_r66',
+  './tafsir_sheet.js?v=v3_r66',
+  './tafsir_hub.js?v=v3_r66',
   './quran_kurdish_tafsir.js',
   './pdf.min.js',
   './pdf.worker.min.js',
