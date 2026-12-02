@@ -36,15 +36,15 @@
     { id: 'nami', l: 'ku', era: 'modern', b: 'ن', n: 'تەفسیری نامی', s: 'مەلا عەبدولکەریم مودەڕیس · ٣ بەرگ', mb: 12.8, has: function () { return true; } },
     { id: 'asan_pukhta', l: 'ku', era: 'modern', b: 'ئ', n: 'تەفسیری ئاسان و پوختە', s: 'تەفسیری کوردی', mb: 2.3, has: function () { return !!window.KURDISH_TAFSIR; } },
     { id: 'rebar', l: 'ku', era: 'modern', b: 'ڕ', n: 'تەفسیری ڕێبەر', s: 'پوختەی مانا و تەفسیری قورئان', mb: 1.9, has: function () { return !!window.KURDISH_TAFSIR; } },
-    { id: 'fa_khorramdel', l: 'fa', era: 'modern', b: 'خ', n: 'تفسیر نور', s: 'دکتر مصطفی خرمدل', mb: 8.7, has: function () { return !!window.TAFSIR_MULTILINGUAL; } },
-    { id: 'fa_jalalayn', l: 'fa', era: 'classic', b: 'ج', n: 'تفسیر جلالین', s: 'ترجمهٔ فارسی', mb: 6.4, has: function () { return !!window.TAFSIR_MULTILINGUAL; } },
+    { id: 'fa_ibnkathir', l: 'fa', era: 'classic', b: 'ك', n: 'تفسير ابن كثير (فارسی)', s: 'ترجمهٔ فارسی — اهل سنت', mb: 18.6, has: function () { return false; } },
+    { id: 'fa_jalalayn', l: 'fa', era: 'classic', b: 'ج', n: 'تفسیر جلالین (فارسی)', s: 'محلی وسيوطی — ترجمهٔ فارسی', mb: 6.4, has: function () { return !!window.TAFSIR_MULTILINGUAL; } },
     { id: 'bubenheim', l: 'de', era: 'modern', b: 'B', n: 'Bubenheim & Elyas', s: 'Frank Bubenheim · Nadeem Elyas', mb: 3.2, has: function () { return !!window.TAFSIR_MULTILINGUAL; } },
     { id: 'zaidan', l: 'de', era: 'modern', b: 'Z', n: 'Amir Zaidan', s: 'At-Tafsīr', mb: 2.9, has: function () { return !!window.TAFSIR_MULTILINGUAL; } },
     { id: 'aburida', l: 'de', era: 'modern', b: 'A', n: 'Abu Rida', s: 'Muhammad Ahmad Rassoul', mb: 3.6, has: function () { return !!window.TAFSIR_MULTILINGUAL; } }
   ];
 
   var CSS = ''
-    + '.tsh-ov{position:fixed;inset:0;z-index:13500;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,14,.72);backdrop-filter:blur(10px);direction:rtl}'
+    + '.tsh-ov{position:fixed;inset:0;z-index:13600;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,14,.72);backdrop-filter:blur(10px);direction:rtl}'
     + '.tsh-ov.ltr{direction:ltr}'
     + '.tsh{width:100%;max-width:520px;max-height:88vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#0e1a26,#070d14);border:1px solid rgba(120,200,230,.16);border-radius:22px 22px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:tshUp .26s ease}'
     + '@keyframes tshUp{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}'
@@ -96,6 +96,8 @@
     try { return (x && x.has()) ? 'ok' : 'soon'; } catch (e) { return 'soon'; }
   }
 
+  function favCount(list, f) { return list.filter(function (x) { return f.indexOf(x.id) >= 0; }).length; }
+
   var state = { lang: null, pick: null };
 
   function current() {
@@ -117,16 +119,19 @@
       return a.n.localeCompare(b.n);
     });
 
-    var groups = [];
-    if (lang === 'ar') {
-      groups.push({ key: 'classic', label: T('کلاسیک', 'Klassisch', 'Classic', 'كلاسيك') });
-      groups.push({ key: 'modern', label: T('هاوچەرخ', 'Zeitgenössisch', 'Modern', 'معاصر') });
-    } else {
-      groups.push({ key: null, label: '' });
-    }
+    var groups = [
+      { key: 'classic', label: T('کلاسیک', 'Klassisch', 'Classic', 'كلاسيك') },
+      { key: 'modern', label: T('هاوچەرخ', 'Zeitgenössisch', 'Modern', 'معاصر') }
+    ];
+    if (favCount(list, f) > 0) groups.unshift({ key: 'fav', label: T('دڵخوازەکان', 'Favoriten', 'Favourites', 'المفضلة') });
 
     var body = groups.map(function (g) {
-      var rows = list.filter(function (x) { return g.key === null || x.era === g.key; });
+      var rows = list.filter(function (x) {
+        var isFav = f.indexOf(x.id) >= 0;
+        if (g.key === 'fav') return isFav;
+        if (isFav) return false;
+        return x.era === g.key;
+      });
       if (!rows.length) return '';
       return '<div class="tsh-grp">' + g.label + '</div>' + rows.map(function (x) {
         var stt = statusOf(x.id);
@@ -165,6 +170,8 @@
   window.__tshLang = function (l) { state.lang = l; render(); };
   window.__tshFav = function (id) { toggleFav(id); render(); };
   window.__tshPdf = function () {
+    closeSheetNow();
+    if (window.QkHub && typeof window.QkHub.openPdfReader === 'function') { window.QkHub.openPdfReader({ surah: (window.state && state.tafsirSurah) || 1 }); return; }
     if (typeof window.selectTafsirEdition === 'function') window.selectTafsirEdition('nami');
     if (typeof window.openTafsirNamiPdfModalForSurah === 'function') { try { window.openTafsirNamiPdfModalForSurah((window.state && state.tafsirSurah) || 1); } catch (e) {} }
   };
@@ -187,10 +194,13 @@
   };
 
   window.closeTafsirSourcePickerModal = function () {
+    closeSheetNow();
+  };
+  function closeSheetNow() {
     var ov = document.getElementById('tshOverlay');
     if (ov) ov.style.display = 'none';
     var old = document.getElementById('tafsirSourcePickerModal');
     if (old) old.style.display = 'none';
     if (window.QkL && ov) window.QkL.close(ov); /* consume our history entry so back() never double-pops */
-  };
+  }
 })();
