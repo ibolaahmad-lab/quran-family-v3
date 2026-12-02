@@ -229,15 +229,15 @@
     '.qkPill{flex:1;text-align:center;font-size:.78rem;font-weight:800;color:#cbd8e6;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 2px;background:rgba(255,255,255,.04);cursor:pointer;font-family:inherit}',
     '.qkPill.on{border-color:rgba(212,175,55,.7);color:#fde68a;background:rgba(212,175,55,.1)}',
     /* morph player */
-    '.qkPl{position:fixed;right:14px;bottom:14px;width:46px;height:46px;z-index:8300;transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}',
+    '.qkPl{position:fixed;right:14px;bottom:14px;width:58px;height:58px;z-index:8300;transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}',
     'body:not(.qkPlIdle) .qkCore{transition:transform .2s cubic-bezier(.2,.9,.3,1.2)}',
-    'body.qkPlUp .qkCore{transform:scale(1.28)}',
+    'body.qkPlUp .qkCore{transform:scale(1.18)}',
     '.qkArcw{position:absolute;left:50%;top:50%;width:0;height:0}',
     '.qkBub{position:absolute;left:0;top:0;width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .18s ease;pointer-events:none;transform:translate(-50%,-50%) translate(var(--ox),var(--oy))}',
     'body.qkPlUp .qkBub{opacity:1;pointer-events:auto}',
     '.qkBub .o{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.28),rgba(255,255,255,.05) 42%,rgba(6,12,20,.92) 75%);border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 4px rgba(255,255,255,.04),0 8px 18px rgba(0,0,0,.6),0 0 18px var(--g);cursor:pointer;transform:scale(.4);transition:transform .2s cubic-bezier(.2,.9,.3,1.25)}',
     'body.qkPlUp .qkBub .o{transform:scale(1)}',
-    '.qkCore{position:absolute;inset:0;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#5eead4,#0e7490 75%);color:#04121a;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(34,211,238,.4);font-size:1rem}',
+    '.qkCore{position:absolute;inset:0;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#5eead4,#0e7490 75%);color:#04121a;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(34,211,238,.4);font-size:1.22rem}',
     'body.qkPlaying .qkCore{animation:qkBreathe 1.6s ease-in-out infinite}',
     '@keyframes qkBreathe{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(34,211,238,.4),0 0 0 0 rgba(34,211,238,.35)}50%{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 30px rgba(34,211,238,.65),0 0 0 16px rgba(34,211,238,0)}}',
     '.qkCore svg.arc{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);transform:rotate(-90deg)}',
@@ -674,14 +674,16 @@
         var bub = t && t.closest ? t.closest('.qkBub') : null;
         mode = null;
         if (bub) { doBub(bub); suppress = true; }
-        else { closeGestures(); suppress = true; } /* release outside = collapse, audio untouched */
+        else { suppress = true; } /* release keeps the menu STICKY open (user r67) — outside tap / back closes it */
         return;
       }
       if (mode === 'dial') { mode = null; playedAyah = null; togglePlay(); closeGestures(); hideDial(); suppress = true; return; }
     });
     core.addEventListener('pointercancel', function () { clearTimeout(holdT); });
     core.addEventListener('click', function () {
-      if (suppress) { suppress = false; return; }
+      var up = document.body.classList.contains('qkPlUp');
+      if (suppress) { suppress = false; if (up) closeGestures(); return; } /* first tap after release folds the sticky menu */
+      if (up) { closeGestures(); return; }
       togglePlay();
     });
     el.addEventListener('click', function (ev) {
