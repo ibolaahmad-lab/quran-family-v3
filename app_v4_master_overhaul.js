@@ -5915,6 +5915,7 @@
   // Ensures clicking a verse in Tafsir plays ONLY that single verse!
   // ============================================================
   let currentTafsirAudio = null;
+  window.currentTafsirAudio = null;
   let currentTafsirPlayingKey = null;
 
   window.playSingleTafsirAyah = function (surah, ayah) {
@@ -5925,6 +5926,7 @@
     if (currentTafsirAudio && currentTafsirPlayingKey === key) {
       try { currentTafsirAudio.pause(); } catch (e) {}
       currentTafsirAudio = null;
+      window.currentTafsirAudio = null;
       currentTafsirPlayingKey = null;
       updateTafsirCardsPlayingState();
       return;
@@ -5933,6 +5935,7 @@
     if (currentTafsirAudio) {
       try { currentTafsirAudio.pause(); } catch (e) {}
       currentTafsirAudio = null;
+      window.currentTafsirAudio = null;
     }
 
     if (typeof audio !== 'undefined' && audio && !audio.paused) {
@@ -5949,11 +5952,13 @@
     const fallbackUrl = `https://everyayah.com/data/Alafasy_128kbps/${sStr}${aStr}.mp3`;
 
     currentTafsirAudio = new Audio(primaryUrl);
+    window.currentTafsirAudio = currentTafsirAudio;
     currentTafsirPlayingKey = key;
     updateTafsirCardsPlayingState();
 
     currentTafsirAudio.onended = function () {
       currentTafsirAudio = null;
+      window.currentTafsirAudio = null;
       currentTafsirPlayingKey = null;
       updateTafsirCardsPlayingState();
     };

@@ -626,7 +626,28 @@
 
   /* ---------- morph player ---------- */
   var plMounted = false, playedAyah = null;
-  function audioEl() { return window.mainQuranAudio || document.querySelector('audio'); }
+  var hookedAudio = null;
+  function audioEl() {
+    if (window.currentTafsirAudio) return window.currentTafsirAudio;
+    if (hookedAudio && !hookedAudio.ended) return hookedAudio;
+    return window.mainQuranAudio || hookedAudio || document.querySelector('audio');
+  }
+  /* the app plays single ayahs on a fresh Audio(); re-hook listeners on every new instance */
+  function hookAudio() {
+    var a = audioEl();
+    if (!a) return null;
+    if (hookedAudio === a) return a;
+    if (hookedAudio) {
+      try { hookedAudio.removeEventListener('timeupdate', onTime); hookedAudio.removeEventListener('ended', onAyahEnd); } catch (e) {}
+    }
+    hookedAudio = a;
+    try {
+      a.addEventListener('timeupdate', onTime);
+      a.addEventListener('ended', onAyahEnd);
+      if (!a.hasAttribute('data-qk')) a.setAttribute('data-qk', '1');
+    } catch (e) {}
+    return a;
+  }
   function mountPlayer() {
     if (plMounted || !document.getElementById('paneTafsir')) return;
     plMounted = true;
@@ -755,28 +776,32 @@
   }
 
   function togglePlay() {
-    var a = audioEl(), s = st();
-    if (a && a.src && !a.paused) { a.pause(); return; }
-    if (a && a.src && a.currentTime > 0 && a.paused && playedAyah === (s.tafsirAyah || 1)) { a.play().catch(function () {}); return; }
+    var a = hookAudio(), s = st();
+    if (a && a.src && !a.paused) { a.pause(); sync(); return; }
+    if (a && a.src && a.currentTime > 0 && a.paused && playedAyah === (s.tafsirAyah || 1)) { a.play().catch(function () {}); hookAudio(); return; }
     if (typeof window.playSingleTafsirAyah === 'function') {
       playedAyah = s.tafsirAyah || 1;
       window.playSingleTafsirAyah(s.tafsirSurah || 1, s.tafsirAyah || 1);
-    }
+      hookAudio();
+    } else if (a && typeof a.play === 'function') { a.play().catch(function () {}); }
   }
 
+  function onTime() { try { sync(); } catch (e) {} }
+
   function onAyahEnd() {
+    hookAudio();
     document.body.classList.add('qkAyahDone');
     setTimeout(function () { document.body.classList.remove('qkAyahDone'); }, 1800);
     var m = repMode(), s = st();
     if (m === 'x3') {
       s.__qkX3 = (s.__qkX3 || 0) + 1;
-      if (s.__qkX3 < 3) { setTimeout(function () { s.__qkPlaying = 1; if (typeof window.playSingleTafsirAyah === 'function') window.playSingleTafsirAyah(s.tafsirSurah || 1, s.tafsirAyah || 1); }, 500); return; }
+      if (s.__qkX3 < 3) { setTimeout(function () { s.__qkPlaying = 1; if (typeof window.playSingleTafsirAyah === 'function') { window.playSingleTafsirAyah(s.tafsirSurah || 1, s.tafsirAyah || 1); hookAudio(); } }, 500); return; }
       s.__qkX3 = 0;
     }
     if (m === 'seq' || m === 'surah') {
       var V = verses(s.tafsirSurah || 1);
       var na = (s.tafsirAyah || 1) + 1;
-      if (na <= V.length) { s.tafsirAyah = na; paint(); syncChips(); setTimeout(togglePlay, 500); }
+      if (na <= V.length) { s.tafsirAyah = na; paint(); syncChips(); setTimeout(function () { togglePlay(); hookAudio(); }, 500); }
       else if (m === 'surah') {
         var ns = (s.tafsirSurah || 1) + 1;
         if (ns <= 114) {
@@ -867,7 +892,7 @@
   var everPlayed = false;
   function sync() {
     var a = audioEl();
-    var playing = !!(a && !a.paused && !a.ended && a.readyState > 2);
+    var playing = !!(a && !a.paused && !a.ended);
     if (playing) everPlayed = true;
     document.body.classList.toggle('qkPlaying', playing);
     document.body.classList.toggle('qkPlIdle', !playing && !everPlayed);
