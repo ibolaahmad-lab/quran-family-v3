@@ -59,6 +59,11 @@
     + '.tsh-body{flex:1;overflow-y:auto;padding:0 12px 6px}'
     + '.tsh-grp{font-size:.68rem;font-weight:800;color:#7dd3fc;padding:10px 4px 6px;letter-spacing:.02em}'
     + '.tsh-row{width:100%;display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center;padding:9px 10px;margin-bottom:7px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.032);text-align:right;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s}'
+    + '.tsh-fav{border:0;background:transparent;color:#8fa3b8;font-size:.9rem;cursor:pointer;padding:2px 4px;font-family:inherit}'
+    + '.tsh-fav.on{color:#fbbf24}'
+    + '.tsh-mode{font-size:.56rem;font-weight:800;border:1px solid rgba(255,255,255,.16);color:#cbd8e6;border-radius:7px;padding:2px 8px;cursor:pointer;background:rgba(255,255,255,.04)}'
+    + '.tsh-mode.on{border-color:rgba(250,204,21,.6);color:#fde68a;background:rgba(250,204,21,.08)}'
+    + '.soon{font-size:.56rem;color:#64748b;border:1px dashed rgba(100,116,139,.45);border-radius:7px;padding:2px 7px}'
     + '.tsh-ov.ltr .tsh-row{text-align:left}'
     + '.tsh-tt{min-width:0}'
     + '.tsh-tt b{display:block;font-size:.8rem;color:#eef6ff;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
@@ -83,6 +88,12 @@
     var f = favs(), i = f.indexOf(id);
     if (i >= 0) f.splice(i, 1); else f.push(id);
     localStorage.setItem('qk_tafsir_favs', JSON.stringify(f));
+  }
+
+  function statusOf(id) {
+    if (window.QkHub && typeof window.QkHub.status === 'function') return window.QkHub.status(id);
+    var x = SRC.filter(function (s) { return s.id === id; })[0];
+    try { return (x && x.has()) ? 'ok' : 'soon'; } catch (e) { return 'soon'; }
   }
 
   var state = { lang: null, pick: null };
@@ -118,17 +129,24 @@
       var rows = list.filter(function (x) { return g.key === null || x.era === g.key; });
       if (!rows.length) return '';
       return '<div class="tsh-grp">' + g.label + '</div>' + rows.map(function (x) {
-        var ok = false;
-        try { ok = !!x.has(); } catch (e) { ok = false; }
-        return '<button type="button" class="tsh-row' + (x.id === state.pick ? ' on' : '') + '" onclick="window.__tshPick(\'' + x.id + '\')">'
-          + '<span class="tsh-tt"><b>' + x.n + '</b><s>' + x.s + '</s></span>'
+        var stt = statusOf(x.id);
+        var fav = f.indexOf(x.id) >= 0;
+        var isNami = x.id === 'nami';
+        return '<div class="tsh-row' + (x.id === state.pick ? ' on' : '') + '" role="button" tabindex="0" onclick="window.__tshPick(\'' + x.id + '\')">'
+          + '<span class="tsh-tt"><b>' + x.n + '</b><s>' + x.s + '</s>'
+          + (isNami ? '<span style="display:inline-flex;gap:4px;margin-top:5px"><span class="tsh-mode on" onclick="event.stopPropagation();window.__tshPick(\'nami\')">تەقس</span><span class="tsh-mode" onclick="event.stopPropagation();window.__tshPdf&&window.__tshPdf()">PDF</span></span>' : '')
+          + '</span>'
           + '<span class="tsh-st"><em>' + nd(x.mb.toFixed(1)).replace('.', T('٫', ',', '.', '٫')) + ' ' + T('مێگا', 'MB', 'MB', 'م.ب') + '</em>'
-          + (ok ? '<span class="ok"><i class="fa-solid fa-check"></i></span>' : '<span class="dl"><i class="fa-solid fa-download"></i></span>')
-          + (f.indexOf(x.id) >= 0 ? '<span style="color:#fbbf24"><i class="fa-solid fa-star"></i></span>' : '')
-          + '</span></button>';
+          + (stt === 'ok' ? '<span class="ok" title="' + T('ئۆفلاین ئامادەیە', 'Offline verfügbar', 'Available offline', 'متاح دون اتصال') + '"><i class="fa-solid fa-check"></i></span>'
+            : stt === 'dl' ? '<span class="dl"><i class="fa-solid fa-download"></i></span>'
+            : '<span class="soon">' + T('بەم زووانە', 'Bald', 'Soon', 'قريبًا') + '</span>')
+          + '<button type="button" class="tsh-fav' + (fav ? ' on' : '') + '" onclick="event.stopPropagation();window.__tshFav(\'' + x.id + '\')" aria-label="★">' + (fav ? '★' : '☆') + '</button>'
+          + '</span></div>';
       }).join('');
     }).join('');
 
+    var okCount = SRC.filter(function (x) { return statusOf(x.id) === 'ok'; }).length;
+    var okMb = SRC.filter(function (x) { return statusOf(x.id) === 'ok'; }).reduce(function (a, x) { return a + x.mb; }, 0);
     var total = SRC.reduce(function (a, x) { return a + x.mb; }, 0);
     ov.className = 'tsh-ov' + (isRTL() ? '' : ' ltr');
     ov.innerHTML = '<div class="tsh" role="dialog" aria-modal="true">'
@@ -139,16 +157,20 @@
           return '<button type="button" class="tsh-tab' + (g.id === lang ? ' on' : '') + '" onclick="window.__tshLang(\'' + g.id + '\')">' + g.label + ' <i>' + nd(counts[g.id]) + '</i></button>';
         }).join('') + '</div>'
       + '<div class="tsh-body">' + body + '</div>'
-      + '<div class="tsh-ft"><span class="sum">' + nd(total.toFixed(0)) + ' ' + T('مێگا بایت', 'MB gesamt', 'MB total', 'م.ب إجمالي') + ' · v3_r53</span>'
-      + '<button type="button" class="tsh-no" onclick="window.closeTafsirSourcePickerModal()">\u2039 ' + T('پاشڤەگەڕان', 'Zurück', 'Back', 'رجوع') + '</button>'
-      + '<button type="button" class="tsh-go" onclick="window.__tshApply()">' + T('پیشاندان', 'Anzeigen', 'Show', 'عرض') + '</button></div>'
+      + '<div class="tsh-ft"><span class="sum">' + nd(okCount) + ' ' + T('ئۆفلاین', 'offline', 'offline', 'دون اتصال') + ' · ' + nd(okMb.toFixed(0)) + ' ' + T('مێگا', 'MB', 'MB', 'م.ب') + '</span>'
+      + '<button type="button" class="tsh-no" onclick="window.closeTafsirSourcePickerModal()">\u2039 ' + T('پاشڤەگەڕان', 'Zurück', 'Back', 'رجوع') + '</button></div>'
       + '</div>';
   }
 
   window.__tshLang = function (l) { state.lang = l; render(); };
-  window.__tshPick = function (id) { state.pick = id; render(); };
-  window.__tshApply = function () {
-    var id = state.pick || current();
+  window.__tshFav = function (id) { toggleFav(id); render(); };
+  window.__tshPdf = function () {
+    if (typeof window.selectTafsirEdition === 'function') window.selectTafsirEdition('nami');
+    if (typeof window.openTafsirNamiPdfModalForSurah === 'function') { try { window.openTafsirNamiPdfModalForSurah((window.state && state.tafsirSurah) || 1); } catch (e) {} }
+  };
+  window.__tshPick = function (id) {
+    state.pick = id;
+    if (statusOf(id) !== 'ok') { render(); if (typeof window.showToast === 'function') window.showToast(T('ئەم تەفسیرە هێشتا داتای ناو ئەپی نییە', 'Dieser Tafsir hat noch keine lokalen Daten', 'This tafsir has no local data yet', 'هذا التفسير لا يحتوي بعد على بيانات محلية')); return; }
     window.closeTafsirSourcePickerModal();
     if (typeof window.selectTafsirEdition === 'function') window.selectTafsirEdition(id);
   };
@@ -160,6 +182,8 @@
     if (!ov) { ov = document.createElement('div'); ov.id = 'tshOverlay'; document.body.appendChild(ov); }
     render();
     ov.style.display = 'flex';
+    if (window.QkL && !ov.__qkPushed) { ov.__qkPushed = 1; window.QkL.push(ov, function () { window.closeTafsirSourcePickerModal(); }); }
+    else if (window.QkL) { window.QkL.push(ov, function () { window.closeTafsirSourcePickerModal(); }); }
   };
 
   window.closeTafsirSourcePickerModal = function () {
@@ -167,5 +191,6 @@
     if (ov) ov.style.display = 'none';
     var old = document.getElementById('tafsirSourcePickerModal');
     if (old) old.style.display = 'none';
+    if (window.QkL && ov) window.QkL.close(ov); /* consume our history entry so back() never double-pops */
   };
 })();

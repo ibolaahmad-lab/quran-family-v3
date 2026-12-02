@@ -221,6 +221,7 @@
   }
 
   function syncTafsirEdition(lang) {
+    if (window.QkHub) return; /* r64: source is chosen manually in the hub sheet — never auto-switch */
     if (typeof state === 'undefined' || !state || typeof SUNNI_TAFSIR_INFO === 'undefined') return;
     var cur = state.tafsirEdition;
     var info = SUNNI_TAFSIR_INFO[cur];
