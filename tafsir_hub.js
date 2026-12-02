@@ -65,10 +65,7 @@
     var m = null, L = surahList();
     for (var i = 0; i < L.length; i++) if (L[i].id === s) { m = L[i]; break; }
     if (!m) return '';
-    var l = uiLang();
-    if (l === 'ar') return 'سورة ' + (m.arabic || m.name);
-    if (l === 'ku') return 'سورەتی ' + (m.kurdish || m.name);
-    return m.name || '';
+    return 'سُورَةُ ' + (m.arabic || m.name); /* surah names stay in Arabic (user r68) */
   }
   function verses(s) { return (typeof getVersesForSurah === 'function') ? (getVersesForSurah(s) || []) : []; }
   function verseAt(s, a) { var v = verses(s); for (var i = 0; i < v.length; i++) if (v[i].num === a) return v[i]; return v[0] || { num: a, ar: '' }; }
@@ -229,13 +226,13 @@
     '.qkPill{flex:1;text-align:center;font-size:.78rem;font-weight:800;color:#cbd8e6;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 2px;background:rgba(255,255,255,.04);cursor:pointer;font-family:inherit}',
     '.qkPill.on{border-color:rgba(212,175,55,.7);color:#fde68a;background:rgba(212,175,55,.1)}',
     /* morph player */
-    '.qkPl{position:fixed;right:14px;bottom:14px;width:58px;height:58px;z-index:8300;transition:transform .22s cubic-bezier(.2,.9,.3,1.2)}',
+    '.qkPl{position:fixed;right:14px;bottom:14px;width:58px;height:58px;z-index:8300;transition:transform .3s cubic-bezier(.2,.9,.3,1.15)}',
     'body:not(.qkPlIdle) .qkCore{transition:transform .2s cubic-bezier(.2,.9,.3,1.2)}',
-    'body.qkPlUp .qkCore{transform:scale(1.18)}',
+    'body.qkPlUp .qkCore{transform:scale(1.35)}',
     '.qkArcw{position:absolute;left:50%;top:50%;width:0;height:0}',
-    '.qkBub{position:absolute;left:0;top:0;width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .18s ease;pointer-events:none;transform:translate(-50%,-50%) translate(var(--ox),var(--oy))}',
+    '.qkBub{position:absolute;left:0;top:0;width:68px;display:flex;flex-direction:column;align-items:center;gap:3px;opacity:0;transition:opacity .18s ease;pointer-events:none;transform:translate(-50%,-50%) translate(var(--ox),var(--oy))}',
     'body.qkPlUp .qkBub{opacity:1;pointer-events:auto}',
-    '.qkBub .o{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.28),rgba(255,255,255,.05) 42%,rgba(6,12,20,.92) 75%);border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 4px rgba(255,255,255,.04),0 8px 18px rgba(0,0,0,.6),0 0 18px var(--g);cursor:pointer;transform:scale(.4);transition:transform .2s cubic-bezier(.2,.9,.3,1.25)}',
+    '.qkBub .o{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.28),rgba(255,255,255,.05) 42%,rgba(6,12,20,.92) 75%);border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 4px rgba(255,255,255,.04),0 8px 18px rgba(0,0,0,.6),0 0 18px var(--g);cursor:pointer;transform:scale(.4);transition:transform .2s cubic-bezier(.2,.9,.3,1.25)}',
     'body.qkPlUp .qkBub .o{transform:scale(1)}',
     '.qkCore{position:absolute;inset:0;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#5eead4,#0e7490 75%);color:#04121a;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(34,211,238,.4);font-size:1.22rem}',
     'body.qkPlaying .qkCore{animation:qkBreathe 1.6s ease-in-out infinite}',
@@ -252,22 +249,22 @@
     'body.qkAyahDone .qkSp{animation:qkSpark .85s ease-out 1}',
     '@keyframes qkSpark{0%{transform:translate(-50%,-50%) rotate(var(--r)) translateY(-20px) scale(1.3);opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--r)) translateY(-72px) scale(.5);opacity:0}}',
     '.qkBub .o:before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid var(--c)}',
-    '.qkBub s{text-decoration:none;font-size:.56rem;font-weight:800;color:#cbd8e6;background:rgba(6,12,20,.8);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:2px 8px}',
+    '.qkBub s{text-decoration:none;font-size:.64rem;font-weight:800;color:#e2ecf7;background:rgba(6,12,20,.85);border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:3px 9px}',
     '.qkB1{--c:#6ee7b7;--g:rgba(52,211,153,.35)}',
     '.qkB2{--c:#c4b5fd;--g:rgba(167,139,250,.4)}',
     '.qkB3{--c:#fde68a;--g:rgba(250,204,21,.35)}',
-    '.qkPl .bb1{--ox:0px;--oy:-98px}',
-    '.qkPl .bb2{--ox:-69px;--oy:-69px}',
-    '.qkPl .bb3{--ox:-98px;--oy:0px}',
+    '.qkPl .bb1{--ox:0px;--oy:-122px}',
+    '.qkPl .bb2{--ox:-86px;--oy:-86px}',
+    '.qkPl .bb3{--ox:-122px;--oy:0px}',
     '.qkMini{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:900;background:linear-gradient(150deg,rgba(18,26,38,.98),rgba(7,11,17,.99));border:1px solid var(--c);color:var(--c);box-shadow:0 0 10px var(--g);cursor:pointer;opacity:0;transform:translate(-50%,-50%) translate(var(--ox),var(--oy)) scale(.3);transition:opacity .16s,transform .16s;pointer-events:none}',
-    'body.qkPlPaused .qkMini{opacity:1;transform:translate(-50%,-50%) translate(var(--ox),var(--oy)) scale(1);pointer-events:auto}',
+    'body.qkPlPaused .qkMini,body.qkPlaying .qkMini{opacity:1;transform:translate(-50%,-50%) translate(var(--ox),var(--oy)) scale(1);pointer-events:auto}',
     '.qkPl .mm1{--c:#fde68a;--g:rgba(250,204,21,.3);--ox:8px;--oy:-56px}',
     '.qkPl .mm2{--c:#c4b5fd;--g:rgba(167,139,250,.35);--ox:-40px;--oy:-40px}',
     '.qkPl .mm3{--c:#a5f3fc;--g:rgba(34,211,238,.3);--ox:-56px;--oy:8px}',
     /* ayah dial */
     '.qkDial{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}',
-    '.qkDn{position:absolute;font-size:.58rem;font-weight:900;color:#7f92a8;transform:translate(-50%,-50%);transition:color .15s;white-space:nowrap}',
-    '.qkDn.on{color:#04121a;background:radial-gradient(circle at 35% 30%,#fde68a,#b45309 80%);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-size:.58rem;box-shadow:0 0 14px rgba(250,204,21,.55)}',
+    '.qkDn{position:absolute;font-size:.82rem;font-weight:900;color:#9fb2c8;transform:translate(-50%,-50%);transition:color .15s;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.8)}',
+    '.qkDn.on{color:#04121a;background:radial-gradient(circle at 35% 30%,#fde68a,#b45309 80%);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:.85rem;box-shadow:0 0 20px rgba(250,204,21,.6)}',
     'body.qkPlDial .qkDial{pointer-events:auto}',
     'body.qkPlDial .qkMini,body.qkPlDial .qkBub{opacity:0!important;pointer-events:none!important}',
     /* reader overlay */
@@ -407,6 +404,18 @@
       .replace(/\u0649/g, '\u064A') /* alef maksura -> ya */
       .replace(/\u0629/g, '\u0647'); /* ta marbuta -> ha */
   }
+  /* per-surah offline availability of the selected edition */
+  function surahHasText(ed, s) {
+    try {
+      if (ed === 'asan_pukhta' || ed === 'rebar') { var K = window.KURDISH_TAFSIR_DATA || {}; return !!(K[String(s)] && Object.keys(K[String(s)]).length); }
+      if (ed === 'nami') { var N = window.NAMI_TAFSIR_TEXT || {}; return !!(N[String(s)] && Object.keys(N[String(s)]).length); }
+      if (ed === 'ar_ruh') return true;
+      if (ed === 'ar_mawahib') { var M = window.MAWAHIB_TAFSIR || {}; var T = M.tafsir || M; return !!(T[String(s)]); }
+      if (ed === 'ar_muyassar' || ed === 'bubenheim' || ed === 'zaidan' || ed === 'aburida') { var D = window.AUTHENTIC_TAFSIR_DB || {}; return !!D[s + ':1']; }
+    } catch (e) {}
+    return false;
+  }
+
   function hlAr(raw, nq) {
     var norm = '', map = [];
     for (var i = 0; i < raw.length; i++) {
@@ -446,14 +455,17 @@
           var m = L[i];
           var name = surahName(m.id);
           var nv = normAr(val || '');
-          if (val && normAr(name).indexOf(nv) < 0 && String(m.name || '').toLowerCase().indexOf(val.toLowerCase()) < 0 && String(m.kurdish || '').indexOf(val) < 0 && normAr(String(m.arabic || '')).indexOf(nv) < 0) continue;
+          if (val && normAr(m.arabic || m.name || '').indexOf(nv) < 0 && String(m.name || '').toLowerCase().indexOf(val.toLowerCase()) < 0 && String(m.kurdish || '').indexOf(val) < 0 && normAr(String(m.arabic || '')).indexOf(nv) < 0) continue;
           var revKey = String(m.revelationKu || '');
           var isMakki = revKey.indexOf('مەککی') >= 0 || String(m.revelation || '').toLowerCase().indexOf('mekk') >= 0;
           var rev = uiLang() === 'ku' ? (m.revelationKu || '') : uiLang() === 'ar' ? (isMakki ? 'مكية' : 'مدنية') : uiLang() === 'de' ? (m.revelation || '') : (isMakki ? 'Meccan' : 'Medinan');
           var meta = nd(m.versesCount || m.ayahs || (verses(m.id) || []).length || '') + ' ' + T('ئایەت', 'Verse', 'ayahs', 'آيات');
           if (rev) meta += ' · ' + rev;
           if (m.startPage) meta += ' · ' + T('ص‌', 'S.', 'p.', 'ص') + nd(m.startPage);
-          out.push('<button type="button" class="qkSrow" data-s="' + m.id + '"><span class="qkMed"><span>' + nd(m.id) + '</span></span><b>' + esc(uiLang() === 'ku' ? (m.kurdish || m.name) : (uiLang() === 'ar' ? (m.arabic || m.name) : (m.name || ''))) + '</b><s>' + esc(meta) + '</s></button>');
+          var nmAr = 'سُورَةُ ' + String(m.arabic || m.name || '');
+          var has = status(edition()) === 'ok' ? surahHasText(edition(), m.id) : false;
+          var stGl = has ? '<span style="color:#34d399;font-weight:900">✓</span>' : '<span style="color:#67e8f9;font-weight:900">⤓</span>';
+          out.push('<button type="button" class="qkSrow" data-s="' + m.id + '"><span class="qkMed"><span>' + nd(m.id) + '</span></span><b>' + esc(nmAr) + '</b><s>' + stGl + ' ' + esc(meta) + '</s></button>');
         }
         body.innerHTML = out.join('') || '<div class="qkNote">' + T('هیچ', 'Nichts', 'Nothing', 'لا شيء') + '</div>';
       } else {
@@ -646,6 +658,7 @@
     }
     function closeGestures() {
       document.body.classList.remove('qkPlUp', 'qkPlDial');
+      var pl0 = document.getElementById('qkPl'); if (pl0) pl0.style.transform = '';
       if (document.body.__qkMenuL) { var s = document.body.__qkMenuL; document.body.__qkMenuL = null; QkL.close(s); }
     }
     core.addEventListener('pointerdown', function (ev) {
@@ -677,12 +690,19 @@
         else { suppress = true; } /* release keeps the menu STICKY open (user r67) — outside tap / back closes it */
         return;
       }
-      if (mode === 'dial') { mode = null; playedAyah = null; togglePlay(); closeGestures(); hideDial(); suppress = true; return; }
+      if (mode === 'dial') {
+        mode = null; playedAyah = null;
+        if (ev.clientX - sx > 60) { hideDial(); } /* drag back right = return to corner */
+        else { togglePlay(); } /* release = play chosen ayah, dial stays open for tapping/rotating */
+        suppress = true; return;
+      }
     });
     core.addEventListener('pointercancel', function () { clearTimeout(holdT); });
     core.addEventListener('click', function () {
       var up = document.body.classList.contains('qkPlUp');
-      if (suppress) { suppress = false; if (up) closeGestures(); return; } /* first tap after release folds the sticky menu */
+      var dl = document.body.classList.contains('qkPlDial');
+      if (suppress) { suppress = false; if (dl) { hideDial(); return; } if (up) closeGestures(); return; } /* first tap after release folds the sticky menu */
+      if (dl) { hideDial(); return; } /* tap player = go back to corner */
       if (up) { closeGestures(); return; }
       togglePlay();
     });
@@ -752,19 +772,30 @@
     for (var i = 0; i < 8; i++) {
       var n = fixedStart - 4 + i;
       if (n < 1 || n > total) continue;
-      var ang = 180 + i * 11; /* 8 numbers, 11° apart, from west pole curving up-left */
+      var ang = 180 + i * 15; /* 8 numbers, 15° apart, roomy arc */
       var rad = ang * Math.PI / 180;
-      var x = Math.cos(rad) * 78, y = Math.sin(rad) * 78;
+      var x = Math.cos(rad) * 150, y = Math.sin(rad) * 150;
       html += '<span class="qkDn' + (n === activeA ? ' on' : '') + '" data-a="' + n + '" style="transform:translate(-50%,-50%) translate(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px)">' + nd(n) + '</span>';
     }
     host.innerHTML = html;
   }
+  function plToCenter(on) {
+    var pl = document.getElementById('qkPl'); if (!pl) return;
+    if (on) {
+      var r = pl.getBoundingClientRect();
+      var dx = (window.innerWidth / 2) - (r.left + r.width / 2);
+      var dy = (window.innerHeight * 0.46) - (r.top + r.height / 2);
+      pl.style.transform = 'translate(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px) scale(1.35)';
+    } else pl.style.transform = '';
+  }
   function openDial(px, py, cx, cy) {
     document.body.classList.add('qkPlDial');
+    plToCenter(true);
     var host = document.getElementById('qkDial');
     if (!host) return;
     var a0 = ayah();
-    dialState = { fixed: a0, a0: a0, cx: cx, cy: cy, start: Math.atan2((py || cy) - cy, (px || cx + 88) - cx) };
+    var rc = document.getElementById('qkPl').getBoundingClientRect();
+    dialState = { fixed: a0, a0: a0, cx: rc.left + rc.width / 2, cy: rc.top + rc.height / 2, start: Math.atan2((py || cy) - cy, (px || cx + 150) - cx) };
     buildDial(a0, a0);
     host.onclick = function (ev) {
       var d = ev.target.closest ? ev.target.closest('.qkDn') : null;
@@ -780,7 +811,7 @@
     var a1 = Math.atan2(ev.clientY - dialState.cy, ev.clientX - dialState.cx);
     var d = (a1 - dialState.start) * 180 / Math.PI;
     while (d > 180) d -= 360; while (d < -180) d += 360;
-    var steps = Math.round(d / 11);
+    var steps = Math.round(d / 15);
     var vel = Math.abs(ev.movementX || 0) + Math.abs(ev.movementY || 0);
     var jump = vel > 28 ? 10 : 1;
     var V = verses(surah());
@@ -788,15 +819,14 @@
     na = Math.max(1, Math.min(V.length || 1, na));
     if (na !== ayah()) { st().tafsirAyah = na; buildDial(dialState.fixed, na); syncChips(); }
   }
-  function closeGesturesSoft() { document.body.classList.remove('qkPlUp', 'qkPlDial'); if (document.body.__qkMenuL) { var s = document.body.__qkMenuL; document.body.__qkMenuL = null; QkL.close(s); } }
+  function closeGesturesSoft() { document.body.classList.remove('qkPlUp', 'qkPlDial'); plToCenter(false); if (document.body.__qkMenuL) { var s = document.body.__qkMenuL; document.body.__qkMenuL = null; QkL.close(s); } }
   function renderDialOnly() { buildDial(dialState ? dialState.fixed : ayah(), ayah()); }
-  function hideDial() { document.body.classList.remove('qkPlDial'); dialState = null; }
+  function hideDial() { document.body.classList.remove('qkPlDial'); plToCenter(false); dialState = null; }
   function toggleDial() {
     if (document.body.classList.contains('qkPlDial')) { hideDial(); return; }
     document.body.classList.add('qkPlUp');
-    var core = document.getElementById('qkCore');
-    var rc = core ? core.getBoundingClientRect() : { left: innerWidth - 40, top: innerHeight - 60, width: 46, height: 46 };
-    openDial(rc.left - 78, rc.top + rc.height / 2, rc.left + rc.width / 2, rc.top + rc.height / 2);
+    var rc0 = document.getElementById('qkPl').getBoundingClientRect();
+    openDial(rc0.left - 150, rc0.top + rc0.height / 2, rc0.left + rc0.width / 2, rc0.top + rc0.height / 2);
   }
 
   function fmt(t) {
