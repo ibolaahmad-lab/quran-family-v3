@@ -119,22 +119,17 @@
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredPrompt = e;
-    // Show prompt automatically after 1.2s on first visit
-    setTimeout(showPrompt, 1200);
+    /* ★ the install dialog must NEVER cover the player / the ayah on its own.
+       It is opened only when the user asks for it (see window.PWAInstaller.show). */
   });
 
-  // For iOS, show after 1.8s
+  /* iOS: same rule — never automatic */
   if (isIos) {
-    window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(showPrompt, 1800);
-    });
+    /* no auto prompt */
   }
 
-  function showPrompt(force = false) {
-    // Only ask ONCE on the very first visit unless explicitly requested
-    if (!force && localStorage.getItem('quran_pwa_prompt_shown_v1') === 'true') {
-      return;
-    }
+  function showPrompt(force = true) {
+    /* open ONLY on explicit request (force), never uninvited */
     try {
       localStorage.setItem('quran_pwa_prompt_shown_v1', 'true');
     } catch (e) {}
@@ -147,16 +142,21 @@
         position: fixed;
         inset: 0;
         z-index: 999999;
-        background: rgba(3, 7, 18, 0.78);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        background: rgba(3, 7, 18, 0.42);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
         display: flex;
         align-items: flex-end;
         justify-content: center;
         padding: 16px;
         box-sizing: border-box;
+        cursor: pointer;
         animation: pwaFadeIn 0.3s ease;
       `;
+      /* tapping the dimmed background closes it — never a dead end */
+      overlay.addEventListener('click', function (ev) {
+        if (ev.target === overlay) window.PWAInstaller.dismiss();
+      });
       document.body.appendChild(overlay);
     }
 
@@ -178,8 +178,9 @@
         color: #f8fafc;
         direction: ${isRtl ? 'rtl' : 'ltr'};
         text-align: ${isRtl ? 'right' : 'left'};
+        cursor: default;
         animation: pwaSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      ">
+      " onclick="event.stopPropagation()">
         <!-- Close button top corner -->
         <button type="button" onclick="window.PWAInstaller.dismiss()" ontouchend="window.PWAInstaller.dismiss()" style="
           position: absolute;
