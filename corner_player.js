@@ -86,6 +86,8 @@
     + '.cp-sh-t b{display:block;font-size:.95rem;color:#f6e7b4}'
     + '.cp-sh-t small{display:block;font-size:.7rem;color:#94a3b8;margin-top:2px}'
     + '.cp-x{width:34px;height:34px;border-radius:10px;border:1px solid rgba(239,68,68,.4);background:rgba(239,68,68,.14);color:#fca5a5;font-weight:900;cursor:pointer;flex:0 0 auto}'
+    + '.cp-search{display:flex;align-items:center;gap:8px;margin:8px 12px 6px;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(165,215,255,.22);font-size:.86rem}'
+    + '.cp-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#eaf2fb;font:inherit;font-size:.9rem}'
     + '.cp-list{overflow:auto;-webkit-overflow-scrolling:touch}'
     + '.cp-row{display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);margin-bottom:7px;cursor:pointer}'
     + '.cp-row.on{border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.1)}'
@@ -127,6 +129,7 @@
       +     '<div class="cp-sh-t"><b id="cpSheetTitle">' + esc(T('قاری', 'Rezitator', 'Reciter', 'القارئ')) + '</b><small id="cpSheetSub"></small></div>'
       +     '<button type="button" class="cp-x" id="cpSheetX" aria-label="' + esc(T('داخستن', 'Schließen', 'Close', 'إغلاق')) + '">✕</button>'
       +   '</div>'
+      + '<div class="cp-search"><span>&#128269;</span><input id="cpQ" type="search" placeholder="' + esc(T('گەڕان بە ناوی قاری…', 'Rezitator suchen…', 'Search reciter…', 'البحث عن القارئ…')) + '" enterkeyhint="search"></div>'
       +   '<div class="cp-list" id="cpList"></div>'
       +   '<div class="cp-note" id="cpNote"></div>'
       + '</div>';
@@ -134,6 +137,8 @@
 
     var fab = document.getElementById('cpFab');
     fab.addEventListener('pointerdown', onDown);
+    var cpQEl = document.getElementById('cpQ');
+    if (cpQEl) cpQEl.addEventListener('input', renderList);
     fab.addEventListener('pointerup', onUp);
     fab.addEventListener('pointercancel', onCancel);
     fab.addEventListener('pointermove', onMove);
@@ -325,7 +330,11 @@
     if (!list) return;
     var sId = curSurah();
     var cur = qari();
-    var rows = reciters().map(function (r) {
+    var qq = (document.getElementById('cpQ') && document.getElementById('cpQ').value || '').trim().toLowerCase();
+    var rows = reciters().filter(function (r) {
+      if (!qq) return true;
+      return String(r.n || '').toLowerCase().indexOf(qq) >= 0 || String(r.v || '').toLowerCase().indexOf(qq) >= 0;
+    }).map(function (r) {
       var p = progressFor(r.v, sId);
       var cls = 'cp-badge', txt = '↓', title = T('داگرتن', 'Herunterladen', 'Download', 'تنزيل');
       if (p.pct >= 100) { cls += ' ok'; txt = '✓'; title = T('تەواو', 'Fertig', 'Done', 'مكتمل'); }
@@ -336,7 +345,7 @@
         + '<span class="' + cls + '" title="' + esc(title) + '">' + txt + '</span>'
         + '</div>';
     }).join('');
-    list.innerHTML = rows;
+    list.innerHTML = rows || ('<div class="cp-note">' + esc(T('هیچ نەدۆزرایەوە', 'Nichts gefunden', 'Nothing found', 'لا شيء')) + '</div>');
     var note = document.getElementById('cpNote');
     if (note) note.textContent = T('لەسەر ناوی قاری بکە بۆ هەڵبژاردن، لەسەر ↓ بۆ داگرتنی سورەت.', 'Tippe auf einen Rezitator zum Auswählen, auf ↓ zum Herunterladen.', 'Tap a reciter to select, tap ↓ to download.', 'اضغط على القارئ للاختيار، وعلى ↓ للتنزيل.');
   }

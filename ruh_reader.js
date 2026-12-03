@@ -113,6 +113,7 @@
       +     '<button type="button" class="mw-tab on" id="rhTabText" onclick="window.rhTab(\'text\')"><i class="fa-solid fa-align-right"></i> ' + T('دەق', 'Text', 'Text', 'نص') + '</button>'
       +     '<button type="button" class="mw-tab" id="rhTabIndex" onclick="window.rhTab(\'index\')"><i class="fa-solid fa-list"></i> ' + T('فهرست', 'Index', 'Index', 'فهرس') + '</button>'
       +     '<button type="button" class="mw-tab" id="rhTabSearch" onclick="window.rhTab(\'search\')"><i class="fa-solid fa-magnifying-glass"></i> ' + T('گەڕان', 'Suche', 'Search', 'بحث') + '</button>'
+      + '<button type="button" class="mw-tab" onclick="window.QkHub\u0026\u0026window.QkHub.openPen()" title="' + esc(T('فۆنت و قەبارە', 'Schrift und Größe', 'Font and size', 'الخط والحجم')) + '" aria-label="' + esc(T('فۆنت و قەبارە', 'Schrift und Größe', 'Font and size', 'الخط والحجم')) + '"><i class="fa-solid fa-font"></i> Aa</button>'
       +   '</div>'
       +   '<div class="mw-panes">'
       +     '<div class="mw-pane on" id="rhPaneText">'

@@ -162,7 +162,7 @@
     var idx = parseInt(p.fi, 10); if (isNaN(idx)) idx = 0;
     return (list[idx] || list[0]).f;
   }
-  var DEF_FONT = { size: 18, lh: 205, w: 400, fl: 'ar', fi: 0 };
+  var DEF_FONT = { size: 15, lh: 185, w: 400, fl: 'ar', fi: 0 };
   function applyFont(p) {
     p = p || fontPref();
     for (var k in DEF_FONT) if (p[k] == null) p[k] = DEF_FONT[k];
@@ -289,14 +289,17 @@
     '.qkHub{direction:inherit;padding:30px 4px 236px;position:relative}',
     '.qkHub:before{content:"";position:absolute;left:50%;top:-70px;width:min(620px,130%);height:380px;transform:translateX(-50%);background:radial-gradient(58% 58% at 50% 42%,rgba(212,175,55,.15),rgba(212,175,55,0) 72%);pointer-events:none}',
 
-    /* ---- ayah : NO frame, plain on the page, 1-2 lines ---- */
-    '.qkAyah{direction:rtl;text-align:center;font-family:var(--qkf-face,"KFGQPC Uthman Taha Naskh","Amiri","Scheherazade New",serif);font-size:calc(var(--qkf-size,18px) + 14px);line-height:calc(var(--qkf-lh,2.05) + 0.28);font-weight:var(--qkf-w,700);color:#f7e6b6;text-shadow:0 0 24px rgba(255,204,110,.15),0 2px 8px rgba(0,0,0,.5);max-height:4.66em;overflow:hidden;transition:max-height .32s ease,font-size .22s ease,font-family .22s ease}',
-    '.qkBasm{direction:rtl;text-align:center;font-family:"Amiri Quran","Scheherazade New",serif;font-size:calc(var(--qkf-size,18px) + 2px);color:#ffe0a2;opacity:.92;margin:2px 0 6px;text-shadow:0 0 18px rgba(255,204,110,.18)}',
-    '.qkAyah.more{max-height:40em}',
-    '.qkMore{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:5px auto 0;padding:1.5px 9px;border-radius:14px;cursor:pointer;font-size:.57rem;font-weight:800;color:#ffd98a;background:rgba(255,204,110,.1);border:1px solid rgba(255,204,110,.3);font-family:inherit;letter-spacing:.2px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .16s}',
-    '.qkMore:before{content:"";width:4px;height:4px;transform:rotate(45deg);background:rgba(255,204,110,.85);border-radius:1px}',
+    /* ---- ayah : NO frame, plain, small, 1-2 lines (★7) ---- */
+    '.qkAyah{direction:rtl;text-align:center;font-family:var(--qkf-face,"KFGQPC Uthman Taha Naskh","Amiri","Scheherazade New",serif);font-size:calc(var(--qkf-size,15px) * 1.36);line-height:var(--qkf-lh,1.85);font-weight:var(--qkf-w,600);color:#f7e7bd;text-shadow:0 0 22px rgba(255,204,110,.14),0 2px 8px rgba(0,0,0,.5);margin:0 6px;transition:font-size .22s ease,font-family .22s ease,line-height .22s ease}',
+    '.qkBasm{direction:rtl;text-align:center;font-family:"Amiri Quran","Scheherazade New",serif;font-size:calc(var(--qkf-size,15px) * 1.02);color:#ffe0a2;opacity:.9;margin:0 0 5px;text-shadow:0 0 16px rgba(255,204,110,.16)}',
+    '/* real clamp : exactly 2 lines — never overflows (★7.2) */',
+    '.qkClamp{overflow:hidden;max-height:calc(2 * var(--qkf-lh,1.85) * 1em)}',
+    '.qkClamp[data-open="1"]{max-height:none;overflow:visible}',
+    '/* small continuation mark (★7.3 / ★7.6) */',
+    '.qkMore{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:1px 9px;border-radius:9px;cursor:pointer;font-size:.52rem;font-weight:800;letter-spacing:.3px;color:#ffd98a;background:rgba(255,204,110,.1);border:1px solid rgba(255,204,110,.26);font-family:inherit;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .16s,color .16s}',
     '.qkMore:hover{background:rgba(255,204,110,.18)}',
-    '.qkMoreC{text-align:center}',
+    '.qkMore[data-open="1"]{color:#fff1d2;background:rgba(255,204,110,.17)}',
+    '.qkMoreC{text-align:center;min-height:0}',
 
     /* ---- divider (kept — user approved) ---- */
     '.qkDiv{display:flex;align-items:center;justify-content:center;gap:11px;margin:14px 8px 12px;pointer-events:none}',
@@ -304,8 +307,7 @@
     '.qkDiv b{color:#d9b45e;font-size:.78rem;opacity:.8}',
 
     /* ---- tafsir ---- */
-    '.qkTf{direction:inherit;font-weight:var(--qkf-w,400);font-family:var(--qkf-face,"KFGQPC Uthman Taha Naskh","Amiri","Scheherazade New",serif);font-size:calc(var(--qkf-size,18px) + 2px);line-height:var(--qkf-lh,2.05);text-align:justify;color:#c6d3e2;max-height:8.4em;overflow:hidden;white-space:pre-line;transition:max-height .32s ease,font-family .22s ease,font-size .22s ease}',
-    '.qkTf.more{max-height:60em}',
+    '.qkTf{direction:inherit;font-weight:var(--qkf-w,400);font-family:var(--qkf-face,"KFGQPC Uthman Taha Naskh","Amiri","Scheherazade New",serif);font-size:var(--qkf-size,15px);line-height:var(--qkf-lh,1.85);text-align:justify;color:#c6d3e2;white-space:pre-line;margin:0 6px;transition:font-family .22s ease,font-size .22s ease,line-height .22s ease}',
     '.qkTf p{margin:0 0 .8em}',
     '.qkNote{margin-top:11px;font-size:.76rem;color:#9fb2c6;background:rgba(148,163,184,.06);border:1px dashed rgba(212,175,55,.26);border-radius:13px;padding:11px 13px;line-height:1.95}',
 
@@ -333,6 +335,7 @@
     '.qkSrow{width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;margin-bottom:6px;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(165,215,255,.2);text-align:start;font-family:inherit;color:#e6eef7;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .14s,border-color .14s}',
     '.qkSrow:hover{background:rgba(140,205,255,.2)}',
     '.qkSrow.on{background:rgba(140,205,255,.3);border-color:rgba(165,215,255,.66);box-shadow:0 0 15px rgba(110,190,255,.32),inset 0 1px 0 rgba(255,255,255,.32)}',
+    '.qkAya{display:block;font-family:"Amiri",serif;font-size:.86rem;line-height:1.9;color:#e2d3ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.qkSnum{width:31px;height:31px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;font-size:.72rem;font-weight:900;background:rgba(255,204,110,.16);color:#ffd98a}',
     '.qkSmain{flex:1;min-width:0}',
     '.qkSmain b{display:block;font-family:"Amiri","Scheherazade New","KFGQPC Uthman Taha Naskh",serif;font-size:1.02rem;line-height:1.75;color:#f2dcb0;font-weight:700}',
@@ -534,9 +537,9 @@
       +   '<button type="button" class="qkTb" id="qkPenBtn2" title="' + T('قەڵەم و نووسین', 'Schrift &amp; Darstellung', 'Pen &amp; writing', 'القلم والكتابة') + '">' + IC.pen + '</button>'
       + '</div>'
       + (showBasmala ? '<div class="qkBasm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '')
-      + '<div class="qkAyah" id="qkAyah">﴿ ' + esc(v.ar || '') + ' ﴾</div>'
-      + '<div class="qkMoreC"><button type="button" class="qkMore" id="qkExpAyah">' + T('ادامە', 'mehr', 'more', 'المزيد') + '</button></div>'
-      + '<div class="qkDiv"><i></i><span>❖</span><i></i></div>'
+      + '<div class="qkAyah qkClamp" id="qkAyah">﴿ ' + esc(noBasm(v.ar || '')) + ' ﴾</div>'
+      + '<div class="qkMoreC"><button type="button" class="qkMore" id="qkExpAyah"></button></div>'
+      + '<div class="qkDiv"><i></i><b>❖</b><i></i></div>'
       + '<div id="qkTfWrap"></div>';
     var tfWrap = box.querySelector('#qkTfWrap');
 
@@ -547,20 +550,22 @@
         tfWrap.innerHTML = '<div class="qkNote">' + esc(srcName(ed)) + ' — ' + T('بەم زووانە.', 'Bald verfügbar.', 'Coming soon.', 'قريبًا.') + '</div>';
       } else {
         var pv = await detailPreview(ed, s, a);
-        tfWrap.innerHTML = '<div class="qkTf">' + (pv ? paras(pv.slice(0, 900)) : '<p>' + T('دەق ئامادە دەکرێت…', 'Text wird geladen…', 'Loading…', 'جارٍ التحميل…') + '</p>') + '</div>'
-          + '<div class="qkMoreC"><button type="button" class="qkMore" id="qkExpTf">' + T('ادامە', 'mehr', 'more', 'المزيد') + '</button></div>'
+        tfWrap.innerHTML = '<div class="qkTf qkClamp">' + (pv ? paras(pv.slice(0, 900)) : '<p>' + T('دەق ئامادە دەکرێت…', 'Text wird geladen…', 'Loading…', 'جارٍ التحميل…') + '</p>') + '</div>'
+          + '<div class="qkMoreC"><button type="button" class="qkMore" id="qkExpTf"></button></div>'
           + '<div class="qkMoreC"><button type="button" class="qkExp gold" id="qkOpenReader">' + T('خوێندنەوە لە پەڕەی جیاواز', 'In eigener Seite lesen', 'Read in standalone page', 'اقرأ في صفحة مستقلة') + '</button></div>';
         var ob = box.querySelector('#qkOpenReader');
         if (ob) ob.addEventListener('click', function () { openReader(ed); });
         var tf1 = box.querySelector('.qkTf'), mg1 = box.querySelector('#qkExpTf');
         if (mg1) mg1.addEventListener('click', function () { toggleMore(tf1, mg1); });
+        fitMark(tf1, mg1);
       }
     } else if (status(ed) === 'ok') {
       var t = await simpleText(ed, s, a);
-      tfWrap.innerHTML = '<div class="qkTf">' + (t ? paras(t) : '<p>' + T('بۆ ئەم ئایەتە دەق نییە.', 'Kein Text für diesen Vers.', 'No text for this ayah.', 'لا نص لهذه الآية.') + '</p>') + '</div>'
-        + '<div class="qkMoreC"><button type="button" class="qkMore" id="qkExpTf">' + T('ادامە', 'mehr', 'more', 'المزيد') + '</button></div>';
+      tfWrap.innerHTML = '<div class="qkTf qkClamp">' + (t ? paras(t) : '<p>' + T('بۆ ئەم ئایەتە دەق نییە.', 'Kein Text für diesen Vers.', 'No text for this ayah.', 'لا نص لهذه الآية.') + '</p>') + '</div>'
+        + '<div class="qkMoreC"><button type="button" class="qkMore" id="qkExpTf"></button></div>';
       var tf2 = tfWrap.querySelector('.qkTf'), mg2 = tfWrap.querySelector('#qkExpTf');
       if (mg2) mg2.addEventListener('click', function () { toggleMore(tf2, mg2); });
+      fitMark(tf2, mg2);
     } else {
       tfWrap.innerHTML = '<div class="qkNote">' + srcName(ed) + ' — ' + T('بەم زووانە دەخرێتە روو.', 'Bald verfügbar.', 'Coming soon.', 'قريبًا.') + '</div>';
     }
@@ -568,10 +573,7 @@
     var ay = box.querySelector('#qkAyah'), mgA = box.querySelector('#qkExpAyah');
     if (ay && mgA) {
       mgA.addEventListener('click', function () { toggleMore(ay, mgA); });
-      /* if it fits in 1–2 lines no “more” mark is needed */
-      setTimeout(function () {
-        if (ay.scrollHeight <= ay.clientHeight + 4) { mgA.style.display = 'none'; }
-      }, 30);
+      fitMark(ay, mgA);
     }
     var mb = box.querySelector('#qkMemBtn'); if (mb) mb.addEventListener('click', openMemory);
     var pb2 = box.querySelector('#qkPenBtn2'); if (pb2) pb2.addEventListener('click', openPen);
@@ -581,10 +583,33 @@
     syncChips();
   }
 
+  /* ---- the small “▸ ادامه” mark : really shows / folds the full text (★7.3/4/6) ---- */
   function toggleMore(el, btn) {
     if (!el) return;
-    var open = el.classList.toggle('more');
-    if (btn) btn.textContent = open ? (T('کۆتایی', 'weniger', 'less', 'أقل') + ' ▾') : (T('ادامە', 'mehr', 'more', 'المزيد') + ' ▸');
+    var open = el.getAttribute('data-open') === '1';
+    el.setAttribute('data-open', open ? '0' : '1');
+    if (btn) {
+      btn.setAttribute('data-open', open ? '0' : '1');
+      btn.textContent = open
+        ? ('▸ ' + T('ادامە', 'mehr', 'more', 'المزيد'))
+        : ('▾ ' + T('کۆتایی', 'weniger', 'less', 'أقل'));
+    }
+  }
+  /* the mark only appears when the text really is longer than 2 lines */
+  function fitMark(el, btn) {
+    if (!el || !btn) return;
+    el.setAttribute('data-open', '0');
+    btn.setAttribute('data-open', '0');
+    btn.textContent = '▸ ' + T('ادامە', 'mehr', 'more', 'المزيد');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        /* count real lines : scrollHeight carries a few px of line-box overhang,
+           so a line-count test is the only reliable “is it longer than 2 lines?” check */
+        var lh = parseFloat(window.getComputedStyle(el).lineHeight) || 20;
+        var lines = Math.round(el.scrollHeight / lh);
+        btn.style.display = (lines > 2) ? '' : 'none';
+      });
+    });
   }
 
   function paras(txt) {
@@ -592,23 +617,32 @@
   }
 
   function wire(box) {
-    /* the ayah body itself also toggles “more” (item 7) */
-    var ay = box.querySelector('#qkAyah');
-    if (ay) ay.addEventListener('click', function () {
-      var mg = box.querySelector('#qkExpAyah');
-      toggleMore(ay, mg);
-    });
+    /* ★7: only the small mark expands — tapping the text does nothing */
   }
 
   function syncChips() { /* item 5: the page is ayah + tafsir only — no chips; state syncs through the player */ }
 
-  /* ---------- surah / word sheet ---------- */
+  /* ---------- text helpers ---------- */
   function normAr(s) {
     return String(s || '')
-      .replace(/[\u064B-\u0652\u0670\u0640\u0653-\u0655\u06D6-\u06ED\u08F0-\u08FF]/g, '') /* tashkeel, superscript alef, tatweel, tajweed marks */
-      .replace(/[\u0622\u0623\u0625\u0627\u0671]/g, '\u0627') /* all alef forms */
-      .replace(/\u0649/g, '\u064A') /* alef maksura -> ya */
-      .replace(/\u0629/g, '\u0647'); /* ta marbuta -> ha */
+      .replace(/[ً-ْٰـٓ-ٕۖ-ࣰۭ-ࣿ]/g, '')
+      .replace(/[آأإاٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه');
+  }
+  /* the Quran data prefixes the basmala onto ayah 1 of every surah:
+     the ayah body must show the AYAH - the basmala lives on its own line. */
+  var BASM_NORM = normAr('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
+  function noBasm(t) {
+    t = String(t || '').replace(/s+/g, ' ').trim();
+    if (!t) return t;
+    if (normAr(t).indexOf(BASM_NORM) !== 0) return t;
+    var len = BASM_NORM.length, acc = 0, i = 0;
+    while (i < t.length && acc < len) { acc += normAr(t.charAt(i)).length; i++; }
+    /* swallow the diacritics that trail the basmala's last letter */
+    while (i < t.length && normAr(t.charAt(i)).length === 0) i++;
+    var rest = t.slice(i).trim();
+    return rest || t;                       /* surah 1 ayah 1 IS the basmala */
   }
   /* per-surah offline availability of the selected edition */
   function surahHasText(ed, s) {
@@ -616,108 +650,98 @@
       if (ed === 'asan_pukhta' || ed === 'rebar') { var K = window.KURDISH_TAFSIR_DATA || {}; return !!(K[String(s)] && Object.keys(K[String(s)]).length); }
       if (ed === 'nami') { var N = window.NAMI_TAFSIR_TEXT || {}; return !!(N[String(s)] && Object.keys(N[String(s)]).length); }
       if (ed === 'ar_ruh') return true;
-      if (ed === 'ar_mawahib') { var M = window.MAWAHIB_TAFSIR || {}; var T = M.tafsir || M; return !!(T[String(s)]); }
+      if (ed === 'ar_mawahib') { var M = window.MAWAHIB_TAFSIR || {}; var Ts = M.tafsir || M; return !!(Ts[String(s)]); }
       if (ed === 'ar_muyassar' || ed === 'bubenheim' || ed === 'zaidan' || ed === 'aburida') { var D = window.AUTHENTIC_TAFSIR_DB || {}; return !!D[s + ':1']; }
     } catch (e) {}
     return false;
   }
-
   function hlAr(raw, nq) {
-    var norm = '', map = [];
-    for (var i = 0; i < raw.length; i++) {
-      var nn = normAr(raw[i]);
-      if (nn) { norm += nn; for (var z = 0; z < nn.length; z++) map.push(i); }
-    }
-    var idx = norm.indexOf(nq);
-    if (idx < 0 || !nq) return esc(raw);
-    var start = map[idx], end = map[idx + nq.length - 1] + 1;
-    return esc(raw.slice(0, start)) + '<mark>' + esc(raw.slice(start, end)) + '</mark>' + esc(raw.slice(end));
+    if (!nq) return esc(raw || '');
+    return esc(raw || '').split(nq).join('<u style="text-decoration-color:#ffd98a;text-underline-offset:3px">' + esc(nq) + '</u>');
   }
-  /* ---------- item 3 : surah sheet — ONE smart search ----------
-     empty        → surah list only
-     surah-name   → surah matches first
-     other word   → surah matches first, then every ayah in the whole Quran that contains it
-     NO Makkah / Madinah filter (removed per user)                                   */
+  /* ---------- surah / word sheet : TWO searches (★ح) ---------- */
   function openSurahSheet(mode) {
     ensureCSS();
     var old = document.getElementById('qkSurahOv'); if (old) old.remove();
     var ov = document.createElement('div');
     ov.className = 'qkScrim'; ov.id = 'qkSurahOv';
     ov.innerHTML = '<div class="qkCard"><div class="qkHd"><b>' + IC.surah + ' ' + T('سورەت', 'Sure', 'Surah', 'السورة') + '</b><button type="button" class="qkX" id="qkSx">✕</button></div>'
-      + '<div class="qkSearch"><span>🔍</span><input id="qkQ" type="search" placeholder="' + T('گەڕان: ناوی سورەت یان وشەی ئایەت…', 'Suchen: Surename oder Wort im Vers…', 'Search: surah name or word in ayah…', 'البحث: اسم السورة أو كلمة في الآية…') + '"></div>'
-      + '<div class="qkShint"><b>' + T('📄 هەموو سورەتەکان', '📄 Alle Suren', '📄 All surahs', '📄 كل السور') + '</b></div>'
-      + '<div class="qkList" id="qkSBody" style="max-height:58vh"></div>'
+      /* ★ح : exactly 2 searches — surah name / word inside the ayah */
+      + '<div class="qkSearch"><span>🔍</span><input id="qkQName" type="search" placeholder="' + T('ناوی سورەت…', 'Surename…', 'Surah name…', 'اسم السورة…') + '" enterkeyhint="search"></div>'
+      + '<div class="qkSearch"><span>🔍</span><input id="qkQWord" type="search" placeholder="' + T('وشە لە ئایەتەکەدا…', 'Wort im Vers…', 'Word in the ayah…', 'كلمة في الآية…') + '" enterkeyhint="search"></div>'
+      + '<div class="qkList" id="qkSBody" style="max-height:52vh"></div>'
       + '<button type="button" class="qkBack" id="qkSBack">‹ ' + T('گەڕانەوە', 'Zurück', 'Back', 'رجوع') + '</button></div>';
     document.body.appendChild(ov);
     QkL.push(ov, function () { ov.remove(); });
 
-    var q = ov.querySelector('#qkQ'), body = ov.querySelector('#qkSBody');
+    var qN = ov.querySelector('#qkQName'), qW = ov.querySelector('#qkQWord'), body = ov.querySelector('#qkSBody');
 
-    function surahRow(m, hl) {
+    function stGl(id) {
+      var has = status(edition()) === 'ok' ? surahHasText(edition(), id) : false;
+      return has ? '<span class="qkSdl ok">✓</span>' : '<span class="qkSdl dl">⤓</span>';
+    }
+    function surahRow(m) {
       var nmAr = 'سُورَةُ ' + String(m.arabic || m.name || '');
       var cnt = m.versesCount || m.ayahs || (verses(m.id) || []).length || '';
       var meta = nd(cnt) + ' ' + T('ئایەت', 'Verse', 'ayahs', 'آيات');
       if (m.startPage) meta += ' · ' + T('ص‌', 'S.', 'p.', 'ص') + nd(m.startPage);
-      var has = status(edition()) === 'ok' ? surahHasText(edition(), m.id) : false;
-      var stGl = has ? '<span class="qkSdl ok">✓</span>' : '<span class="qkSdl dl">⤓</span>';
       return '<button type="button" class="qkSrow" data-s="' + m.id + '">'
         + '<span class="qkSnum">' + nda(m.id) + '</span>'
         + '<span class="qkSmain"><b>' + esc(nmAr) + '</b><span>' + esc(meta) + '</span></span>'
-        + stGl + '</button>';
+        + stGl(m.id) + '</button>';
     }
     function wordRow(sId, aNum, raw, nq) {
-      var has = status(edition()) === 'ok' ? surahHasText(edition(), sId) : false;
-      var stGl = has ? '<span class="qkSdl ok">✓</span>' : '<span class="qkSdl dl">⤓</span>';
       return '<button type="button" class="qkSrow" data-s="' + sId + '" data-a="' + aNum + '">'
         + '<span class="qkSnum">' + nda(aNum) + '</span>'
         + '<span class="qkSmain"><b>' + esc(surahName(sId)) + ' · ' + T('ئایەت', 'Vers', 'Ayah', 'الآية') + ' ' + nda(aNum) + '</b>'
-        + '<span style="font-family:\'Amiri\',serif;color:#e2d3ae">…' + hlAr(raw, nq) + '…</span></span>'
-        + stGl + '</button>';
+        + '<span class="qkAya">…' + hlAr(raw, nq) + '…</span></span>'
+        + stGl(sId) + '</button>';
     }
 
     function draw() {
-      var val = q.value.trim();
-      var L = surahList();
-      var html = '';
+      var nv = normAr(qN.value.trim()), nw = normAr(qW.value.trim());
+      var L = surahList(), html = '';
 
-      if (!val) {
-        /* normal state : the surah list only */
-        html = '<div class="qkShint"><b>' + T('📄 هەموو سورەتەکان', '📄 Alle Suren', '📄 All surahs', '📄 كل السور') + '</b> · ' + L.length + '</div>';
+      if (!nv && !nw) {
+        html = '<div class="qkShint"><b>' + T('📄 هەموو سورەتەکان', '📄 Alle Suren', '📄 All surahs', '📄 كل السور') + '</b> · ' + nd(L.length) + '</div>';
         for (var i = 0; i < L.length; i++) html += surahRow(L[i]);
-        body.innerHTML = html;
-        wireRows(); return;
+        body.innerHTML = html; wireRows(); return;
       }
 
-      /* ---- 1. surah-name matches FIRST ---- */
-      var nv = normAr(val), lower = val.toLowerCase();
-      var nameHit = [];
-      for (var j = 0; j < L.length; j++) {
-        var m = L[j];
-        var hay = normAr(String(m.arabic || '') + ' ' + String(m.name || '') + ' ' + String(m.kurdish || '') + ' ' + String(m.germanMeaning || ''));
-        if (hay.indexOf(nv) >= 0 || String(m.name || '').toLowerCase().indexOf(lower) >= 0 || String(m.kurdish || '').indexOf(val) >= 0) nameHit.push(m);
-      }
-      if (nameHit.length) {
-        html += '<div class="qkShint"><b>' + T('📄 سورەتەکان', '📄 Suren', '📄 Surahs', '📄 السور') + '</b></div>';
-        for (var k = 0; k < nameHit.length; k++) html += surahRow(nameHit[k]);
-      }
-
-      /* ---- 2. then every ayah in the whole Quran containing the word ---- */
-      var res = [], cnt = 0;
-      outer: for (var si = 0; si < L.length; si++) {
-        var vv = verses(L[si].id);
-        for (var vi = 0; vi < vv.length; vi++) {
-          if (normAr(vv[vi].ar || '').indexOf(nv) >= 0) {
-            res.push(wordRow(L[si].id, vv[vi].num, vv[vi].ar || '', nv));
-            if (++cnt >= 40) break outer;
-          }
+      /* ---- 1. surah-name matches come FIRST ---- */
+      if (nv) {
+        var low = qN.value.trim().toLowerCase(), nameHit = [];
+        for (var j = 0; j < L.length; j++) {
+          var m = L[j];
+          var hay = normAr(String(m.arabic || '') + ' ' + String(m.name || '') + ' ' + String(m.kurdish || '') + ' ' + String(m.germanMeaning || ''));
+          if (hay.indexOf(nv) >= 0 || String(m.name || '').toLowerCase().indexOf(low) >= 0 || String(m.kurdish || '').indexOf(qN.value.trim()) >= 0) nameHit.push(m);
+        }
+        if (nameHit.length) {
+          html += '<div class="qkShint"><b>' + T('📄 سورەتەکان', '📄 Suren', '📄 Surahs', '📄 السور') + '</b></div>';
+          for (var k = 0; k < nameHit.length; k++) html += surahRow(nameHit[k]);
         }
       }
-      if (res.length) {
-        html += '<div class="qkShint" style="margin-top:8px"><b>' + T('📖 ئایەتەکان', '📖 Verse', '📖 Ayahs', '📖 الآيات') + '</b> · ' + res.length + '</div>' + res.join('');
+
+      /* ---- 2. then every ayah of the whole Quran holding the word ---- */
+      var key = nw || nv;            /* smart fallback : name box with no hit still finds the word */
+      if (key) {
+        var res = [], cnt = 0;
+        outer: for (var si = 0; si < L.length; si++) {
+          var vv = verses(L[si].id);
+          for (var vi = 0; vi < vv.length; vi++) {
+            if (normAr(vv[vi].ar || '').indexOf(key) >= 0) {
+              res.push(wordRow(L[si].id, vv[vi].num, vv[vi].ar || '', key));
+              if (++cnt >= 40) break outer;
+            }
+          }
+        }
+        if (res.length) {
+          html += '<div class="qkShint"><b>' + T('📖 ئایەتەکان', '📖 Verse', '📖 Ayahs', '📖 الآيات') + '</b> · ' + nd(res.length) + '</div>' + res.join('');
+        }
       }
+
       if (!html) html = '<div class="qkNote">' + T('هیچ نەدۆزرایەوە', 'Nichts gefunden', 'Nothing found', 'لا شيء') + '</div>';
-      body.innerHTML = html;
-      wireRows();
+      body.innerHTML = html; wireRows();
     }
 
     function wireRows() {
@@ -727,7 +751,7 @@
           var aId = parseInt(r.getAttribute('data-a') || '1', 10);
           var fromWord = !!r.getAttribute('data-a');
           st().tafsirSurah = sId; st().tafsirAyah = aId || 1;
-          /* item 3 : surah pick = first ayah under the basmala · word pick = that ayah only */
+          /* ★ : surah pick = first ayah under the basmala · word pick = that ayah alone */
           st().qkBasmala = !fromWord;
           try { var sel = document.getElementById('tafsirSurahSelect'); if (sel) sel.value = String(sId); } catch (e) { }
           var jump = ov.__onSel;
@@ -738,15 +762,17 @@
       });
     }
 
-    q.addEventListener('input', draw);
+    qN.addEventListener('input', draw);
+    qW.addEventListener('input', draw);
     function close() { QkL.close(ov); }
     ov.querySelector('#qkSx').addEventListener('click', close);
     ov.querySelector('#qkSBack').addEventListener('click', close);
     ov.addEventListener('click', function (ev) { if (ev.target === ov) close(); });
     if (window.__qkSurahHook) { ov.__onSel = window.__qkSurahHook; window.__qkSurahHook = null; }
     draw();
-    setTimeout(function () { try { q.focus(); } catch (e) { } }, 120);
+    setTimeout(function () { try { qN.focus(); } catch (e) { } }, 120);
   }
+
   /* ---------- pen popover ---------- */
   /* ---- item 4 : pen & writing — compact glass, sliders, fonts by language ---- */
   function openPen() {
@@ -757,12 +783,12 @@
     ov.innerHTML = '<div class="qkPenCard">'
       + '<div class="qkHd"><b>' + IC.pen + ' ' + T('قەڵەم و نووسین', 'Schrift &amp; Darstellung', 'Pen &amp; writing', 'القلم والكتابة') + '</b>'
       + '<button type="button" class="qkX" id="qkPenX">✕</button></div>'
-      + '<div class="qkPreview"><span class="l1" id="qkPV">﴿ ' + esc(verseAt(surah(), ayah()).ar || '') + ' ﴾</span>'
+      + '<div class="qkPreview"><span class="l1" id="qkPV">﴿ ' + esc(noBasm(verseAt(surah(), ayah()).ar || '')) + ' ﴾</span>'
       + '<span class="cap">' + T('پێشبینینی ڕاستەقینە', 'Live-Vorschau', 'Live preview', 'معاينة مباشرة') + '</span></div>'
 
       + '<div class="qkLab"><i>س</i>' + T('قەبارەی دەق', 'Textgröße', 'Text size', 'حجم النص') + '</div>'
       + '<div class="qkSlrow"><div class="qkSltop"><b id="qkSzV">' + nd(p.size) + '</b><span>' + T('بچووک ← گەورە', 'klein ← groß', 'small ← large', 'صغير ← كبير') + '</span></div>'
-      + '<div class="qkSl"><input id="qkSz" type="range" min="14" max="34" value="' + p.size + '"></div></div>'
+      + '<div class="qkSl"><input id="qkSz" type="range" min="11" max="32" value="' + p.size + '"></div></div>'
 
       + '<div class="qkLab"><i>ر</i>' + T('بۆشایی نێوان دێڕ', 'Zeilenabstand', 'Line spacing', 'تباعد الأسطر') + '</div>'
       + '<div class="qkSlrow"><div class="qkSltop"><b id="qkLhV">' + (p.lh / 100).toFixed(1) + '</b><span>' + T('کۆم ← کوشاد', 'dicht ← weit', 'tight ← wide', 'ضيق ← واسع') + '</span></div>'
@@ -1105,6 +1131,7 @@
   function plToUp(on) {
     var pl = document.getElementById('qkPl'); if (!pl) return;
     if (on) {
+      pl.style.transform = '';          /* measure from the true resting place */
       var r = pl.getBoundingClientRect();
       var dy = (window.innerHeight * 0.42) - (r.top + r.height / 2);
       pl.style.transform = 'translate(0,' + dy.toFixed(0) + 'px) scale(1.34)';
@@ -1201,6 +1228,9 @@
   function plToCenter(on) {
     var pl = document.getElementById('qkPl'); if (!pl) return;
     if (on) {
+      /* measure the player's TRUE resting place: any leftover transform would
+         corrupt the delta and the player would land in the wrong spot */
+      pl.style.transform = '';
       var r = pl.getBoundingClientRect();
       var dx = (window.innerWidth / 2) - (r.left + r.width / 2);
       var dy = (window.innerHeight * 0.46) - (r.top + r.height / 2);
