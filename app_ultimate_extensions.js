@@ -1232,17 +1232,44 @@ function renderDedicatedBookmarks() {
     bookmarks = JSON.parse(localStorage.getItem('quran_bookmarks') || '[]');
   } catch (e) { bookmarks = []; }
 
-  if (bookmarks.length === 0) {
-    container.innerHTML = '<div style="text-align: center; padding: 24px; color: #94a3b8;" data-i18n="no_bookmarks">Noch keine Lesezeichen gespeichert.</div>';
+  const searchInput = document.getElementById('bookmarksSearchInput');
+  const countEl = document.getElementById('bookmarksSearchCount');
+  const q = (searchInput && searchInput.value || '').trim().toLowerCase();
+
+  let filtered = bookmarks;
+  if (q) {
+    filtered = bookmarks.filter(b => {
+      const haystack = [
+        b.surahNo, b.ayahNo, b.surahName, b.arabic, b.source, b.label || ''
+      ].join(' ').toLowerCase();
+      return haystack.indexOf(q) >= 0;
+    });
+  }
+
+  if (countEl) {
+    countEl.textContent = filtered.length + ' of ' + bookmarks.length + ' bookmarks';
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = q
+      ? '<div style="text-align: center; padding: 24px; color: #94a3b8;">No bookmarks match your search.</div>'
+      : '<div style="text-align: center; padding: 24px; color: #94a3b8;">No bookmarks saved yet.</div>';
     return;
   }
 
-  container.innerHTML = bookmarks.map((b, idx) => {
+  container.innerHTML = filtered.map((b, idx) => {
+    const label = b.label || '—';
     return `
       <div style="background: rgba(18, 14, 11, 0.9); border: 1.5px solid var(--gold-border); border-radius: 12px; padding: 12px 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <span style="font-weight: 700; color: var(--gold-light); font-size: 0.9rem;">Sure ${b.surahNo} : Vers ${b.ayahNo}</span>
-          <button onclick="removeBookmark(${idx}); renderDedicatedBookmarks();" style="background: none; border: none; color: #ef4444; font-size: 0.9rem; cursor: pointer;"><i class="fa-solid fa-trash-can"></i></button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-weight: 700; color: var(--gold-light); font-size: 0.9rem;">Sure ${b.surahNo} : Vers ${b.ayahNo}</span>
+            ${label !== '—' ? '<span style="font-size:0.72rem;color:#bbb;background:rgba(255,255,255,.08);padding:2px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.12);">' + escHtml(label) + '</span>' : ''}
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button onclick="editBookmarkLabel(${idx});" style="background:none;border:none;color:#fcd34d;font-size:0.9rem;cursor:pointer;"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="removeBookmark(${idx}); renderDedicatedBookmarks();" style="background:none;border:none;color:#ef4444;font-size:0.9rem;cursor:pointer;"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
         </div>
         <div style="font-family: var(--quran-font); font-size: 1.15rem; color: #f8fafc; line-height: 1.6; direction: rtl; text-align: right; margin-bottom: 8px;">${b.arabic}</div>
         <button onclick="jumpToBookmarkedVerse(${b.surahNo}, ${b.ayahNo})" style="width: 100%; padding: 6px; border-radius: 8px; border: 1px solid var(--gold-border); background: rgba(229, 184, 76, 0.15); color: var(--gold-light); font-weight: 700; font-size: 0.8rem; cursor: pointer;">
@@ -1251,6 +1278,32 @@ function renderDedicatedBookmarks() {
       </div>
     `;
   }).join('');
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function editBookmarkLabel(idx) {
+  let bookmarks = [];
+  try {
+    bookmarks = JSON.parse(localStorage.getItem('quran_bookmarks') || '[]');
+  } catch (e) { bookmarks = []; }
+  if (!bookmarks[idx]) return;
+  const cur = bookmarks[idx].label || '';
+  const neu = prompt('ناوی لیبل بگۆرە:', cur);
+  if (neu === null) return;
+  bookmarks[idx].label = neu;
+  localStorage.setItem('quran_bookmarks', JSON.stringify(bookmarks));
+  renderDedicatedBookmarks();
+  if (typeof showToast === 'function') {
+    showToast('ليبل نوێهدۆزرایەوە');
+  }
 }
 
 function removeBookmark(idx) {
@@ -1297,12 +1350,14 @@ function toggleVerseBookmark(surahNo, ayahNo, arabicText, sectionSource) {
       showToast('⭐ Lesezeichen für Sure ' + s + ':' + a + ' entfernt');
     }
   } else {
+    const label = prompt('ناوی لیبل بۆ لەسەر لەپێگەیەکە (زۆر بێ بەكار دەێنێ):', '');
     bookmarks.unshift({
       surahNo: s,
       ayahNo: a,
       surahName: sName,
       arabic: arabicText || '',
       source: sectionSource || 'Muṣḥaf',
+      label: label || '',
       savedAt: new Date().toISOString()
     });
     localStorage.setItem('quran_bookmarks', JSON.stringify(bookmarks));
@@ -1609,6 +1664,7 @@ window.resetDhikrCounter = resetDhikrCounter;
 window.nextDhikrItem = nextDhikrItem;
 window.prevDhikrItem = prevDhikrItem;
 window.renderDedicatedBookmarks = renderDedicatedBookmarks;
+window.editBookmarkLabel = editBookmarkLabel;
 window.removeBookmark = removeBookmark;
 window.jumpToBookmarkedVerse = jumpToBookmarkedVerse;
 window.renderDedicatedSearch = renderDedicatedSearch;

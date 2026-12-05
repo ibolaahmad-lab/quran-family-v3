@@ -42,3 +42,6 @@ make_*.ps1
 launch_*.bat
 launch_*.vbs
 server.ps1
+
+qk-tfs/
+tests/

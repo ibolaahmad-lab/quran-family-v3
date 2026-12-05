@@ -725,6 +725,93 @@ Object.assign(I18N_TRANSLATIONS.ar, {
   ui_no_errors: "لم يتم اكتشاف أخطاء. ممتاز!",
   ui_recite_now: "رتل الآن مع كشف أخطاء الذكاء الاصطناعي"
 });
+Object.assign(I18N_TRANSLATIONS.ar, {
+  app_title: "القارئ القرآني الأسمى",
+  ayah_label: "الآية",
+  bookmarks_title: "العلامات المرجعية المحفوظة",
+  btn_mode_murajaa: "وضع المراجعة",
+  btn_mode_scan: "وضع المسح",
+  btn_mode_text: "وضع النص",
+  card1_title: "١. المصحف والقراءة",
+  card2_title: "٢. استوديو الكلمة بكلمة",
+  card3_title: "٣. اختبار الصوت والتلاوة",
+  card4_title: "٤. التفسير والترجمات",
+  card5_title: "٥. تقدم الحفظ والأرشيف",
+  card6_title: "٦. تكرار الآيات والمراجعة",
+  card7_title: "٧. اختبار مراجعة الحفظ",
+  close: "إغلاق",
+  dict_title: "معجم القرآن",
+  drawer_cat_duas_sub: "دلائل الخيرات · قصيدة البردة",
+  drawer_cat_duas_title: "دلائل الخيرات والبردة",
+  drawer_cat_studios_sub: "المصحف · كلمة بكلمة · التفسير",
+  drawer_cat_studios_title: "استوديوهات القرآن",
+  drawer_cat_tracking_sub: "التلاوة الذكية · اختبار الحفظ والامتحان",
+  drawer_cat_tracking_title: "التتبع والامتحان",
+  drawer_hujra_desc: "دروس وجلسات حجرة مع أصوات الأساتذة",
+  drawer_hujra_title: "جلسات الحجرة",
+  drawer_item_burdah_desc: "جميع الفصول العشرة مع صوت",
+  drawer_item_burdah_title: "قصيدة البردة",
+  drawer_item_dalail_desc: "جميع الأحزاب الثمانية اليومية مع صوت",
+  drawer_item_dalail_title: "دلائل الخيرات",
+  drawer_item_mushaf_desc: "٦٠٤ صفحة · نص عثماني ومسح عالي الدقة",
+  drawer_item_mushaf_title: "المصحف والقراءة",
+  drawer_item_quiz_desc: "بميكروفون واختيار متعدد",
+  drawer_item_quiz_title: "اختبار الحفظ والامتحان",
+  drawer_item_recite_desc: "آية واحدة ومستمر مع ميكروفون",
+  drawer_item_recite_title: "التلاوة الذكية (ترتيل)",
+  drawer_item_tafsir_desc: "بوبينهايم · زيدان · الميسر · تفسير نامي PDF",
+  drawer_item_tafsir_title: "التفسير والترجمات",
+  drawer_item_wordstudio_desc: "تحليل الكلمات · آيات كاملة · حفظ تدريجي",
+  drawer_item_wordstudio_title: "استوديو الكلمة بكلمة",
+  font_family_label: "نوع الخط",
+  font_size_label: "حجم الخط",
+  hide_all: "إخفاء الكل",
+  hifz: "استوديو الحفظ",
+  home: "الصفحة الرئيسية",
+  khatm_title: "مخطط ختم القرآن",
+  mark_mistake: "تحديد الخطأ",
+  menu: "القائمة",
+  mic_backtrack: "إرجاع للوراء",
+  mic_listening: "جارٍ الاستماع…",
+  mic_not_supported: "الميكروفون غير مدعوم",
+  mic_start: "بدء الميكروفون",
+  mic_stop: "إيقاف",
+  mode_tasmi: "التلقين",
+  mode_tilawah: "التلاوة",
+  mushaf: "المصحف",
+  no_bookmarks: "لم يتم حفظ علامات مرجعية بعد.",
+  note_label: "ملاحظة",
+  note_placeholder: "اكتب ملاحظة…",
+  note_saved: "تم حفظ الملاحظة",
+  page_label: "الصفحة",
+  quick_search: "بحث القرآن",
+  quiz_btn: "بدء الاختبار",
+  quiz_correct_badge: "صحيح!",
+  quiz_listening: "جارٍ الاستماع…",
+  quiz_live_label: "تلاوتك (الكلمات المقبولة)",
+  quiz_mic_answer: "أجب بالميكروفون",
+  quiz_next_btn: "السؤال التالي",
+  quiz_play_answer: "استمع للإجابة",
+  quiz_play_audio: "تشغيل الصوت",
+  quiz_play_start: "تشغيل الآية الابتدائية",
+  quiz_prompt_next: "مستعد للسؤال التالي؟",
+  quiz_reveal_btn: "إظهار الإجابة",
+  quiz_show_answer: "إظهار الإجابة",
+  quiz_title: "اختبار الحفظ",
+  reciter_label: "القارئ",
+  reveal_all: "إظهار الكل",
+  save_note: "حفظ الملاحظة",
+  settings: "الإعدادات",
+  settings_title: "الإعدادات",
+  smart_audio: "الصوت الذكي",
+  surah_label: "السورة",
+  tajweed_desc: "مخارج، صفات، نون ساكينه، مد وقلقلة مع أمثلة",
+  tajweed_title: "أكاديمية التجويد",
+  title: "العنوان",
+  unmark_mistake: "إزالة تحديد الخطأ",
+  word_breakdown_title: "تحليل الكلمة",
+  word_letters_label: "الحروف"
+});
 
 // ── r38: Khatm subtitle ──
 Object.assign(I18N_TRANSLATIONS.ku, { ui_khatm_subtitle: "٦٠٤ لاپەڕە · ٣٠ جزء · یاریدەدەری خەتمی تۆ" });
@@ -760,6 +847,12 @@ function setAppLanguage(lang) {
   // V3: some renderers (quiz card, tafsir badges) branch on this legacy global.
   // Without it they silently fell back to German while the rest of the UI was Kurdish.
   window.quran_app_language = lang;
+  // DECISIONS.md §3: de/en run left-to-right, ku/ar/fa stay right-to-left.
+  // The tafsir hub and source sheet also mirror this via 'app-language-changed'.
+  if (document.documentElement) {
+    document.documentElement.dir = (lang === 'de' || lang === 'en') ? 'ltr' : 'rtl';
+    document.documentElement.lang = lang;
+  }
   try {
     localStorage.setItem('quran_app_language', lang);
   } catch (e) {}
@@ -813,3 +906,22 @@ try {
     });
   }
 } catch(e) {}
+
+// Deferred re-fill of missing i18n keys after all modules have loaded
+// (r37: Arabic was missing 79 keys because fillMissingI18nKeys ran before
+//  other scripts defined their German/English keys)
+setTimeout(function () {
+    try {
+        const langs = Object.keys(I18N_TRANSLATIONS);
+        const source = I18N_TRANSLATIONS.en || I18N_TRANSLATIONS.de || {};
+        const german = I18N_TRANSLATIONS.de || {};
+        langs.forEach(function (lang) {
+            var table = I18N_TRANSLATIONS[lang] || (I18N_TRANSLATIONS[lang] = {});
+            Object.keys(german).forEach(function (key) {
+                if (table[key] === undefined || table[key] === null || table[key] === '') {
+                    table[key] = source[key] !== undefined ? source[key] : german[key];
+                }
+            });
+        });
+    } catch (e) {}
+}, 100);

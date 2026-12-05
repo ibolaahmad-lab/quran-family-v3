@@ -2505,6 +2505,12 @@
   // Unify openTafsirNamiPdfModalForSurah to open the dedicated Tafsir Nami Book Reader cleanly
   window.openTafsirNamiPdfModalForSurah = function (surahNum) {
     const sNum = parseInt(surahNum, 10) || (window.state && window.state.tafsirSurah) || 1;
+    /* r104: ALL PDF entries open the working QkHub page reader directly — it renders straight from the
+       bundled local PDF, no download step (the old dedicated tab asked the user to download first). */
+    if (window.QkHub && typeof window.QkHub.openPdfReader === 'function') {
+      window.QkHub.openPdfReader({ surah: sNum });
+      return;
+    }
     window.switchMainTab('tafsirPdf');
     setTimeout(() => {
       const sel = document.getElementById('namiDedicatedSurahSelect');

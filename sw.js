@@ -3,7 +3,7 @@
 //   1. Only requests inside this app's own folder are handled.
 //   2. Only V3 caches are created or purged. V1/V2 caches are never touched.
 const APP_ROOT = new URL('./', self.location).pathname; // e.g. /quran-v3/ or /
-const CACHE_NAME = 'quran-karim-v3-cache-v3_r85';
+const CACHE_NAME = 'quran-karim-v3-cache-v3_r104';
 const V3_PREFIX = 'quran-karim-v3-cache-';
 const PRECACHE_ASSETS = [
   './',
@@ -22,13 +22,14 @@ const PRECACHE_ASSETS = [
   './mawahib_reader.js?v=v3_r85',
   './ruh_reader.js?v=v3_r85',
   './nami_reader.js?v=v3_r85',
-  './corner_player.js?v=v3_r85',
-  './tafsir_sheet.js?v=v3_r85',
-  './tafsir_hub.js?v=v3_r85',
+  './corner_player.js?v=v3_r101',
+  './tafsir_sheet.js?v=v3_r101',
+  './tafsir_hub.js?v=v3_r104',
+  './tafsir_fa_jalalayn.js?v=v3_r101',
   './quran_kurdish_tafsir.js',
   './pdf.min.js',
   './pdf.worker.min.js',
-  './i18n.js?v=v3_r85',
+  './i18n.js?v=v3_r101',
   './quran_voice_ai_engine.js?v=v3_r85',
   './quran_asr_engines_v5.js?v=v3_r85',
   './quran_asr_small_worker.js?v=v3_r85',
@@ -38,7 +39,7 @@ const PRECACHE_ASSETS = [
   './tafsir_nami_audio_data.js?v=v3_r85',
   './sana_skala_data.js?v=v3_r85',
   './sana_skala_ui.js?v=v3_r85',
-  './app.js?v=v3_r85',
+  './app.js?v=v3_r104',
   './app_ultimate_extensions.js?v=v3_r85',
   './dalail_chapters_data.js',
   './burda_chapters_data.js',
@@ -47,7 +48,7 @@ const PRECACHE_ASSETS = [
   './asmaa_allah_data.js',
   './hujra_lessons_data.js?v=v3_r85',
   './hujra_lessons_engine.js?v=v3_r85',
-  './app_v4_master_overhaul.js?v=v3_r85',
+  './app_v4_master_overhaul.js?v=v3_r104',
   './murajaa_features_engine.js?v=v3_r85',
   './pwa_installer.js?v=v3_r85',
   './v3_enhancements.js?v=v3_r85',
@@ -112,6 +113,12 @@ self.addEventListener('fetch', event => {
     url.startsWith(self.location.origin) ||
     url.includes('cdn.jsdelivr.net/npm/@xenova/transformers') ||
     url.includes('cdn.jsdelivr.net/npm/@huggingface/transformers');
+  /* The 67 MB tafsir PDFs are cached ONLY via the explicit ⤓ volume download (own cache) —
+     a runtime cache.put of a full 67 MB response stalls low-end devices. */
+  if (isCacheableRuntime && (/\.pdf(\?|$)/i.test(url) || url.includes('/TafsirNami_PDFs/'))) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)

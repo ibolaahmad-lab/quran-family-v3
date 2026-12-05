@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <script>window.APP_BUILD = 'v3_r71';</script>
+  <script>window.APP_BUILD = 'v3_r100';</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4200,20 +4200,21 @@
   <script src="tafsir_data.js"></script>
   <script src="tafsir_data_offline.js"></script>
   <script src="tafsir_index_data.js?v=v3_r85"></script>
-<script src="mawahib_reader.js?v=v3_r85"></script>
+  <script src="tafsir_ibn_kathir.js?v=v3_r85"></script>
+  <script src="mawahib_reader.js?v=v3_r85"></script>
   <script src="ruh_reader.js?v=v3_r85"></script>
   <script src="nami_reader.js?v=v3_r85"></script>
-<script src="corner_player.js?v=v3_r85"></script>
+<script src="corner_player.js?v=v3_r101"></script>
   <script src="quran_kurdish_tafsir.js"></script>
 <script src="v3_ku_data_bridge.js?v=v3_r85"></script>
   <script src="pdf.min.js"></script>
-  <script src="i18n.js?v=v3_r85"></script>
+  <script src="i18n.js?v=v3_r101"></script>
   <script src="quran_voice_ai_engine.js?v=v3_r85"></script>
 <script src="quran_asr_engines_v5.js?v=v3_r85"></script>
   <script src="tafsir_nami_audio_data.js?v=v3_r85"></script>
   <script src="sana_skala_data.js?v=v3_r85"></script>
   <script src="sana_skala_ui.js?v=v3_r85"></script>
-  <script src="app.js?v=v3_r85"></script>
+  <script src="app.js?v=v3_r104"></script>
 
   <style id="neo3dMasterStyles">
     /* Permanently disable legacy PIN overlay */
@@ -4369,6 +4370,18 @@
       transform: scale(0.98);
       background: rgba(255, 255, 255, 0.12);
     }
+
+    /* Tafsir language tabs */
+    .tf-section{display:none}
+    .tf-section.visible{display:block}
+    .tf-lang-tab.tf-lang-active{border-color:rgba(212,175,55,.7)!important;background:rgba(212,175,55,.25)!important;color:#f0d67a!important}
+
+    /* Feature 7: Ayah + Tafsir - no frame, max 1-2 lines, continue indicator */
+    .tafsir-clamp{max-height:calc(2 * var(--quran-line-spacing,1.95)em);overflow:hidden;position:relative}
+    .tafsir-clamp::after{content:"";position:absolute;bottom:0;right:0;width:120px;height:2.2em;background:linear-gradient(90deg,transparent,rgba(16,28,42,.95));pointer-events:none}
+    .tafsir-continue{position:absolute;bottom:2px;right:2px;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.35);color:#f0d67a;font-weight:900;font-size:.62rem;padding:2px 6px;border-radius:6px;cursor:pointer;z-index:2}
+    .tafsir-card-body{background:none!important;border:none!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+    .tafsir-card-header{background:none!important;border:none!important;padding:0!important;margin:0!important}
 
     .neo3d-feature-banner {
       background: var(--neo-card-bg);
@@ -6345,10 +6358,15 @@
           </div>
         </div>
         <div id="bookmarksDedicatedListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <div style="margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 1rem;">🔍</span>
+            <input type="search" id="bookmarksSearchInput" placeholder="بۆ ناوی لیبل، سورە یامە버ە…" oninput="renderDedicatedBookmarks()" style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.3);color:#fff;font-size:0.9rem;">
+          </div>
+          <div id="bookmarksSearchCount" style="margin-top:6px;font-size:0.72rem;color:#94a3b8;"></div>
+        </div>
       </div>
 
-      <!-- ======================================================= -->
-      <!-- TAB: UNIVERSAL SEARCH PANE                              -->
       <!-- ======================================================= -->
       <div id="paneSearch" class="tab-pane">
         <div class="section-top-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
@@ -6994,6 +7012,15 @@
         <button onclick="closeTafsirSourcePickerModal()" class="neo3d-close-btn" style="width: 30px; height: 30px; border-radius: 9px; font-size: 0.85rem;"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
+      <!-- Language Tabs -->
+      <div style="display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 6px;">
+        <button type="button" class="tf-lang-tab tf-lang-active" onclick="tfFilterLang(this,'all')" style="flex:0 0 auto;padding:6px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.15);color:#f0d67a;font-size:.72rem;font-weight:800;cursor:pointer">ھەموو</button>
+        <button type="button" class="tf-lang-tab" onclick="tfFilterLang(this,'ar')" style="flex:0 0 auto;padding:6px 10px;border-radius:10px;border:1px solid rgba(59,130,246,.3);background:rgba(59,130,246,.1);color:#93c5fd;font-size:.72rem;font-weight:800;cursor:pointer">العربية</button>
+        <button type="button" class="tf-lang-tab" onclick="tfFilterLang(this,'ku')" style="flex:0 0 auto;padding:6px 10px;border-radius:10px;border:1px solid rgba(168,85,247,.3);background:rgba(168,85,247,.1);color:#d8b4fe;font-size:.72rem;font-weight:800;cursor:pointer">کوردی</button>
+        <button type="button" class="tf-lang-tab" onclick="tfFilterLang(this,'fa')" style="flex:0 0 auto;padding:6px 10px;border-radius:10px;border:1px solid rgba(245,158,11,.3);background:rgba(245,158,11,.1);color:#fcd34d;font-size:.72rem;font-weight:800;cursor:pointer">فارسی</button>
+        <button type="button" class="tf-lang-tab" onclick="tfFilterLang(this,'de')" style="flex:0 0 auto;padding:6px 10px;border-radius:10px;border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.1);color:#6ee7b7;font-size:.72rem;font-weight:800;cursor:pointer">Deutsch</button>
+      </div>
+
       <!-- Option to Reset / Close (No Tafsir shown) -->
       <div style="margin-bottom: 12px;">
         <button type="button" onclick="selectTafsirEdition('none')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08);">
@@ -7008,7 +7035,7 @@
       <div style="display: flex; flex-direction: column; gap: 14px;">
 
         <!-- 1. Arabic Sunni Section -->
-        <div>
+        <div class="tf-section" data-lang="ar">
           <div style="font-size: 0.75rem; font-weight: 800; color: #60a5fa; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-scroll"></i> <span>العربية (أهل السنة والجماعة)</span>
           </div>
@@ -7017,54 +7044,60 @@
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #3b82f6, #1d4ed8);"><i class="fa-solid fa-book-open"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسير الجلالين</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">الإمامان المحلي والسيوطي</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">الإمامان المحلي والسيوطي · صفحة رئيسية</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.4);padding:1px 6px;border-radius:8px">صفحة رئيسية</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('ar_ibnkathir')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(59, 130, 246, 0.3); text-align: right; direction: rtl;">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #2563eb, #1e40af);"><i class="fa-solid fa-scale-balanced"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسير ابن كثير</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">الحافظ عماد الدين ابن كثير</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">الحافظ عماد الدين ابن كثير · صفحة رئيسية</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.4);padding:1px 6px;border-radius:8px">صفحة رئيسية</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('ar_qurtubi')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(59, 130, 246, 0.3); text-align: right; direction: rtl;">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #0ea5e9, #0369a1);"><i class="fa-solid fa-landmark"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسير القرطبي</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">الجامع لأحكام القرآن - الإمام القرطبي</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">الجامع لأحكام القرآن · الإمام القرطبي · صفحة رئيسية</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.4);padding:1px 6px;border-radius:8px">صفحة رئيسية</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('ar_ruh')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(168, 85, 247, 0.35); text-align: right; direction: rtl; background: linear-gradient(135deg, rgba(168,85,247,0.14), rgba(15,23,42,0.6));">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #a855f7, #6d28d9);"><i class="fa-solid fa-feather-pointed"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسير روح المعاني <span style="font-size:0.66rem;color:#d8b4fe;background:rgba(168,85,247,0.2);border-radius:6px;padding:1px 6px;margin-right:4px;">جديد</span></div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">الإمام الألوسي · روح المعاني في تفسير القرآن العظيم والسبع المثاني · المكتبة الشاملة</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">الإمام الألوسي · روح المعاني · ٧ مجلدات · صفحة منفصلة</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(168,85,247,.2);color:#d8b4fe;border:1px solid rgba(168,85,247,.4);padding:1px 6px;border-radius:8px">صفحة منفصلة</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('ar_muyassar')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(16, 185, 129, 0.3); text-align: right; direction: rtl;">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #10b981, #047857);"><i class="fa-solid fa-bolt"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">التفسير الميسر</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">مجمع الملك فهد لطباعة المصحف</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">مجمع الملك فهد لطباعة المصحف · صفحة رئيسية</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.4);padding:1px 6px;border-radius:8px">صفحة رئيسية</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('ar_mawahib')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(212, 175, 55, 0.42); text-align: right; direction: rtl; background: linear-gradient(135deg, rgba(212,175,55,0.10), rgba(16,28,42,0.35));">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #d4af37, #8a6d1d); color: #111827;"><i class="fa-solid fa-book-quran"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">مواهب الرحمن في تفسير القرآن</div>
-                <div style="font-size: 0.68rem; color: #fcd34d;">الشيخ عبد الكريم محمد المدرس · ٧ مجلدات · نص كامل</div>
+                <div style="font-size: 0.68rem; color: #fcd34d;">الشيخ عبد الكريم محمد المدرس · ٧ مجلدات · صفحة منفصلة</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(212,175,55,.2);color:#fcd34d;border:1px solid rgba(212,175,55,.4);padding:1px 6px;border-radius:8px">صفحة منفصلة</span>
             </button>
           </div>
         </div>
 
         <!-- 2. Persian Sunni Section -->
-        <div>
+        <div class="tf-section" data-lang="fa">
           <div style="font-size: 0.75rem; font-weight: 800; color: #fbbf24; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-feather"></i> <span>فارسی</span>
           </div>
@@ -7073,22 +7106,24 @@
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #f59e0b, #b45309);"><i class="fa-solid fa-sun"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسیر نور (خرمدل)</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">دکتر مصطفی خرمدل</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">دکتر مصطفی خرمدل · صفحه اصلی</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.4);padding:1px 6px;border-radius:8px">صفحه اصلی</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('fa_jalalayn')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(245, 158, 11, 0.35); text-align: right; direction: rtl;">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #d97706, #92400e);"><i class="fa-solid fa-feather-pointed"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تفسیر جلالین (فارسی)</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">تفسیر جلالین به زبان فارسی</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">تفسیر جلالین به زبان فارسی · دانلود و آپدیت</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.4);padding:1px 6px;border-radius:8px">دانلود · آپدیت</span>
             </button>
           </div>
         </div>
 
         <!-- 3. Kurdish Sunni Section -->
-        <div>
+        <div class="tf-section" data-lang="ku">
           <div style="font-size: 0.75rem; font-weight: 800; color: #a855f7; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-pen-nib"></i> <span>کوردی</span>
           </div>
@@ -7097,30 +7132,33 @@
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #a855f7, #6d28d9);"><i class="fa-solid fa-feather-pointed"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تەفسیری نامی (مودەڕڕیس)</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">مامۆستا مەلا عەبدولکەریمی مودەڕڕیس</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">مامۆستا مەلا عەبدولکەریمی مودەڕڕیس · PDF یان متن · ٣ جلد</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(168,85,247,.2);color:#d8b4fe;border:1px solid rgba(168,85,247,.4);padding:1px 6px;border-radius:8px">PDF+متن</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('asan_pukhta')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(168, 85, 247, 0.35); text-align: right; direction: rtl;">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #8b5cf6, #5b21b6);"><i class="fa-solid fa-book"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تەفسیری ئاسان و پوختە</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">تەفسیری کوردی هەموو ئایەتەکان</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">تەفسیری کوردی هەموو ئایەتەکان · آپدیت</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(139,92,246,.2);color:#c084fc;border:1px solid rgba(139,92,246,.4);padding:1px 6px;border-radius:8px">آپدیت</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('rebar')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(168, 85, 247, 0.35); text-align: right; direction: rtl;">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #7c3aed, #4c1d95);"><i class="fa-solid fa-compass"></i></div>
               <div style="flex: 1;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">تەفسیری ڕێبەر</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">پوختەی مانا و تەفسیری قورئان</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">پوختەی مانا و تەفسیری قورئان · آپدیت</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(124,58,237,.2);color:#c084fc;border:1px solid rgba(124,58,237,.4);padding:1px 6px;border-radius:8px">آپدیت</span>
             </button>
           </div>
         </div>
 
         <!-- 4. German Authentic Section -->
-        <div>
+        <div class="tf-section" data-lang="de">
           <div style="font-size: 0.75rem; font-weight: 800; color: #34d399; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
             <i class="fa-solid fa-globe"></i> <span>Deutsche Quellen</span>
           </div>
@@ -7129,24 +7167,27 @@
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #10b981, #047857);"><i class="fa-solid fa-book-open"></i></div>
               <div style="flex: 1; text-align: left;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">Frank Bubenheim &amp; Dr. Nadeem Elyas</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">König-Fahd-Komplex, Medina</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">König-Fahd-Komplex, Medina · آپدیت</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid rgba(16,185,129,.4);padding:1px 6px;border-radius:8px">آپدیت</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('zaidan')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(56, 189, 248, 0.35);">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #38bdf8, #0284c7);"><i class="fa-solid fa-scale-balanced"></i></div>
               <div style="flex: 1; text-align: left;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">Amir Zaidan</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">At-Tafsīr</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">At-Tafsīr · آپدیت</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(56,189,248,.2);color:#6ee7b7;border:1px solid rgba(56,189,248,.4);padding:1px 6px;border-radius:8px">آپدیت</span>
             </button>
 
             <button type="button" onclick="selectTafsirEdition('aburida')" class="neo3d-hub-item-card" style="padding: 9px 12px; border-color: rgba(245, 158, 11, 0.35);">
               <div class="neo3d-orb-icon" style="width: 30px; height: 30px; border-radius: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #f59e0b, #b45309);"><i class="fa-solid fa-feather"></i></div>
               <div style="flex: 1; text-align: left;">
                 <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">Abu Rida</div>
-                <div style="font-size: 0.68rem; color: #94a3b8;">Islamische Bibliothek Köln</div>
+                <div style="font-size: 0.68rem; color: #94a3b8;">Islamische Bibliothek Köln · آپدیت</div>
               </div>
+              <span style="font-size:.62rem;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.4);padding:1px 6px;border-radius:8px">آپدیت</span>
             </button>
           </div>
         </div>
@@ -7808,15 +7849,15 @@
   <script src="asmaa_allah_data.js"></script>
   <script src="hujra_lessons_data.js?v=v3_r85"></script>
   <script src="hujra_lessons_engine.js?v=v3_r85"></script>
-  <script src="app_v4_master_overhaul.js?v=v3_r85"></script>
+  <script src="app_v4_master_overhaul.js?v=v3_r104"></script>
   <script src="murajaa_features_engine.js?v=v3_r85"></script>
   <script src="pwa_installer.js?v=v3_r85"></script>
   <script src="v3_enhancements.js?v=v3_r85"></script>
 <script src="v3_l10n_runtime.js?v=v3_r85"></script>
   <script src="tafsir_nami_text_data.js?v=v3_r85"></script>
   <script src="nami_tafsir_sync.js?v=v3_r85"></script>
-  <script src="tafsir_sheet.js?v=v3_r85"></script>
-<script src="tafsir_hub.js?v=v3_r85"></script>
+  <script src="tafsir_sheet.js?v=v3_r101"></script>
+<script src="tafsir_hub.js?v=v3_r104"></script>
   <script>
     window.toggleScreenFitMode = function() {
       const isFull = document.body.classList.contains('screen-fit-full');

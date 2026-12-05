@@ -1495,6 +1495,15 @@ function selectTafsirEdition(edition) {
 }
 window.selectTafsirEdition = selectTafsirEdition;
 
+function tfFilterLang(btn, lang) {
+  document.querySelectorAll('.tf-lang-tab').forEach(b => b.classList.remove('tf-lang-active'));
+  btn.classList.add('tf-lang-active');
+  document.querySelectorAll('.tf-section').forEach(s => {
+    s.classList.toggle('visible', lang === 'all' || s.getAttribute('data-lang') === lang);
+  });
+}
+window.tfFilterLang = tfFilterLang;
+
 // Fast API loader for remote Sunni Tafsir editions with in-memory caching
 async function fetchSurahRemoteTafsir(editionKey, surahNum) {
   const cacheId = `${editionKey}_${surahNum}`;
@@ -1504,7 +1513,8 @@ async function fetchSurahRemoteTafsir(editionKey, surahNum) {
   if (editionKey === 'ar_jalalayn') endpoint = `https://api.alquran.cloud/v1/surah/${surahNum}/ar.jalalayn`;
   else if (editionKey === 'fa_khorramdel') endpoint = `https://api.alquran.cloud/v1/surah/${surahNum}/fa.khorramdel`;
   else if (editionKey === 'ar_qurtubi') endpoint = `https://api.alquran.cloud/v1/surah/${surahNum}/ar.qurtubi`;
-  else if (editionKey === 'fa_jalalayn') endpoint = `https://api.alquran.cloud/v1/surah/${surahNum}/fa.ansarian`;
+  /* fa_jalalayn is NOT here: its real text is bundled in the app (tafsir_fa_jalalayn.js),
+     the internet has no Persian Jalalayn — the old ansarian endpoint served another translator's text. */
 
   if (!endpoint) return null;
 
@@ -1625,8 +1635,11 @@ async function renderTafsirStudio() {
 
   // Pre-fetch remote tafsir data if required
   let remoteSurahData = null;
-  if (['ar_jalalayn', 'fa_khorramdel', 'ar_qurtubi', 'fa_jalalayn'].includes(edition)) {
+  if (['ar_jalalayn', 'fa_khorramdel', 'ar_qurtubi'].includes(edition)) {
     remoteSurahData = await fetchSurahRemoteTafsir(edition, state.tafsirSurah);
+  }
+  if (edition === 'fa_jalalayn') {
+    await (window.QkHub && window.QkHub.ensureJalalayn ? window.QkHub.ensureJalalayn() : Promise.resolve(null));
   }
   if (edition === 'ar_ruh') {
     await loadRuhSurah(state.tafsirSurah);
@@ -1703,25 +1716,17 @@ async function renderTafsirStudio() {
     const cleanArEscaped = cleanArabicText(arabicVerseText).replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
     let contentHtml = `
-      <!-- Verse Header Action Bar -->
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08);">
-        <span style="font-weight: 800; font-size: 0.92rem; color: #fff;">سورەتی ${state.tafsirSurah} · ئایەتی ${v.num}</span>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <button onclick="playSingleTafsirAyah(${state.tafsirSurah}, ${v.num})" class="tafsir-play-btn" style="background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.38); border-radius: 10px; color: #fde68a; padding: 5px 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; transition: all 0.2s;">
-            <i class="fa-solid fa-volume-high"></i>
-            <span>گوێگرتن</span>
-          </button>
-          <button onclick="toggleVerseBookmark(${state.tafsirSurah}, ${v.num}, '${cleanArEscaped}', 'Tafsīr'); const i=this.querySelector('i'); if(i.classList.contains('fa-solid')){i.className='fa-regular fa-star'; this.style.color='#cbd5e1';}else{i.className='fa-solid fa-star'; this.style.color='#facc15';}" class="neo3d-star-btn" style="height: 32px; padding: 0 10px; font-size: 0.76rem; border-radius: 10px;" title="نیشانکردن">
-            <i class="${isBookmarked ? 'fa-solid' : 'fa-regular'} fa-star"></i>
-            <span>نیشانکردن</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Authentic Arabic Text Header -->
-      <div onclick="playSingleTafsirAyah(${state.tafsirSurah}, ${v.num})" style="direction: rtl; font-family: var(--quran-font); font-size: 1.85rem; line-height: 2.2; color: #fef08a; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px; text-align: right; cursor: pointer;" title="کلیک بکە بۆ گوێگرتن لەم ئایەتە">
+      <!-- Authentic Arabic Text - No Frame, Top, Max 1-2 Lines -->
+      <div onclick="playSingleTafsirAyah(${state.tafsirSurah}, ${v.num})" style="direction: rtl; font-family: var(--quran-font); font-size: 1.85rem; line-height: 2.2; color: #fef08a; text-align: right; cursor: pointer; max-height: calc(2 * 2.2em); overflow: hidden; position: relative;" title="کلیک بکە بۆ گوێگرتن لەم ئایەتە">
         ${cleanArabicText(arabicVerseText)}
         <span class="studio-rosette" style="display:inline-block; font-size:1.85rem; margin:0 8px; vertical-align:middle; color:var(--gold-primary);">﴿${toArDigits(v.num)}﴾</span>
+        <button type="button" style="position:absolute;bottom:2px;right:2px;background:rgba(212,175,55,.15);border:1px solid rgba(212,175,55,.35);color:#f0d67a;font-weight:900;font-size:.62rem;padding:2px 6px;border-radius:6px;cursor:pointer" title="ئامادە">دوامە</button>
+      </div>
+      <!-- Separator -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;pointer-events:none">
+        <div style="height:1px;flex:1;max-width:120px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent)"></div>
+        <span style="font-size:1.1rem;color:var(--gold-primary);font-weight:900">❖</span>
+        <div style="height:1px;flex:1;max-width:120px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.5),transparent)"></div>
       </div>
     `;
 
@@ -1741,16 +1746,17 @@ async function renderTafsirStudio() {
           </div>
         </div>
       `;
-    } else if (edition === 'ar_jalalayn') {
+      } else if (edition === 'ar_jalalayn') {
       const jalalaynText = remoteSurahData ? remoteSurahData[v.num] : null;
       tafsirBody = `
-        <div style="background: rgba(59, 130, 246, 0.08); border: 1.2px solid rgba(59, 130, 246, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #93c5fd; font-size: 0.82rem; margin-bottom: 8px; background: rgba(59,130,246,0.18); padding: 3px 9px; border-radius: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #93c5fd; font-size: 0.82rem; margin-bottom: 8px;">
             <i class="fa-solid fa-book-open"></i> <span>تفسير الجلالين (الإمامان المحلي والسيوطي)</span>
           </div>
-          <div style="font-size: 1.05rem; line-height: 2.0; color: #f8fafc; font-family: var(--quran-font);">
+          <div class="tafsir-clamp" style="font-size: 1.05rem; line-height: 2.0; color: #f8fafc; font-family: var(--quran-font);">
             ${jalalaynText || 'جاري تحميل تفسير الجلالين المعتمد...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'ar_ibnkathir') {
@@ -1759,13 +1765,14 @@ async function renderTafsirStudio() {
       const cachedIbn = window.tafsirApiCache[`ibnkathir_${state.tafsirSurah}_${v.num}`];
 
       tafsirBody = `
-        <div id="ibnkathir-box-${state.tafsirSurah}-${v.num}" style="background: rgba(37, 99, 235, 0.08); border: 1.2px solid rgba(37, 99, 235, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #93c5fd; font-size: 0.82rem; margin-bottom: 8px; background: rgba(37,99,235,0.18); padding: 3px 9px; border-radius: 8px;">
+        <div id="ibnkathir-box-${state.tafsirSurah}-${v.num}" class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #93c5fd; font-size: 0.82rem; margin-bottom: 8px;">
             <i class="fa-solid fa-scale-balanced"></i> <span>تفسير القرآن العظيم (الحافظ ابن كثير - الأصل)</span>
           </div>
-          <div class="ibnkathir-text-content" style="font-size: 1.02rem; line-height: 1.95; color: #f8fafc; font-family: var(--quran-font);">
+          <div class="ibnkathir-text-content tafsir-clamp" style="font-size: 1.02rem; line-height: 1.95; color: #f8fafc; font-family: var(--quran-font);">
             ${cachedIbn || extIbn || localIbn || 'جاري الاتصال بقاعدة بيانات تفسير ابن كثير الأصلي...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
 
@@ -1781,13 +1788,14 @@ async function renderTafsirStudio() {
     } else if (edition === 'ar_qurtubi') {
       const qurtubiText = remoteSurahData ? remoteSurahData[v.num] : null;
       tafsirBody = `
-        <div style="background: rgba(14, 165, 233, 0.08); border: 1.2px solid rgba(14, 165, 233, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #7dd3fc; font-size: 0.82rem; margin-bottom: 8px; background: rgba(14,165,233,0.18); padding: 3px 9px; border-radius: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #7dd3fc; font-size: 0.82rem; margin-bottom: 8px;">
             <i class="fa-solid fa-landmark"></i> <span>الجامع لأحكام القرآن (الإمام القرطبي رحمه الله)</span>
           </div>
-          <div style="font-size: 1.02rem; line-height: 1.95; color: #f8fafc; font-family: var(--quran-font);">
+          <div class="tafsir-clamp" style="font-size: 1.02rem; line-height: 1.95; color: #f8fafc; font-family: var(--quran-font);">
             ${qurtubiText || 'جاري تحميل تفسير القرطبي...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'ar_ruh') {
@@ -1819,37 +1827,46 @@ async function renderTafsirStudio() {
           + (more ? '<button type="button" class="neo3d-pill-btn" style="margin-top:10px;padding:6px 14px;font-size:0.78rem;" onclick="expandRuhAyah(' + state.tafsirSurah + ',' + v.num + ',this)"><i class="fa-solid fa-angles-down"></i> خوێندنی تەواو (' + Math.round(ruhText.length / 1000) + ' هەزار پیت)</button>' : '')
         : '<div style="color:#94a3b8;font-size:0.9rem;">دەقی تەفسیر بۆ ئەم ئایەتە نەدۆزرایەوە.</div>';
       tafsirBody = `
-        <div style="background: rgba(168, 85, 247, 0.08); border: 1.2px solid rgba(168, 85, 247, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; color: #d8b4fe; font-size: 0.82rem; margin-bottom: 10px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; color: #d8b4fe; font-size: 0.82rem; margin-bottom: 10px;">
             <span style="display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,0.18);padding:3px 9px;border-radius:8px;"><i class="fa-solid fa-feather-pointed"></i> روح المعاني (الإمام الألوسي)</span>
             ${cite}
             ${ruhNote ? '<span style="font-size:0.72rem;color:#fbbf24;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.3);border-radius:7px;padding:2px 8px;">' + ruhNote + '</span>' : ''}
           </div>
-          ${bodyHtml}
+          <div class="tafsir-clamp" id="ruh-body-' + state.tafsirSurah + '-' + v.num + '" style="font-size:1.02rem;line-height:1.95;color:#f8fafc;font-family:var(--quran-font);padding-right:6px;">' + preview + '</div>'
+          ' + (more ? '<button type="button" class="neo3d-pill-btn" style="margin-top:10px;padding:6px 14px;font-size:0.78rem;" onclick="expandRuhAyah(' + state.tafsirSurah + ',' + v.num + ',this)"><i class="fa-solid fa-angles-down"></i> خوێندنی تەواو (' + Math.round(ruhText.length / 1000) + ' هەزار پیت)</button>' : '') + '
+          <button type="button" class="tafsir-continue" onclick="this.closest(\'.tafsir-clamp\').style.maxHeight=\'none\';this.style.display=\'none\'">دوامە</button>
         </div>
       `;
     } else if (edition === 'ar_muyassar') {
       const muyassar = (typeof AUTHENTIC_TAFSIR_DB !== 'undefined' && AUTHENTIC_TAFSIR_DB[ayahKey]) ? AUTHENTIC_TAFSIR_DB[ayahKey].m : null;
       tafsirBody = `
-        <div style="background: rgba(16, 185, 129, 0.08); border: 1.2px solid rgba(16, 185, 129, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #86efac; font-size: 0.82rem; margin-bottom: 8px; background: rgba(16,185,129,0.18); padding: 3px 9px; border-radius: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #86efac; font-size: 0.82rem; margin-bottom: 8px;">
             <i class="fa-solid fa-bolt"></i> <span>التفسير الميسر (مجمع الملك فهد - ئۆفلاین 100%)</span>
           </div>
-          <div style="font-size: 1.05rem; line-height: 2.0; color: #f8fafc; font-family: var(--quran-font);">
+          <div class="tafsir-clamp" style="font-size: 1.05rem; line-height: 2.0; color: #f8fafc; font-family: var(--quran-font);">
             ${muyassar || 'دەقی تەفسیری مویەسسەر ئامادە دەکرێت...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'fa_jalalayn') {
-      const faJalalaynText = remoteSurahData ? remoteSurahData[v.num] : null;
+      /* The real Persian Jalalayn — bundled file (6236 ayahs, extracted from the published PDF translation). */
+      const jlMap = (window.JALALAYN_FA_TAFSIR && window.JALALAYN_FA_TAFSIR.t) ? window.JALALAYN_FA_TAFSIR.t : null;
+      const faJalalaynText = jlMap ? (jlMap[ayahKey] || '') : '';
+      const jlParas = faJalalaynText
+        ? ruhEscape(faJalalaynText).split(/\n{2,}/).map(p => `<p style="margin:0 0 10px;">${p.replace(/\n/g, '<br>')}</p>`).join('')
+        : '';
       tafsirBody = `
-        <div style="background: rgba(217, 119, 6, 0.08); border: 1.2px solid rgba(217, 119, 6, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #fcd34d; font-size: 0.82rem; margin-bottom: 8px; background: rgba(217,119,6,0.18); padding: 3px 9px; border-radius: 8px;">
-            <i class="fa-solid fa-feather-pointed"></i> <span>تفسیر جلالین (فارسی اهل سنت)</span>
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #fcd34d; font-size: 0.82rem; margin-bottom: 8px;">
+            <i class="fa-solid fa-feather-pointed"></i> <span>تفسیر جلالین (فارسی) — ترجمهٔ استاد مسعود قادر مرزی</span>
           </div>
-          <div style="font-size: 1rem; line-height: 1.9; color: #f8fafc; font-family: var(--kurdish-font);">
-            ${faJalalaynText || 'در حال بارگذاری ترجمه و شرح جلالین...'}
+          <div class="tafsir-clamp" style="font-size: 1rem; line-height: 1.9; color: #f8fafc; font-family: var(--kurdish-font);">
+            ${jlParas || 'در حال بارگذاری تفسیر جلالین فارسی...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'nami') {
@@ -1865,8 +1882,8 @@ async function renderTafsirStudio() {
         : null;
       const namiAr = (n) => (typeof toArDigits === 'function') ? toArDigits(n) : n;
       tafsirBody = `
-        <div style="background: rgba(168, 85, 247, 0.08); border: 1.2px solid rgba(168, 85, 247, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #d8b4fe; font-size: 0.82rem; background: rgba(168,85,247,0.18); padding: 3px 9px; border-radius: 8px;">
               <i class="fa-solid fa-feather-pointed" style="color: #c084fc;"></i> <span>تەفسیری نامی (مەلا عەبدولکەریمی مودەڕڕیس)</span>
             </div>
@@ -1879,9 +1896,10 @@ async function renderTafsirStudio() {
               </button>
             </div>
           </div>
-          <div style="font-family: var(--kurdish-font); font-size: 1.05rem; line-height: 2.1; color: #f8fafc; text-align: right;">
+          <div class="tafsir-clamp" style="font-family: var(--kurdish-font); font-size: 1.05rem; line-height: 2.1; color: #f8fafc; text-align: right;">
             ${detailedNami || '<span style="color:#fca5a5;">بۆ ئەم ئایەتە دەقی تەفسیری نامی نەدۆزرایەوە.</span>'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
           ${namiRec ? `<div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(168,85,247,0.35); font-size: 0.72rem; color: #a5b4fc; display: flex; justify-content: space-between; align-items: center;">
             <span>📖 خولاصەی تەفسیری نامی · بەرگی ${namiAr(namiRec.v)} · لاپەڕە ${namiAr(namiRec.p)}</span>
             <span style="cursor: pointer;" onclick="if(window.NAMI_TAFSIR) window.NAMI_TAFSIR.show(${state.tafsirSurah}, ${v.num}, false)">کارتەکە بکەرەوە ⤢</span>
@@ -1898,46 +1916,50 @@ async function renderTafsirStudio() {
         : 'دەق لە داتابەیس بەردەست نییە';
 
       tafsirBody = `
-        <div style="background: rgba(139, 92, 246, 0.08); border: 1.2px solid rgba(139, 92, 246, 0.3); border-radius: 14px; padding: 14px 16px; direction: rtl; text-align: right;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #c4b5fd; font-size: 0.82rem; margin-bottom: 8px; background: rgba(139,92,246,0.18); padding: 3px 9px; border-radius: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #c4b5fd; font-size: 0.82rem; margin-bottom: 8px;">
             <i class="fa-solid fa-book"></i> <span>${info.name}</span>
           </div>
-          <div style="font-family: var(--kurdish-font); font-size: 1.05rem; line-height: 2.1; color: #f8fafc; text-align: right;">
+          <div class="tafsir-clamp" style="font-family: var(--kurdish-font); font-size: 1.05rem; line-height: 2.1; color: #f8fafc; text-align: right;">
             ${kurdTxt}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'bubenheim') {
       tafsirBody = `
-        <div style="background: rgba(16, 185, 129, 0.07); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 14px; padding: 12px 14px;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #86efac; font-size: 0.8rem; margin-bottom: 6px; background: rgba(16,185,129,0.15); padding: 3px 9px; border-radius: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #86efac; font-size: 0.8rem; margin-bottom: 6px;">
             <i class="fa-solid fa-book-open"></i> <span>Bubenheim &amp; Elyas (Medina)</span>
           </div>
-          <div style="font-size: 0.95rem; line-height: 1.65; color: #f1f5f9;">
+          <div class="tafsir-clamp" style="font-size: 0.95rem; line-height: 1.65; color: #f1f5f9;">
             ${v.bubenheim || 'Text wird geladen...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'zaidan') {
       tafsirBody = `
-        <div style="background: rgba(56, 189, 248, 0.07); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 14px; padding: 12px 14px;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #7dd3fc; font-size: 0.8rem; margin-bottom: 6px; background: rgba(56,189,248,0.15); padding: 3px 9px; border-radius: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #7dd3fc; font-size: 0.8rem; margin-bottom: 6px;">
             <i class="fa-solid fa-scale-balanced"></i> <span>Amir Zaidan (At-Tafsīr)</span>
           </div>
-          <div style="font-size: 0.95rem; line-height: 1.65; color: #f1f5f9;">
+          <div class="tafsir-clamp" style="font-size: 0.95rem; line-height: 1.65; color: #f1f5f9;">
             ${v.zaidan || 'Text wird geladen...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'aburida') {
       tafsirBody = `
-        <div style="background: rgba(245, 158, 11, 0.07); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 14px; padding: 12px 14px;">
-          <div style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #fde68a; font-size: 0.8rem; margin-bottom: 6px; background: rgba(245,158,11,0.15); padding: 3px 9px; border-radius: 8px;">
+        <div class="tafsir-card-body" style="direction: rtl; text-align: right;">
+          <div class="tafsir-card-header" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #fde68a; font-size: 0.8rem; margin-bottom: 6px;">
             <i class="fa-solid fa-feather"></i> <span>Abu Rida (Köln)</span>
           </div>
-          <div style="font-size: 0.95rem; line-height: 1.65; color: #f1f5f9;">
+          <div class="tafsir-clamp" style="font-size: 0.95rem; line-height: 1.65; color: #f1f5f9;">
             ${v.aburida || 'Text wird geladen...'}
           </div>
+          <button type="button" class="tafsir-continue" onclick="this.closest('.tafsir-clamp').style.maxHeight='none';this.style.display='none'">دوامە</button>
         </div>
       `;
     } else if (edition === 'none') {
@@ -4669,6 +4691,14 @@ function getVolForSurah(sNum) {
 }
 
 function openTafsirNamiPdfModal(vol, page) {
+  /* r104: straight to the working QkHub page reader — renders directly from the bundled local PDF,
+     no download detour (this old entry used to drop the user in the download-first dedicated tab). */
+  if (window.QkHub && typeof window.QkHub.openPdfReader === 'function') {
+    const bi = (typeof TAFSIR_BOOK_INDEX !== 'undefined' && TAFSIR_BOOK_INDEX.nami) ? TAFSIR_BOOK_INDEX.nami : null;
+    const rec = bi && bi[String(window.state && window.state.tafsirSurah || 1)];
+    window.QkHub.openPdfReader({ surah: (window.state && window.state.tafsirSurah) || 1, vol: vol || (rec && rec[0]) || 1, page: page || (rec && rec[1]) || 1 });
+    return;
+  }
   window.currentDedicatedNamiVol = vol || 1;
   window.currentDedicatedNamiPage = page || 1;
   window.currentNamiDisplayMode = 'pdf';
@@ -4677,7 +4707,11 @@ function openTafsirNamiPdfModal(vol, page) {
 window.openTafsirNamiPdfModal = openTafsirNamiPdfModal;
 
 function openTafsirNamiPdfModalForSurah(surahNum) {
-  var sNum = parseInt(surahNum, 10) || (window.state && window.state.tafsirSurah) || 1;
+  const sNum = parseInt(surahNum, 10) || (window.state && window.state.tafsirSurah) || 1;
+  if (window.QkHub && typeof window.QkHub.openPdfReader === 'function') {
+    window.QkHub.openPdfReader({ surah: sNum });
+    return;
+  }
   window.currentNamiDisplayMode = 'pdf';
   window.switchMainTab('tafsirPdf');
   setTimeout(function() {
@@ -4865,6 +4899,11 @@ window.syncNamiPager = syncNamiPager;
 
 window.jumpNamiPdfToSurah = function (id) {
   if (typeof closeSurahPickerModal === 'function') closeSurahPickerModal();
+  /* r104: straight to the working QkHub page reader (renders directly from the bundled PDF) */
+  if (window.QkHub && typeof window.QkHub.openPdfReader === 'function') {
+    window.QkHub.openPdfReader({ surah: parseInt(id, 10) || 1 });
+    return;
+  }
   window.openTafsirNamiPdfModalForSurah(parseInt(id, 10));
   setTimeout(function () { openTafsirNamiPdfModal(); }, 120);
 };
@@ -5434,7 +5473,8 @@ function handleAppBackNavigation() {
     { id: 'typographyModal', fn: closeTypographyModal },
     { id: 'khatmPlannerModal', fn: closeKhatmPlannerModal },
     { id: 'quranSearchModal', fn: closeQuranSearchModal },
-    { id: 'bookmarksModal', fn: closeBookmarksModal }
+    { id: 'bookmarksModal', fn: closeBookmarksModal },
+    { id: 'hujraLessonsModal', fn: (typeof window.QuranHujra?.closeModal === 'function') ? window.QuranHujra.closeModal : null }
   ];
   for (const m of modals) {
     const el = document.getElementById(m.id);
