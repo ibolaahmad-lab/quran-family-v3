@@ -31,7 +31,7 @@ const PRECACHE_ASSETS = [
   './pdf.worker.min.js',
   './i18n.js?v=v3_r101',
   './quran_voice_ai_engine.js?v=v3_r106',
-  './quran_asr_engines_v5.js?v=v3_r85',
+  './quran_asr_engines_v5.js?v=v3_r106',
   './quran_asr_small_worker.js?v=v3_r85',
   './quran_asr_fbank.js?v=v3_r85',
   './vendor/ort/ort.wasm.min.js',

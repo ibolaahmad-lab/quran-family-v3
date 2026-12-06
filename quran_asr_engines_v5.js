@@ -516,9 +516,18 @@
   }
   const pendingTarteel = new Map();
   let tarteelSeq = 0;
-  function tarteelInit() {
+  let tarteelTier = 'tiny';
+  function tarteelInit(tier) {
+    const nextTier = (tier === 'base' || tier === 'tiny') ? tier : (tarteelTier || 'tiny');
+    if (tarteelTier !== nextTier) {
+      /* switching tier: drop the old model so the worker reloads with the new candidates */
+      try { tarteelWorker().terminate(); } catch (e) {}
+      state.tarteel.worker = null;
+      state.tarteel.ready = false;
+    }
+    tarteelTier = nextTier;
     state.tarteel.loading = true; state.tarteel.error = '';
-    tarteelWorker().postMessage({ type: 'init', tier: 'fast' });
+    tarteelWorker().postMessage({ type: 'init', tier: tarteelTier });
     renderPanel();
   }
   function tarteelTranscribe(audio) {
@@ -716,7 +725,10 @@
       actions.push(`<a href="https://sdk.quranlab.ai" target="_blank" rel="noopener noreferrer" style="padding:7px 12px;border-radius:9px;border:1px solid rgba(34,211,238,0.55);background:rgba(34,211,238,0.10);color:#67e8f9;font-weight:700;font-size:0.72rem;text-decoration:none;">${t('keyGet')} ↗</a>`);
     }
     if (e.id === 'tarteel') {
-      actions.push(`<button data-act="tarteel-install" style="padding:7px 12px;border-radius:9px;border:none;cursor:pointer;font-weight:700;background:#0f766e;color:#fff;">${t('download')}</button>`);
+      /* r106: two keyless tiers — tiny (≈40 MB, fast) and base (≈100 MB, much more precise on Quran) */
+      const tierBtn = (tier, label, color) => actions.push(`<button data-act="tarteel-tier" data-tier="${tier}" style="padding:7px 12px;border-radius:9px;border:none;cursor:pointer;font-weight:700;background:${color};color:#fff;">${label}</button>`);
+      tierBtn('tiny', `⚡ ${t('download')} tiny (~40 MB)`, '#0f766e');
+      tierBtn('base', `🎯 ${t('download')} base (~100 MB · دقیق‌تر)`, '#4c1d95');
     }
     if (e.id === 'whisper_quran_ft') {
       if (!state.whisperFt.endpoint) actions.push(`<a href="https://huggingface.co/wasimlhr/whisper-quran-v1" target="_blank" rel="noopener noreferrer" style="font-size:0.7rem;color:#f9a8d4;text-decoration:none;">${t('modelPage')} ↗</a>`);
@@ -773,7 +785,7 @@
       if (ev.target === el) closePanel();
       const btn = ev.target.closest && ev.target.closest('[data-act]');
       if (!btn) return;
-      handlePanelAction(btn.getAttribute('data-act'), btn.getAttribute('data-id'));
+      handlePanelAction(btn.getAttribute('data-act'), btn.getAttribute('data-id'), btn);
     });
     document.body.appendChild(el);
     return el;
@@ -797,7 +809,7 @@
     const keyInput = document.getElementById('asr5TajweedKey');
     if (keyInput) keyInput.value = state.tajweed.key;
   }
-  function handlePanelAction(act, id) {
+  function handlePanelAction(act, id, btnEl) {
     if (act === 'close') return closePanel();
     if (act === 'small-download') return smallInit();
     if (act === 'small-delete') return smallDelete();
@@ -811,6 +823,8 @@
       const el = document.getElementById('asr5WhisperUrl');
       return whisperServerSet(el ? el.value.trim() : '');
     }
+    if (act === 'tarteel-install') return tarteelInit('tiny');
+    if (act === 'tarteel-tier') return tarteelInit(btnEl && btnEl.dataset && btnEl.dataset.tier ? btnEl.dataset.tier : 'base');
     if (act === 'select') return selectEngine(id);
     if (act === 'compare') return openCompare();
   }

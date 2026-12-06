@@ -16,14 +16,30 @@ const RUNTIMES = [
 ];
 
 const QURAN_MODELS = {
-  v3: [
-    'omartariq612/tarteel-ai-whisper-tiny-ar-quran-onnx',
-    'onnx-community/whisper-tiny'
-  ],
-  v2: [
-    'Xenova/whisper-tiny'
-  ]
+  v3: {
+    tiny: [
+      'omartariq612/tarteel-ai-whisper-tiny-ar-quran-onnx',
+      'onnx-community/whisper-tiny'
+    ],
+    /* r106: base = the official Tarteel base model (whisper-base-ar-quran), ONNX-converted —
+       noticeably more precise on Quranic recitation than tiny. Fully keyless, HF CDN. */
+    base: [
+      'eventhorizon0/tarteel-ai-onnx-whisper-base-ar-quran',
+      'aaqibhabib/whisper-base-ar-quran-onnx',
+      'omartariq612/tarteel-ai-whisper-tiny-ar-quran-onnx'
+    ]
+  },
+  v2: {
+    tiny: ['Xenova/whisper-tiny'],
+    base: ['Xenova/whisper-base']
+  }
 };
+
+function tierCandidates(rt, tier) {
+  const table = rt.v3 ? QURAN_MODELS.v3 : QURAN_MODELS.v2;
+  if (tier === 'base') return table.base || table.tiny;
+  return table.tiny || table.base;
+}
 
 const MAX_WORKER_QUEUE = 8;
 
@@ -92,7 +108,7 @@ async function loadQuranModel(tier = 'fast', forceReload = false) {
         }
       };
 
-      const candidates = QURAN_MODELS[rt.v3 ? 'v3' : 'v2'];
+      const candidates = tierCandidates(rt, tier);
       let loaded = null;
       let finalId = null;
       let lastErr = null;
