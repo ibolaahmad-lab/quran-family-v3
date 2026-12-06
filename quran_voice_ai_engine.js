@@ -2181,55 +2181,7 @@
               <div style="font-size: 0.71rem; color: #94a3b8; margin-top: 4px; line-height: 1.45;">${t.e3_desc}</div>
             </div>
           </div>
-          <!-- TajweedFormer V4 (official SDK, key required) -->
-          <div class="engine-card-option" id="asr5TajweedCard" onclick="QuranVoiceAI.engineCardClick('tajweedformer', this)" style="border:1px solid rgba(34,211,238,0.35); background:linear-gradient(135deg, rgba(34,211,238,0.10), rgba(124,58,237,0.08));">
-            <div style="font-size:1.5rem; width:42px; height:42px; border-radius:12px; background:rgba(34,211,238,0.2); display:flex; align-items:center; justify-content:center; flex-shrink:0;">🕌</div>
-            <div style="flex:1; min-width:0;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <div style="font-weight:800; font-size:0.86rem; color:#fff;">${t.e5_title}</div>
-                <span style="font-size:0.64rem; background:#0e7490; color:#fff; padding:2px 6px; border-radius:5px; font-weight:800;">SDK</span>
-              </div>
-              <div style="font-size:0.71rem; color:#a5f3fc; margin-top:4px; line-height:1.45;">${t.e5_desc}</div>
-              <div id="asr5TajweedStatus" style="font-size:0.68rem; color:#94a3b8; margin-top:4px;"></div>
-              <div id="asrSetupTajweed" onclick="event.stopPropagation();" style="display:none; gap:6px; margin-top:6px; flex-wrap:wrap; align-items:center;">
-                <input id="asr5TajweedKeyModal" type="password" placeholder="${t.e5_ph}" style="flex:1 1 140px; min-width:0; padding:6px 9px; border-radius:8px; border:1px solid rgba(255,255,255,0.18); background:rgba(255,255,255,0.06); color:#fff; font-size:0.72rem;">
-                <button type="button" onclick="event.stopPropagation(); if(window.QuranASR5){QuranASR5.tajweedKeyFromModal();}" style="padding:6px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700;font-size:0.72rem;background:#7c3aed;color:#fff;">${t.e5_save}</button>
-                <a href="https://sdk.quranlab.ai" target="_blank" rel="noopener noreferrer" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(34,211,238,0.55);background:rgba(34,211,238,0.10);color:#67e8f9;font-weight:700;font-size:0.72rem;text-decoration:none;">${t.e5_get} ↗</a>
-                <button type="button" onclick="event.stopPropagation(); QuranVoiceAI.setEngine('tajweedformer'); QuranVoiceAI.closeEngineModal();" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);cursor:pointer;font-weight:700;font-size:0.72rem;background:transparent;color:#e2e8f0;">${t.e5_select}</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 1. Groq Whisper Cloud (disabled when the proxy URL is still the placeholder) -->
-          <div class="engine-card-option ${activeEngineId === 'groq_whisper' && cloudOn ? 'active-engine' : ''}"
-               onclick="QuranVoiceAI.engineCardClick('groq_whisper', this)">
-            <div style="font-size: 1.5rem; width: 42px; height: 42px; border-radius: 12px; background: rgba(16, 185, 129, 0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">⚡</div>
-            <div style="flex: 1;">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
-                <div style="font-weight: 800; font-size: 0.86rem; color: #fff;">${t.e1_title}</div>
-                <span style="font-size: 0.64rem; background: ${cloudOn ? '#10b981' : '#64748b'}; color: #042f2e; padding: 2px 6px; border-radius: 5px; font-weight: 800;">${CLOUD_ENGINE_CONFIGURED ? t.e1_badge : '✕'}</span>
-              </div>
-              <div style="font-size: 0.71rem; color: #94a3b8; margin-top: 4px; line-height: 1.45;">${t.e1_desc}</div>
-              <div style="margin-top: 6px; font-size: 0.65rem; font-weight: 700; color: ${cloudOn ? '#34d399' : '#fbbf24'}; display: flex; align-items: center; gap: 5px;">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span>${CLOUD_ENGINE_CONFIGURED ? 'Secure Server Proxy Active (Key Managed Server-Side)' : (keySaved ? '✓ Groq API Key' : t.e1_off)}</span>
-              </div>
-              ${CLOUD_ENGINE_CONFIGURED ? '' : `
-              <div id="asrSetupGroq" onclick="event.stopPropagation();" style="display:none; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(16,185,129,0.25);">
-                <div style="font-size: 0.66rem; color: #cbd5e1; margin-bottom: 5px; line-height: 1.5;">
-                  ${t.e1_key}
-                </div>
-                <div style="display: flex; gap: 6px;">
-                  <input id="groqApiKeyInput" type="password" placeholder="gsk_..." value="${keySaved ? '••••••••••••' : ''}"
-                    style="flex: 1; min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.35); background: rgba(15,23,42,0.9); color: #fff; font-size: 0.72rem;" />
-                  <button type="button" onclick="QuranVoiceAI.saveGroqKey(document.getElementById('groqApiKeyInput').value)" style="padding: 7px 12px; border-radius: 8px; border: none; background: #10b981; color: #042f2e; font-weight: 800; font-size: 0.72rem; cursor: pointer;">${t.e1_save}</button>
-                </div>
-              </div>`}
-            </div>
-          </div>
-
-        </div>
-      </div>
+          <!-- r107: the two key-requiring engines (TajweedFormer SDK, Groq Whisper cloud) were removed from this modal per the owner's request. -->
     `;
     modal.style.display = 'flex';
     if (window.QuranASR5) {
