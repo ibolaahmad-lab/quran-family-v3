@@ -528,6 +528,16 @@
       }
     }
 
+    // r106: long Quranic words (roots >= 6 chars) tolerate up to 2 char differences (>= 75% alike).
+    // Generic Arabic STT routinely mis-hears 2 letters inside long recited words (e.g. يستنطئك / يستنبئك).
+    if (root1.length >= 6 && root2.length >= 6 && Math.abs(root1.length - root2.length) <= 2) {
+      const dist2 = editDistance(pRoot1, pRoot2);
+      const maxL2 = Math.max(pRoot1.length, pRoot2.length);
+      if (dist2 <= 2 && (1 - dist2 / maxL2) >= 0.75) {
+        return true;
+      }
+    }
+
     return false;
   }
 
@@ -754,6 +764,30 @@
             if (cursor > frontier) frontier = cursor;
             sIdx += 2;
             continue;
+          }
+
+          // I. Forward jump (r106): the reciter started mid-ayah or skipped a passage ahead.
+          //    Strict gate so common short words can never hijack the aligner:
+          //    the ahead word must match AND the NEXT spoken token must confirm the following target word.
+          if (cursor + 1 < T && sIdx + 1 < tokens.length) {
+            const maxAhead = Math.min(T - 1, cursor + 10);
+            let jumpPos = -1;
+            for (let p = cursor + 1; p <= maxAhead; p++) {
+              if (doQuranWordsMatch(sw, targetNormWords[p]) && doQuranWordsMatch(tokens[sIdx + 1], targetNormWords[p + 1])) {
+                // A distinctive word (>= 4 letters) anywhere, or two 3-letter words in a row
+                if (targetNormWords[p].length >= 4 || (targetNormWords[p].length >= 3 && targetNormWords[p + 1].length >= 3)) {
+                  jumpPos = p;
+                  break;
+                }
+              }
+            }
+            if (jumpPos !== -1) {
+              cursor = jumpPos + 1;
+              if (cursor > frontier) frontier = cursor;
+              muqattaatProgress = 0;
+              sIdx++;
+              continue;
+            }
           }
 
           // H. Spoken word did NOT match expected word -> DO NOT ADVANCE (Never auto-fill wrong words!)
