@@ -2549,6 +2549,11 @@ function feedTarteelDeltaTokens(deltaTokens, rawDisplayText) {
       v3ArmAyahSilenceHeal(targetV, res.totalWords, rawDisplayText);
     }
 
+    /* r109: drive the ring/progress visuals from the aligner cursor */
+    if (window.SmartVoiceFX && res.totalWords) {
+      try { window.SmartVoiceFX.progress((res.cursor / res.totalWords) * 100); } catch (e) {}
+    }
+
     if (scoreBadge) {
       scoreBadge.textContent = getTarteelText('wordProgressBadge', res.matchedWords, res.totalWords);
       scoreBadge.style.background = res.isComplete ? 'rgba(16,185,129,0.35)' : (res.didBacktrack ? 'rgba(56,189,248,0.35)' : 'rgba(56,189,248,0.25)');
