@@ -3,7 +3,7 @@
 //   1. Only requests inside this app's own folder are handled.
 //   2. Only V3 caches are created or purged. V1/V2 caches are never touched.
 const APP_ROOT = new URL('./', self.location).pathname; // e.g. /quran-v3/ or /
-const CACHE_NAME = 'quran-karim-v3-cache-v3_r104';
+const CACHE_NAME = 'quran-karim-v3-cache-v3_r105';
 const V3_PREFIX = 'quran-karim-v3-cache-';
 const PRECACHE_ASSETS = [
   './',
@@ -39,8 +39,9 @@ const PRECACHE_ASSETS = [
   './tafsir_nami_audio_data.js?v=v3_r85',
   './sana_skala_data.js?v=v3_r85',
   './sana_skala_ui.js?v=v3_r85',
-  './app.js?v=v3_r104',
-  './app_ultimate_extensions.js?v=v3_r85',
+  './app.js?v=v3_r105',
+  './app_ultimate_extensions.js?v=v3_r105',
+  './smart_voice_fx.js?v=v3_r105',
   './dalail_chapters_data.js',
   './burda_chapters_data.js',
   './dalail_burda_tajweed_data.js',

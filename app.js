@@ -897,7 +897,16 @@ window.toggleTarteelVoiceFollow = toggleTarteelVoiceFollow;
 function startTarteelVoiceListening() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    showToast('Spracherkennung wird von diesem Browser nicht unterstützt.');
+    /* r105: was a hardcoded German string — now follows the app language (بند ۳) */
+    const _L = window.currentAppLanguage || 'ku';
+    const _msg = {
+      ku: 'ئەم وێبگەڕە دەنگ ناناسێت — Edge یان Chrome بەکاربهێنە',
+      ar: 'هذا المتصفح لا يدعم التعرف على الصوت — استخدم Edge أو Chrome',
+      de: 'Dieser Browser unterstützt keine Spracherkennung – bitte Edge oder Chrome nutzen',
+      en: 'This browser does not support speech recognition – please use Edge or Chrome'
+    }[_L] || 'Dieser Browser unterstützt keine Spracherkennung – bitte Edge oder Chrome nutzen';
+    showToast(_msg);
+    if (window.SmartVoiceFX) { try { window.SmartVoiceFX.error('generic'); } catch (e) {} }
     return;
   }
   if (tarteelSpeechRec) {
@@ -915,8 +924,10 @@ function startTarteelVoiceListening() {
   tarteelSpeechRec.continuous = true;
   tarteelSpeechRec.interimResults = true;
   tarteelSpeechRec.maxAlternatives = 3;
+  if (typeof tarteelVoiceFailCount === 'undefined') tarteelVoiceFailCount = 0;
 
   tarteelSpeechRec.onresult = (event) => {
+    tarteelVoiceFailCount = 0;
     let transcript = '';
     for (let i = event.resultIndex; i < event.results.length; ++i) {
       transcript += ' ' + event.results[i][0].transcript;
@@ -926,13 +937,39 @@ function startTarteelVoiceListening() {
 
   tarteelSpeechRec.onerror = (e) => {
     console.warn('Tarteel voice rec event:', e.error);
+    /* r105: surface recognition errors in the FX capsule + stop the restart loop
+       after 3 consecutive failures (was an endless silent 80ms loop before). */
+    const code = String(e && e.error || e || 'generic');
+    if (window.SmartVoiceFX) { try { window.SmartVoiceFX.error(code); } catch (e2) {} }
+    tarteelVoiceFailCount = (code === 'no-speech') ? tarteelVoiceFailCount : tarteelVoiceFailCount + 1;
+    if (tarteelVoiceFailCount >= 3) {
+      stopTarteelVoiceListening();
+      const _L = window.currentAppLanguage || 'ku';
+      const _msg = {
+        ku: 'گوێگرتن ڕەنگری — دووبارە هەوڵ بدە یان موتۆری ناوخۆیی هەڵبژێرە',
+        ar: 'توقف الاستماع — حاول مجدداً أو اختر محركاً محلياً',
+        de: 'Zuhören gestoppt – bitte erneut versuchen oder eine lokale Engine wählen',
+        en: 'Listening stopped – try again or pick a local engine'
+      }[_L] || 'Zuhören gestoppt';
+      showToast(_msg);
+    }
+  };
+
+  tarteelSpeechRec.onresult = (event) => {
+    tarteelVoiceFailCount = 0;
+    let transcript = '';
+    for (let i = event.resultIndex; i < event.results.length; ++i) {
+      transcript += ' ' + event.results[i][0].transcript;
+    }
+    matchTarteelVoiceToPage(transcript.trim());
   };
 
   tarteelSpeechRec.onend = () => {
     if (state.tarteelVoiceActive) {
+      const delay = Math.min(3000, 80 * Math.pow(2, tarteelVoiceFailCount));
       setTimeout(() => {
         if (state.tarteelVoiceActive) startTarteelVoiceListening();
-      }, 80);
+      }, delay);
     }
   };
 

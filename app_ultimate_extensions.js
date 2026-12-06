@@ -2645,6 +2645,8 @@ function startTarteelRecitation() {
     scoreBadge.style.background = 'rgba(16,185,129,0.25)';
     scoreBadge.style.color = '#34d399';
   }
+  /* r105 visual FX: status capsule + FAB halo + live wave */
+  if (window.SmartVoiceFX) { try { window.SmartVoiceFX.start(); } catch (e) {} }
 
   if (tarteelState.timerInterval) clearInterval(tarteelState.timerInterval);
   tarteelState.timerInterval = setInterval(() => {
@@ -2683,7 +2685,17 @@ function startTarteelRecitation() {
         console.warn('Tarteel Voice AI error:', err);
         if (err === 'not-allowed') {
           if (typeof showToast === 'function') showToast(getTarteelText('micDeniedError'));
+          if (window.SmartVoiceFX) { try { window.SmartVoiceFX.error('not-allowed'); } catch (e) {} }
           stopTarteelRecitation();
+        } else {
+          /* r105: surface every other engine error in the status capsule instead of staying
+             silent (network down, model not installed, no speech …). Recording is kept alive,
+             except for a missing model, which cannot recover without user action. */
+          if (window.SmartVoiceFX) { try { window.SmartVoiceFX.error(String(err)); } catch (e) {} }
+          if (/model/i.test(String(err))) {
+            stopTarteelRecitation();
+            if (typeof showToast === 'function') showToast(getTarteelText('micDeniedError'));
+          }
         }
       },
       onEnd: () => {}
@@ -2787,6 +2799,8 @@ function stopTarteelRecitation(autoStopped) {
   if (fabIcon) fabIcon.className = 'fa-solid fa-microphone';
   if (timerPill) timerPill.style.display = 'none';
   if (bubble) bubble.style.display = 'none';
+  /* r105 visual FX: reset capsule + halo + wave */
+  if (window.SmartVoiceFX) { try { window.SmartVoiceFX.stop(); } catch (e) {} }
 
   if (tarteelState.timerInterval) {
     clearInterval(tarteelState.timerInterval);
