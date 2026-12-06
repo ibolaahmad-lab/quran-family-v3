@@ -15,17 +15,21 @@ const RUNTIMES = [
   { url: 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/transformers.min.js', v3: false }
 ];
 
+/* r107: models are mirrored on OUR OWN GitHub Pages origin (same host as the app!), so the
+   download works even where huggingface.co is unreachable/blocked. HF repos remain as fallbacks. */
+const SELF_BASE = 'https://ibolaahmad-lab.github.io/quran-asr-models/';
 const QURAN_MODELS = {
   v3: {
     tiny: [
+      SELF_BASE + 'tarteel-tiny/',
       'omartariq612/tarteel-ai-whisper-tiny-ar-quran-onnx',
       'onnx-community/whisper-tiny'
     ],
-    /* r106: base = the official Tarteel base model (whisper-base-ar-quran), ONNX-converted —
-       noticeably more precise on Quranic recitation than tiny. Fully keyless, HF CDN. */
+    /* base = the official Tarteel base model (whisper-base-ar-quran), ONNX-converted —
+       noticeably more precise on Quranic recitation than tiny. Fully keyless. */
     base: [
+      SELF_BASE + 'tarteel-base/',
       'eventhorizon0/tarteel-ai-onnx-whisper-base-ar-quran',
-      'aaqibhabib/whisper-base-ar-quran-onnx',
       'omartariq612/tarteel-ai-whisper-tiny-ar-quran-onnx'
     ]
   },
@@ -34,6 +38,9 @@ const QURAN_MODELS = {
     base: ['Xenova/whisper-base']
   }
 };
+
+/* per-tier dtype: tiny is stored as q4, base as fp16 (99.7MB merged, under the git limit) */
+function tierDtype(tier) { return tier === 'base' ? 'fp16' : 'q4'; }
 
 function tierCandidates(rt, tier) {
   const table = rt.v3 ? QURAN_MODELS.v3 : QURAN_MODELS.v2;
@@ -116,7 +123,7 @@ async function loadQuranModel(tier = 'fast', forceReload = false) {
       for (const candidate of candidates) {
         try {
           const opts = rt.v3
-            ? { dtype: 'q8', progress_callback: reportProgress }
+            ? { dtype: tierDtype(tier), progress_callback: reportProgress }
             : { quantized: true, progress_callback: reportProgress };
           loaded = await rt.pipeline('automatic-speech-recognition', candidate, opts);
           finalId = candidate;
@@ -125,6 +132,20 @@ async function loadQuranModel(tier = 'fast', forceReload = false) {
           lastErr = err;
           fileProgress.length = 0;
           for (const k of Object.keys(fileProgress)) delete fileProgress[k];
+          /* r107: if every candidate of this tier failed (e.g. fp16 unsupported on this device),
+             fall back to the tiny q8 model that always loads, so the engine never goes dead. */
+          if (candidate === candidates[candidates.length - 1] && tier === 'base') {
+            try {
+              const tinyList = tierCandidates(rt, 'tiny').slice().reverse();
+              for (const fb of tinyList) {
+                try {
+                  loaded = await rt.pipeline('automatic-speech-recognition', fb, { dtype: 'q8', progress_callback: reportProgress });
+                  finalId = fb + ' (q8 fallback)';
+                  break;
+                } catch (err2) { lastErr = err2; }
+              }
+            } catch (e3) { lastErr = e3; }
+          }
         }
       }
 

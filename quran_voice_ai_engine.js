@@ -1309,7 +1309,7 @@
 
   function getOrCreateOfflineWorker() {
     if (offlineWorker) return offlineWorker;
-    offlineWorker = new Worker('quran_offline_whisper_worker.js?v=20261129_r13', { type: 'module' });
+    offlineWorker = new Worker('quran_offline_whisper_worker.js?v=20261206_r107', { type: 'module' });
 
     offlineWorker.onmessage = (e) => {
       const msg = e.data || {};

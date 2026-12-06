@@ -493,7 +493,7 @@
   // ------------------------------------------------- Tarteel (official open model)
   function tarteelWorker() {
     if (state.tarteel.worker) return state.tarteel.worker;
-    const w = new Worker('quran_offline_whisper_worker.js?v=20261129_r13', { type: 'module' });
+    const w = new Worker('quran_offline_whisper_worker.js?v=20261206_r107', { type: 'module' });
     w.onmessage = (e) => {
       const msg = e.data || {};
       const s = state.tarteel;
@@ -648,9 +648,9 @@
   const ENGINES = [
     { id: 'google_speech', name: 'Google Speech Recognition', icon: '🌐', offline: false, size: '0 MB', note: 'cloud' },
     { id: 'quran_asr_small', name: 'Quran ASR Small', icon: '📖', offline: true, size: '36.1 MB', note: 'MIT · sherpa-onnx CTC' },
-    { id: 'tajweedformer', name: 'TajweedFormer V4', icon: '🕌', offline: false, size: '≈57 MB', hidden: true, note: 'NPL-1.3 · official SDK' },
-    { id: 'tarteel', name: 'Tarteel Recognition', icon: '🎙️', offline: true, size: '≈122.6 MB', note: 'open Tarteel model' },
-    { id: 'whisper_quran_ft', name: 'Whisper Quran Fine-tuned', icon: '🧠', offline: false, size: '6.17 GB', hidden: true, note: 'CC-BY-NC-4.0' }
+    { id: 'tarteel', name: 'Tarteel Recognition', icon: '🎙️', offline: true, size: 'tiny ~40 MB · base ~140 MB', note: 'open Tarteel model' }
+    /* r107: the two key-requiring engines (TajweedFormer SDK, Groq Whisper cloud) were removed
+       from the panel per the owner's request — they needed qulk_v1 / Groq API keys. */
   ];
 
   function micPermission() {
