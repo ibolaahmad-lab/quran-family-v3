@@ -3158,36 +3158,35 @@ function renderTarteelMushafPage() {
     const rosetteCls = isTarget ? 'is-target' : (isFullyRevealed ? 'is-revealed' : '');
 
     if (isFullyRevealed) {
-      let cleanAr = (typeof cleanArabicText === 'function') ? cleanArabicText(displayWords.join(' ')) : displayWords.join(' ');
-      // Waqf signs stay glued to the preceding word (no-break narrow space) instead of floating alone.
-      cleanAr = cleanAr.replace(/\s+([\u06D6-\u06DC])(?=\s|$)/g, '\u202F$1');
-      // Last word + verse medallion never split across lines (no orphan medallion at line start).
-      const tailMatch = cleanAr.match(/^([\s\S]*?)(\S+)\s*$/);
-      const headAr = tailMatch ? tailMatch[1] : '';
-      const lastAr = tailMatch ? tailMatch[2] : cleanAr;
-      html += '<span class="tarteel-verse-inline ' + (isTarget ? 'active-target' : '') + '" onclick="selectTarteelTargetAyah(' + v.surahNum + ', ' + v.num + ')" title="Vers ' + v.num + '">'
-        + headAr + '<span class="tarteel-tail">' + lastAr + buildOrnateRosette(rosetteAr, rosetteCls) + '</span></span> ';
+      const cleanAr = (typeof cleanArabicText === 'function') ? cleanArabicText(displayWords.join(' ')) : displayWords.join(' ');
+      html += `
+        <span class="tarteel-verse-inline ${isTarget ? 'active-target' : ''}" onclick="selectTarteelTargetAyah(${v.surahNum}, ${v.num})" title="Vers ${v.num}">
+          ${cleanAr}
+          ${buildOrnateRosette(rosetteAr, rosetteCls)}
+        </span>
+      `;
     } else {
       let wordsHtml = '';
-      let tailUnitHtml = '';
       displayWords.forEach((w, wIdx) => {
         const isWordRevealed = (wIdx < revealedCount);
         const cleanW = (typeof cleanArabicText === 'function') ? cleanArabicText(w) : w;
         const dashWidth = Math.max(26, Math.min(72, w.length * 10));
         const isNextExpected = (isTarget && wIdx === revealedCount);
 
-        const isLastWord = (wIdx === displayWords.length - 1);
-        const unitHtml = `
+        wordsHtml += `
           <span id="tarteelWord_${v.surahNum}_${v.num}_${wIdx}" class="tarteel-word-unit ${isWordRevealed ? 'revealed' : 'hidden'}">
             <span class="tarteel-word-text" style="display: ${isWordRevealed ? 'inline' : 'none'};">${cleanW}</span>
             <span class="tarteel-word-dash" style="display: ${isWordRevealed ? 'none' : 'inline-block'}; width: ${dashWidth}px; height: 14px; border-bottom: ${isNextExpected ? '2.8px solid #158058' : '2px dotted #8a7f6d'};"></span>
           </span>
         `;
-        if (isLastWord) tailUnitHtml = unitHtml; else wordsHtml += unitHtml;
       });
 
-      html += '<span class="tarteel-verse-blank ' + (isTarget ? 'active-target' : '') + '" onclick="selectTarteelTargetAyah(' + v.surahNum + ', ' + v.num + ')" title="Vers ' + v.num + '">'
-        + wordsHtml + '<span class="tarteel-tail">' + tailUnitHtml + buildOrnateRosette(rosetteAr, rosetteCls) + '</span></span> ';
+      html += `
+        <span class="tarteel-verse-blank ${isTarget ? 'active-target' : ''}" onclick="selectTarteelTargetAyah(${v.surahNum}, ${v.num})" title="Vers ${v.num}">
+          ${wordsHtml}
+          ${buildOrnateRosette(rosetteAr, rosetteCls)}
+        </span>
+      `;
     }
   });
 
