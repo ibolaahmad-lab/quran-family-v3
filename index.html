@@ -1,7 +1,32 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <script>window.APP_BUILD = 'v3_r113';</script>
+  <script>
+    window.APP_BUILD = 'v3_r114';
+    (function(){
+      if (!window.fetch) return;
+      fetch('build.json?_=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
+        if (!j || !j.v || j.v === window.APP_BUILD) return;
+        if (sessionStorage.getItem('qk_force_upd') === j.v) return;
+        sessionStorage.setItem('qk_force_upd', j.v);
+        var jobs = [];
+        if (window.caches && caches.keys) {
+          jobs.push(caches.keys().then(function(ks){
+            return Promise.all(ks.filter(function(n){
+              return /^quran-(karim|family|hifz)-(?!asr|tafsir|audio|pdf|book)/i.test(n) || /app-shell|workbox|precache/i.test(n);
+            }).map(function(k){ return caches.delete(k); }));
+          }).catch(function(){}));
+        }
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){
+            return Promise.all(rs.map(function(r){ return r.unregister(); }));
+          }).catch(function(){}));
+        }
+        var u = location.pathname + '?v=' + encodeURIComponent(j.v) + location.hash;
+        Promise.all(jobs).then(function(){ location.replace(u); }).catch(function(){ location.replace(u); });
+      }).catch(function(){});
+    })();
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1161,6 +1186,9 @@
       padding: 24px 28px;
       background: #fcfbf4;
       color: #111111;
+      color-scheme: only light;
+      forced-color-adjust: none;
+      -webkit-print-color-adjust: exact;
       border: 24px solid transparent;
       border-image-source: url('mushaf_frame_clean.png');
       border-image-slice: 24;
@@ -1177,6 +1205,8 @@
       outline-offset: -3px;
       padding: 18px 24px 26px;
       background: #fcfbf4;
+      color-scheme: only light;
+      forced-color-adjust: none;
       box-sizing: border-box;
       min-height: 640px;
     }
@@ -2392,10 +2422,41 @@
       -webkit-text-stroke-width: 0.016em;
     }
 
+    /* Mushaf Paper Palettes (Default: Authentic Medina Elfenbein Cream #fcfbf4) */
+    .mushaf-theme-cream,
+    .mushaf-theme-cream .mushaf-inner-frame {
+      background: #fcfbf4 !important;
+      color: #111111 !important;
+      color-scheme: only light !important;
+      forced-color-adjust: none !important;
+    }
+    .mushaf-theme-sepia,
+    .mushaf-theme-sepia .mushaf-inner-frame {
+      background: #f4ead5 !important;
+      color: #1c140d !important;
+      color-scheme: only light !important;
+      forced-color-adjust: none !important;
+    }
+    .mushaf-theme-white,
+    .mushaf-theme-white .mushaf-inner-frame {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      color-scheme: only light !important;
+      forced-color-adjust: none !important;
+    }
+    .mushaf-theme-emerald,
+    .mushaf-theme-emerald .mushaf-inner-frame {
+      background: #eef7f2 !important;
+      color: #082419 !important;
+      color-scheme: only light !important;
+      forced-color-adjust: none !important;
+    }
+
     /* QuranLoop Dark Theme Mode for Mushaf Page */
     .mushaf-theme-dark {
       background: #000000 !important;
       color: #ffffff !important;
+      color-scheme: dark !important;
       border-color: rgba(229, 184, 76, 0.45) !important;
     }
     .mushaf-theme-dark .mushaf-inner-frame {
@@ -4214,7 +4275,7 @@
   <script src="tafsir_nami_audio_data.js?v=v3_r85"></script>
   <script src="sana_skala_data.js?v=v3_r85"></script>
   <script src="sana_skala_ui.js?v=v3_r85"></script>
-  <script src="app.js?v=v3_r113"></script>
+  <script src="app.js?v=v3_r114"></script>
   <script src="smart_voice_fx.js?v=v3_r111"></script>
 
   <style id="neo3dMasterStyles">
@@ -6464,7 +6525,10 @@
             height: 32px;
           }
           #paneMicTest .nw-mushaf {
-            background: linear-gradient(180deg, #f9f4e6 0%, #f3ebd6 100%);
+            background: linear-gradient(180deg, #f9f4e6 0%, #f3ebd6 100%) !important;
+            color: #132a2e;
+            color-scheme: only light;
+            forced-color-adjust: none;
             border-radius: 22px;
             padding: 12px 28px 30px;
             box-shadow:
@@ -9277,7 +9341,7 @@
   <script src="hujra_lessons_engine.js?v=v3_r85"></script>
   <script src="app_v4_master_overhaul.js?v=v3_r113"></script>
   <script src="murajaa_features_engine.js?v=v3_r113"></script>
-  <script src="pwa_installer.js?v=v3_r85"></script>
+  <script src="pwa_installer.js?v=v3_r114"></script>
   <script src="v3_enhancements.js?v=v3_r85"></script>
 <script src="v3_l10n_runtime.js?v=v3_r110"></script>
   <script src="tafsir_nami_text_data.js?v=v3_r85"></script>

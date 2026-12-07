@@ -765,7 +765,7 @@ function renderInteractiveMushaf() {
 
     ${tajweedLegendHtml()}
     <!-- Medina Mushaf Page Card Framed by King Fahd Geometric Border -->
-    <div id="mushafPageCard" class="mushaf-page-card mushaf-theme-${(localStorage.getItem('userMushafPalette') || 'cream')}">
+    <div id="mushafPageCard" class="mushaf-page-card mushaf-theme-${(localStorage.getItem('userMushafPalette_v3_clean') || 'cream')}">
       <div class="mushaf-inner-frame">
   `;
 
@@ -3951,7 +3951,7 @@ function changeAccentColor(colorName) {
   document.documentElement.style.setProperty('--gold-primary', p.primary);
   document.documentElement.style.setProperty('--gold-light', p.light);
   document.documentElement.style.setProperty('--gold-border', p.border);
-  localStorage.setItem('userAccentColor', colorName);
+  localStorage.setItem('userAccentColor_v3_clean', colorName);
   const sel = document.getElementById('themeAccentSelect');
   if (sel) sel.value = colorName;
   showToast(`Akzentfarbe: ${colorName} aktiviert ✨`);
@@ -3959,31 +3959,33 @@ function changeAccentColor(colorName) {
 
 function changeBackgroundTheme(themeName) {
   document.body.className = `theme-${themeName}`;
-  localStorage.setItem('userBgTheme', themeName);
+  localStorage.setItem('userBgTheme_v3_clean', themeName);
   const sel = document.getElementById('themeBgSelect');
   if (sel) sel.value = themeName;
   showToast(`Design: ${themeName} aktiviert 🎨`);
 }
 
 function changeMushafPalette(paletteName) {
+  const validPalettes = ['cream', 'sepia', 'white', 'dark', 'emerald'];
+  if (!validPalettes.includes(paletteName)) paletteName = 'cream';
   const card = document.getElementById('mushafPageCard');
   if (card) {
     card.className = `mushaf-page-card mushaf-theme-${paletteName}`;
   }
-  localStorage.setItem('userMushafPalette', paletteName);
+  localStorage.setItem('userMushafPalette_v3_clean', paletteName);
   const sel = document.getElementById('mushafPaletteSelect');
   if (sel) sel.value = paletteName;
-  const _palNames = { cream: 'کرێمی', dark: 'تاریک', sepia: 'سێپیا', white: 'سپی', green: 'سەوز' };
+  const _palNames = { cream: 'کرێمی', dark: 'تاریک', sepia: 'سێپیا', white: 'سپی', emerald: 'سەوز', green: 'سەوز' };
   const _isKuUi = !['de'].includes((window.quran_app_language || localStorage.getItem('quran_app_language') || 'ku'));
   showToast(_isKuUi ? (`ڕەنگی موسحەف: ${_palNames[paletteName] || paletteName} چالاک کرا 📖`) : `Muṣḥaf-Farbe: ${paletteName} aktiviert 📖`);
 }
 
 function initThemePreferences() {
-  const bg = localStorage.getItem('userBgTheme') || 'luxury';
+  const bg = localStorage.getItem('userBgTheme_v3_clean') || 'luxury';
   changeBackgroundTheme(bg);
-  const accent = localStorage.getItem('userAccentColor') || 'gold';
+  const accent = localStorage.getItem('userAccentColor_v3_clean') || 'gold';
   changeAccentColor(accent);
-  const mushafPal = localStorage.getItem('userMushafPalette') || 'cream';
+  const mushafPal = localStorage.getItem('userMushafPalette_v3_clean') || 'cream';
   changeMushafPalette(mushafPal);
 }
 

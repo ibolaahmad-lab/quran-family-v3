@@ -3,7 +3,7 @@
 //   1. Only requests inside this app's own folder are handled.
 //   2. Only V3 caches are created or purged. V1/V2 caches are never touched.
 const APP_ROOT = new URL('./', self.location).pathname; // e.g. /quran-v3/ or /
-const CACHE_NAME = 'quran-karim-v3-cache-v3_r113';
+const CACHE_NAME = 'quran-karim-v3-cache-v3_r114';
 const V3_PREFIX = 'quran-karim-v3-cache-';
 const PRECACHE_ASSETS = [
   './',
@@ -39,7 +39,7 @@ const PRECACHE_ASSETS = [
   './tafsir_nami_audio_data.js?v=v3_r85',
   './sana_skala_data.js?v=v3_r85',
   './sana_skala_ui.js?v=v3_r85',
-  './app.js?v=v3_r113',
+  './app.js?v=v3_r114',
   './app_ultimate_extensions.js?v=v3_r113',
   './smart_voice_fx.js?v=v3_r111',
   './dalail_chapters_data.js',
@@ -51,7 +51,7 @@ const PRECACHE_ASSETS = [
   './hujra_lessons_engine.js?v=v3_r85',
   './app_v4_master_overhaul.js?v=v3_r113',
   './murajaa_features_engine.js?v=v3_r113',
-  './pwa_installer.js?v=v3_r85',
+  './pwa_installer.js?v=v3_r114',
   './v3_enhancements.js?v=v3_r85',
   './v3_l10n_runtime.js?v=v3_r110',
   './tafsir_nami_text_data.js?v=v3_r85',
@@ -82,8 +82,12 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
       .then(names => Promise.all(names.map(name => {
-        if (name.startsWith(V3_PREFIX) && name !== CACHE_NAME) {
-          console.log('[SW V3] purging old V3 cache:', name);
+        const isStaleShell = name !== CACHE_NAME && (
+          name.startsWith(V3_PREFIX) ||
+          /^quran-(karim|family|hifz)-(?!asr|tafsir|audio|pdf|book)/i.test(name)
+        );
+        if (isStaleShell) {
+          console.log('[SW V3] purging old shell cache:', name);
           return caches.delete(name);
         }
       })))
