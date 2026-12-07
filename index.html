@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-  <script>window.APP_BUILD = 'v3_r100';</script>
+  <script>window.APP_BUILD = 'v3_r113';</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4204,18 +4204,18 @@
   <script src="mawahib_reader.js?v=v3_r85"></script>
   <script src="ruh_reader.js?v=v3_r85"></script>
   <script src="nami_reader.js?v=v3_r85"></script>
-<script src="corner_player.js?v=v3_r101"></script>
+<script src="corner_player.js?v=v3_r111"></script>
   <script src="quran_kurdish_tafsir.js"></script>
 <script src="v3_ku_data_bridge.js?v=v3_r85"></script>
   <script src="pdf.min.js"></script>
   <script src="i18n.js?v=v3_r101"></script>
-  <script src="quran_voice_ai_engine.js?v=v3_r108"></script>
+  <script src="quran_voice_ai_engine.js?v=v3_r110"></script>
 <script src="quran_asr_engines_v5.js?v=v3_r107"></script>
   <script src="tafsir_nami_audio_data.js?v=v3_r85"></script>
   <script src="sana_skala_data.js?v=v3_r85"></script>
   <script src="sana_skala_ui.js?v=v3_r85"></script>
-  <script src="app.js?v=v3_r105"></script>
-  <script src="smart_voice_fx.js?v=v3_r109"></script>
+  <script src="app.js?v=v3_r113"></script>
+  <script src="smart_voice_fx.js?v=v3_r111"></script>
 
   <style id="neo3dMasterStyles">
     /* Permanently disable legacy PIN overlay */
@@ -5801,149 +5801,1563 @@
       <!-- ======================================================= -->
       <!-- TAB 3: SMART RECITATION & HIFZ STUDIO (TARTEEL AI MODE) -->
       <!-- ======================================================= -->
-      <div id="paneMicTest" class="tab-pane" style="display: none; background: linear-gradient(170deg, #06231c 0%, #072e22 45%, #041018 100%); min-height: 100vh; padding: 8px 6px 120px; box-sizing: border-box; max-width: 100%; overflow-x: hidden; position: relative;">
+      <div id="paneMicTest" class="tab-pane" style="display: none;">
         <style>
-          /* r109 — Smart Recitation redesign (user reference layout) */
-          #paneMicTest{background:radial-gradient(1100px 480px at 50% -8%,rgba(16,185,129,.17),transparent 60%),radial-gradient(800px 420px at 95% 108%,rgba(4,60,45,.35),transparent 55%),linear-gradient(170deg,#06231c,#041018 85%)!important}
-          .nw-glass{background:linear-gradient(160deg,rgba(16,64,48,.55),rgba(6,28,22,.72));border:1.2px solid rgba(52,211,153,.3);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)}
-          .nw-pill{height:36px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font-size:.74rem;font-weight:800;cursor:pointer;border:1px solid rgba(52,211,153,.35);background:linear-gradient(160deg,rgba(16,64,48,.5),rgba(6,28,22,.6));color:#a7f3d0}
-          .nw-pill.on{background:linear-gradient(135deg,#10b981,#047857);color:#fff;border-color:rgba(52,211,153,.6);box-shadow:0 4px 14px rgba(16,185,129,.35)}
-          .nw-caps{height:38px;border-radius:12px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;font-size:.8rem;font-weight:800;color:#e8fff5;background:rgba(4,40,30,.65);border:1px solid rgba(52,211,153,.4);cursor:pointer;max-width:240px;overflow:hidden;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-          .nw-caps select{background:transparent;border:none;color:#e8fff5;font-weight:800;font-size:.8rem;outline:none;width:100%}
-          .nw-caps select option{background:#0a3527;color:#fff}
-          .nw-circle{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;color:#a7f3d0;background:rgba(4,40,30,.6);border:1px solid rgba(52,211,153,.35);cursor:pointer;transition:transform .15s}
-          .nw-circle:active{transform:scale(.9)}
-          .nw-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px}
-          .nw-ring-wrap{position:relative;width:236px;height:236px;margin:12px auto 6px}
-          .nw-ring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
-          .nw-ring-track{fill:none;stroke:rgba(52,211,153,.18);stroke-width:7}
-          .nw-ring-prog{fill:none;stroke:url(#nwRingGrad);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(52,211,153,.55));transition:stroke-dashoffset .35s ease}
-          .nw-ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
-          .nw-mushaf{background:linear-gradient(180deg,#fbf8ef,#f3ecda);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.5);max-height:47vh;overflow:auto;border:1px solid rgba(229,184,76,.4)}
-          .nw-mushaf .stepper{direction:ltr;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;font-size:12px;font-weight:900;color:#78350f;background:rgba(255,255,255,.6);border-bottom:1px solid rgba(184,147,90,.3)}
-          .nw-mushaf .stepper b{color:#047857}
-          .nw-mushaf .stepper span.arr{cursor:pointer;font-size:13px}
-          #tarteelFrameBanner{border:1.5px solid #78350f;outline:1px solid #b8935a;outline-offset:-5px;border-radius:8px;margin:8px 12px;padding:9px;text-align:center;font-family:'UthV18',serif;font-size:1.5rem;font-weight:700;color:#1f2937;background:linear-gradient(180deg,#fffdf5,#f7f1e0)}
-          #tarteelBismillahRow{font-family:'UthV18',serif}
-          #paneMicTest .tarteel-rosette-icon{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;margin:0 3px;border:1.4px solid currentColor;border-radius:50% 50% 50% 0;transform:rotate(45deg);font-size:8.5px !important;background:rgba(255,255,255,.55)}
-          #paneMicTest .tarteel-rosette-icon > *{transform:rotate(-45deg)}
-          #paneMicTest .tarteel-word-unit.revealed .tarteel-word-text{color:#047857 !important;font-weight:600}
-          #paneMicTest .tarteel-word-unit .tarteel-word-dash{border-radius:2px}
-          #paneMicTest .tarteel-verse-inline.active-target,#paneMicTest .tarteel-verse-blank.active-target{background:rgba(16,185,129,.08);border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(16,185,129,.35);padding:2px 4px}
-          .nw-bottom{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);width:min(100% - 12px,430px);box-sizing:border-box;z-index:40;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:18px;background:linear-gradient(160deg,rgba(16,64,48,.85),rgba(6,28,22,.9));border:1.2px solid rgba(52,211,153,.32);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-          .nw-status{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:rgba(4,40,30,.6);border:1px solid rgba(52,211,153,.35);border-radius:12px;padding:6px 9px;font-size:.68rem;font-weight:800;color:#a7f3d0;overflow:hidden}
-          .nw-status .nw-dot{width:8px;height:8px;border-radius:50%;background:#f0c86a;flex-shrink:0;animation:nwPulse 1.1s ease-in-out infinite}
-          .nw-status .nw-ziel{color:#6ee7b7;white-space:nowrap}
-          @keyframes nwPulse{50%{opacity:.35}}
-          .nw-fab{width:56px;height:56px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.25rem;color:#fff;background:linear-gradient(135deg,#10b981,#047857);border:none;cursor:pointer;box-shadow:0 0 0 4px rgba(16,185,129,.22),0 8px 26px rgba(16,185,129,.45)}
-          body.tarteel-fx-on .nw-fab{box-shadow:0 0 0 4px rgba(16,185,129,.3),0 0 34px rgba(16,185,129,.6);animation:nwFabBreath 1.8s ease-in-out infinite}
-          .nw-fab:active{transform:scale(.93)}
-          @keyframes nwFabBreath{50%{filter:brightness(1.2)}}
-          .nw-engine{height:46px;border-radius:14px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 12px;font-size:.68rem;font-weight:800;color:#a7f3d0;background:rgba(4,40,30,.6);border:1px solid rgba(52,211,153,.35);cursor:pointer;flex-shrink:0}
-          .nw-deco-wave{position:absolute;bottom:6px;display:flex;align-items:flex-end;gap:2px;height:16px;opacity:.55;pointer-events:none}
-          .nw-deco-wave i{width:2.5px;background:linear-gradient(180deg,#34d399,#0ea5e9);border-radius:2px}
-          .nw-deco-wave.l{left:14px}.nw-deco-wave.r{right:14px}
-          @media (prefers-reduced-motion:reduce){.nw-status .nw-dot,body.tarteel-fx-on .nw-fab{animation:none!important}}
-        </style>
-        <span style="position:absolute;top:5px;left:9px;font-size:8.5px;font-weight:800;letter-spacing:.4px;color:rgba(167,243,208,.55);pointer-events:none">r109</span>
+          /* r110 — Exact Two-Panel Smart Recitation Studio + Compact Mobile Top Control */
+          @media (min-width: 820px) {
+            body:not(.screen-fit-compact):has(#paneMicTest[style*="block"]),
+            body:not(.screen-fit-compact):has(#paneMicTest.active) {
+              --app-max-width: 1120px !important;
+            }
+          }
+          .layout-grid:has(#paneMicTest[style*="block"]),
+          .layout-grid:has(#paneMicTest.active) {
+            max-width: 1180px !important;
+          }
+          #paneMicTest {
+            container-type: inline-size;
+            container-name: nwPane;
+            position: relative;
+            min-height: calc(100vh - 76px);
+            padding: 16px 18px 80px;
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            border-radius: 22px;
+            background:
+              radial-gradient(560px 420px at 14% 34%, rgba(20, 148, 112, 0.24), transparent 68%),
+              radial-gradient(540px 360px at 66% 44%, rgba(15, 118, 92, 0.14), transparent 70%),
+              radial-gradient(480px 250px at 62% 88%, rgba(16, 185, 129, 0.22), transparent 66%),
+              linear-gradient(160deg, #031915 0%, #05231d 45%, #031116 100%) !important;
+          }
+          #paneMicTest.mode-single-verse {
+            background:
+              radial-gradient(540px 400px at 14% 34%, rgba(20, 148, 112, 0.22), transparent 68%),
+              radial-gradient(620px 360px at 65% 38%, rgba(234, 179, 8, 0.06), transparent 70%),
+              radial-gradient(480px 260px at 64% 78%, rgba(16, 185, 129, 0.18), transparent 68%),
+              linear-gradient(165deg, #041518 0%, #051c1d 48%, #030d14 100%) !important;
+          }
 
-        <!-- Top: mode pills -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px">
-          <div class="nw-pill on" style="width:100%">🎙️ Rezitation</div>
-          <div class="nw-pill" style="width:100%" onclick="switchMainTab('quiz')">🎓 Quiz</div>
+          /* Jade Glassmorphism tint for Surah, Saved & Qari Popups */
+          #qkSurahOv .qkCard,
+          #qkMemOv .qkCard,
+          #cpQariOv .cp-card {
+            background: linear-gradient(160deg, rgba(14, 78, 61, 0.56) 0%, rgba(6, 36, 29, 0.72) 100%) !important;
+            backdrop-filter: blur(26px) saturate(175%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(175%) !important;
+            border: 1px solid rgba(110, 231, 183, 0.36) !important;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(209, 250, 229, 0.26) !important;
+          }
+
+          /* Top-Right Small Back Button (matches Tafsir #qkHomeBack) */
+          #paneMicTest .nw-top-back-row {
+            position: relative;
+            z-index: 5;
+            direction: ltr;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 8px;
+          }
+          #paneMicTest .nw-home-back-btn,
+          .nw-quiz-back-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            border: 1px solid rgba(110, 231, 183, 0.36);
+            background: linear-gradient(155deg, rgba(20, 102, 80, 0.42), rgba(8, 42, 34, 0.56));
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(209, 250, 229, 0.25);
+            color: #d1fae5;
+            font-size: 1.28rem;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+          }
+          #paneMicTest .nw-home-back-btn:hover,
+          .nw-quiz-back-btn:hover {
+            border-color: rgba(110, 231, 183, 0.68);
+            background: linear-gradient(155deg, rgba(24, 122, 95, 0.56), rgba(10, 54, 43, 0.68));
+          }
+          #paneMicTest .nw-home-back-btn:active,
+          .nw-quiz-back-btn:active {
+            transform: scale(0.92);
+          }
+
+          #paneMicTest .nw-bg-waves {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 160px;
+            width: 100%;
+            pointer-events: none;
+            opacity: 0.38;
+            z-index: 0;
+          }
+          #paneMicTest .nw-studio-grid {
+            position: relative;
+            z-index: 1;
+            direction: ltr;
+            display: grid;
+            grid-template-columns: 266px minmax(0, 1fr);
+            gap: 20px;
+            align-items: start;
+            width: 100%;
+          }
+
+          /* LEFT TRANSLUCENT JADE GLASS CONTROL PANEL (Fixed height, genuine frosted jade glass!) */
+          #paneMicTest .nw-glass-panel {
+            position: sticky;
+            top: 14px;
+            align-self: start;
+            height: auto;
+            background: linear-gradient(160deg, rgba(20, 108, 84, 0.34) 0%, rgba(9, 54, 43, 0.44) 52%, rgba(5, 29, 23, 0.54) 100%);
+            border: 1.2px solid rgba(110, 231, 183, 0.34);
+            border-radius: 24px;
+            padding: 14px 14px 13px;
+            box-shadow:
+              0 18px 44px rgba(0, 0, 0, 0.42),
+              inset 0 1px 1.5px rgba(209, 250, 229, 0.28),
+              inset 0 -1px 1px rgba(16, 185, 129, 0.14),
+              0 0 32px rgba(16, 185, 129, 0.1);
+            backdrop-filter: blur(24px) saturate(175%);
+            -webkit-backdrop-filter: blur(24px) saturate(175%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 12px;
+            box-sizing: border-box;
+          }
+
+          /* Top Segmented Switch: Rezitation | Quiz */
+          #paneMicTest .nw-seg-switch {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.12fr 0.88fr;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(3, 17, 13, 0.72);
+            border: 1px solid rgba(52, 211, 153, 0.16);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+            box-sizing: border-box;
+          }
+          #paneMicTest .nw-seg-btn {
+            height: 36px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #84a59b;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0 10px;
+            white-space: nowrap;
+          }
+          #paneMicTest .nw-seg-btn.active {
+            background: linear-gradient(180deg, rgba(19, 94, 75, 0.95), rgba(10, 55, 43, 0.98));
+            border-color: rgba(52, 211, 153, 0.48);
+            color: #ecfdf5;
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+          }
+          #paneMicTest .nw-seg-btn.active i {
+            color: #6ee7b7;
+          }
+          #paneMicTest .nw-seg-btn:hover:not(.active) {
+            color: #d1fae5;
+          }
+
+          /* Row 2: Fehler Pill + Star Circle */
+          #paneMicTest .nw-fehler-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+          }
+          #paneMicTest .nw-fehler-pill {
+            height: 35px;
+            padding: 0 18px;
+            border-radius: 999px;
+            background: linear-gradient(160deg, rgba(22, 108, 84, 0.36), rgba(8, 44, 35, 0.52));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(110, 231, 183, 0.4);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 1px rgba(209, 250, 229, 0.25);
+            color: #d1fae5;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+          }
+          #paneMicTest .nw-fehler-pill i {
+            color: #6ee7b7;
+            font-size: 0.76rem;
+          }
+          #paneMicTest .nw-fehler-pill:active,
+          #paneMicTest .nw-star-btn:active {
+            transform: scale(0.94);
+          }
+          #paneMicTest .nw-star-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(160deg, rgba(22, 108, 84, 0.36), rgba(8, 44, 35, 0.52));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(110, 231, 183, 0.4);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26), inset 0 1px 1px rgba(209, 250, 229, 0.24);
+            color: #e2e8f0;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+          }
+          #paneMicTest .nw-star-btn.starred {
+            border-color: rgba(250, 204, 21, 0.6);
+            background: rgba(250, 204, 21, 0.14);
+          }
+
+          /* Row 3: Centerpiece Progress Ring + 3 Stacked Capsules */
+          #paneMicTest .nw-ring-wrap {
+            position: relative;
+            width: 226px;
+            height: 226px;
+            margin: 2px auto;
+            flex-shrink: 0;
+            border-radius: 50%;
+            box-shadow:
+              0 10px 30px rgba(0, 0, 0, 0.48),
+              inset 0 2px 10px rgba(0, 0, 0, 0.55);
+          }
+          #paneMicTest .nw-ring-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+          }
+          #paneMicTest .nw-ring-bezel {
+            fill: rgba(4, 22, 17, 0.55);
+            stroke: rgba(148, 163, 184, 0.14);
+            stroke-width: 1.5;
+          }
+          #paneMicTest .nw-ring-track {
+            fill: none;
+            stroke: rgba(20, 78, 62, 0.52);
+            stroke-width: 7.5;
+          }
+          #paneMicTest .nw-ring-disc {
+            fill: rgba(6, 27, 22, 0.82);
+            stroke: rgba(52, 211, 153, 0.14);
+            stroke-width: 1;
+          }
+          #paneMicTest .nw-ring-prog {
+            fill: none;
+            stroke: url(#nwRingGrad);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 114px 114px;
+            filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.72));
+            transition: stroke-dashoffset 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+          }
+          #paneMicTest .nw-ring-ambient {
+            fill: none;
+            stroke: url(#nwRingAmbientGrad);
+            stroke-width: 2.2;
+            stroke-dasharray: 85 110;
+            transform-origin: 114px 114px;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+          }
+          body.tarteel-fx-on #paneMicTest .nw-ring-wrap {
+            box-shadow:
+              0 0 32px rgba(16, 185, 129, 0.26),
+              0 10px 30px rgba(0, 0, 0, 0.5),
+              inset 0 0 18px rgba(16, 185, 129, 0.16);
+          }
+          body.tarteel-fx-on #paneMicTest .nw-ring-ambient {
+            opacity: 0.9;
+            animation: nwAmbientSpin 5.5s linear infinite;
+          }
+          #paneMicTest .nw-ring-wrap.ayah-flash .nw-ring-prog {
+            filter: drop-shadow(0 0 16px rgba(110, 231, 183, 0.98)) brightness(1.25);
+          }
+          @keyframes nwAmbientSpin {
+            to { transform: rotate(360deg); }
+          }
+          #paneMicTest .nw-ring-inner {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 22px;
+            box-sizing: border-box;
+          }
+          #paneMicTest .nw-caps {
+            height: 34px;
+            min-width: 122px;
+            max-width: 158px;
+            padding: 0 13px;
+            border-radius: 999px;
+            background: linear-gradient(160deg, rgba(22, 96, 76, 0.42), rgba(9, 42, 33, 0.58));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(110, 231, 183, 0.32);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(209, 250, 229, 0.18);
+            color: #ecfdf5;
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            box-sizing: border-box;
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+          }
+          #paneMicTest .nw-caps:hover {
+            border-color: rgba(110, 231, 183, 0.62);
+            background: linear-gradient(160deg, rgba(26, 114, 90, 0.52), rgba(11, 52, 41, 0.68));
+          }
+          #paneMicTest .nw-caps-ico {
+            color: #94b8ac;
+            font-size: 0.74rem;
+            flex-shrink: 0;
+          }
+          #paneMicTest .nw-chev {
+            color: #94b8ac;
+            font-size: 0.62rem;
+            flex-shrink: 0;
+          }
+          #paneMicTest #tarteelSurahTriggerLabel {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+          #paneMicTest .nw-caps-select {
+            position: relative;
+            min-width: 112px;
+            max-width: 146px;
+          }
+          #paneMicTest .nw-caps-select select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: transparent;
+            border: none;
+            color: #e2f8ef;
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+            padding-right: 2px;
+            max-width: 88px;
+            text-overflow: ellipsis;
+          }
+          #paneMicTest .nw-caps-select select option {
+            background: #082c22;
+            color: #ecfdf5;
+          }
+          #paneMicTest .nw-caps-listen {
+            min-width: 102px;
+          }
+
+          /* Row 4: Fortlaufend / Einzelvers Mode Pills */
+          #paneMicTest .nw-mode-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+          }
+          #paneMicTest .nw-mode-pill {
+            height: 35px;
+            border-radius: 999px;
+            padding: 0 12px;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            white-space: nowrap;
+            background: linear-gradient(160deg, rgba(30, 46, 50, 0.48), rgba(16, 26, 30, 0.62));
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            color: #9fb3c8;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+            transition: all 0.2s ease;
+          }
+          #paneMicTest .nw-mode-pill.active-mode {
+            background: linear-gradient(160deg, rgba(20, 118, 90, 0.48), rgba(9, 58, 45, 0.65));
+            border-color: rgba(110, 231, 183, 0.56);
+            color: #6ee7b7;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.22), inset 0 1px 1px rgba(209, 250, 229, 0.24);
+          }
+
+          /* Row 5: Glowing Jade-Glass Capsule Tool Dock (4 Circle Buttons) */
+          #paneMicTest .nw-tool-dock {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: linear-gradient(160deg, rgba(20, 96, 75, 0.36), rgba(7, 36, 29, 0.56));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(110, 231, 183, 0.36);
+            box-shadow:
+              0 -3px 16px rgba(52, 211, 153, 0.14),
+              inset 0 1px 1px rgba(209, 250, 229, 0.28),
+              0 6px 18px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+          }
+          #paneMicTest .nw-dock-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 30%, rgba(24, 108, 84, 0.48), rgba(8, 40, 32, 0.68));
+            border: 1px solid rgba(110, 231, 183, 0.38);
+            color: #6ee7b7;
+            font-size: 0.92rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28), inset 0 1px 1px rgba(209, 250, 229, 0.2);
+            transition: all 0.18s ease;
+          }
+          #paneMicTest .nw-dock-btn.active-tool {
+            background: radial-gradient(circle at 50% 30%, rgba(28, 138, 106, 0.68), rgba(12, 66, 51, 0.82));
+            border-color: rgba(167, 243, 208, 0.75);
+            color: #ecfdf5;
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+          }
+          #paneMicTest .nw-dock-btn:active {
+            transform: scale(0.91);
+          }
+
+          /* RIGHT STAGE: COMPACT & ELEVATED (Mushaf OR Frameless Single-Verse + Pulled-Up Player) */
+          #paneMicTest .nw-right-stage {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 14px;
+            min-width: 0;
+          }
+          #paneMicTest.mode-single-verse .nw-right-stage {
+            align-items: center;
+            justify-content: center;
+            min-height: 450px;
+            padding: 12px 10px 6px;
+            gap: 16px;
+          }
+
+          /* =========================================================
+             FRAMELESS SINGLE-VERSE CINEMA STAGE (Matches reference screenshot!)
+             ========================================================= */
+          #paneMicTest .nw-single-stage {
+            width: 100%;
+            max-width: 760px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px 14px 4px;
+            box-sizing: border-box;
+            animation: nwSingleFadeIn 0.28s ease;
+          }
+          @keyframes nwSingleFadeIn {
+            from { opacity: 0.45; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+          #paneMicTest .nw-sv-meta {
+            direction: ltr;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: rgba(16, 84, 66, 0.26);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(110, 231, 183, 0.24);
+            color: #99d5c2;
+            font-size: 0.74rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+          }
+          #paneMicTest .nw-sv-arr {
+            background: none;
+            border: none;
+            color: #6ee7b7;
+            font-size: 0.76rem;
+            cursor: pointer;
+            padding: 2px 5px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: background 0.15s ease, opacity 0.15s ease;
+          }
+          #paneMicTest .nw-sv-arr:hover {
+            background: rgba(110, 231, 183, 0.15);
+          }
+          #paneMicTest #tarteelSingleBasmalah {
+            direction: rtl;
+            font-family: 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', 'Scheherazade New', serif;
+            font-size: 1.25rem;
+            color: rgba(234, 179, 8, 0.72);
+            margin-bottom: 12px;
+          }
+          #paneMicTest #tarteelSingleArabic {
+            direction: rtl;
+            font-family: 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', 'Scheherazade New', serif;
+            font-size: clamp(2rem, 3.4vw, 2.75rem);
+            line-height: 2.05;
+            text-align: center;
+            margin: 4px 0 18px;
+            padding: 0 6px;
+            word-spacing: 4px;
+          }
+          #paneMicTest .sv-word {
+            position: relative;
+            display: inline-block;
+            margin: 0 5px;
+            padding-bottom: 6px;
+            transition: color 0.26s ease, text-shadow 0.26s ease, filter 0.26s ease;
+          }
+          /* Recited words: Rich warm gold */
+          #paneMicTest .sv-word.recited {
+            color: #eab344;
+            text-shadow: 0 0 22px rgba(234, 179, 68, 0.34);
+          }
+          /* Active / current word: Luminous ivory-gold + golden light bar underneath */
+          #paneMicTest .sv-word.active-word {
+            color: #fff6d6;
+            text-shadow: 0 0 26px rgba(250, 204, 21, 0.52);
+          }
+          #paneMicTest .sv-word.active-word::after {
+            content: '';
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            bottom: 1px;
+            height: 2.5px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, transparent 0%, #fde047 50%, transparent 100%);
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.88);
+          }
+          /* Upcoming unrecited words: Cool muted slate-silver (exact match to reference image!) */
+          #paneMicTest .sv-word.upcoming {
+            color: rgba(138, 158, 182, 0.56);
+          }
+          /* Strict Hifz Frosted Jade-Glass Veil: 100% unreadable letters until spoken! */
+          #paneMicTest .sv-word.upcoming.veiled {
+            color: transparent !important;
+            text-shadow: none !important;
+            user-select: none;
+            pointer-events: none;
+          }
+          #paneMicTest .sv-word.upcoming.veiled::before {
+            content: '';
+            position: absolute;
+            left: -3px;
+            right: -3px;
+            top: 22%;
+            bottom: 20%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, rgba(110, 231, 183, 0.14), rgba(186, 230, 218, 0.28) 50%, rgba(110, 231, 183, 0.14));
+            filter: blur(7px);
+            -webkit-filter: blur(7px);
+            box-shadow: 0 0 16px rgba(94, 234, 212, 0.14);
+            pointer-events: none;
+          }
+          #paneMicTest #tarteelSingleTranslation {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #8fa6bf;
+            line-height: 1.6;
+            max-width: 620px;
+            margin: 0 auto 20px;
+            padding: 0 10px;
+          }
+          #paneMicTest .nw-sv-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: min(260px, 72%);
+            margin: 0 auto 6px;
+          }
+          #paneMicTest .nw-sv-divider::before,
+          #paneMicTest .nw-sv-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 167, 58, 0.55));
+          }
+          #paneMicTest .nw-sv-divider::after {
+            background: linear-gradient(90deg, rgba(212, 167, 58, 0.55), transparent);
+          }
+          #paneMicTest .nw-sv-diamond {
+            width: 7px;
+            height: 7px;
+            background: #d4a73a;
+            transform: rotate(45deg);
+            box-shadow: 0 0 8px rgba(234, 179, 8, 0.55);
+            flex-shrink: 0;
+          }
+
+          /* Slightly larger, elevated studio player in Single-Verse Mode */
+          #paneMicTest.mode-single-verse .nw-bottom-bar {
+            margin-top: 4px;
+            gap: 14px;
+          }
+          #paneMicTest.mode-single-verse .nw-fab {
+            width: 56px;
+            height: 56px;
+            font-size: 1.24rem;
+          }
+          #paneMicTest.mode-single-verse .nw-status-pill {
+            height: 44px;
+            padding: 5px 16px;
+          }
+          #paneMicTest.mode-single-verse .nw-engine.voice-engine-switch-pill {
+            height: 44px;
+            padding: 5px 16px !important;
+          }
+          #paneMicTest.mode-single-verse .nw-wave-bars {
+            height: 32px;
+          }
+          #paneMicTest .nw-mushaf {
+            background: linear-gradient(180deg, #f9f4e6 0%, #f3ebd6 100%);
+            border-radius: 22px;
+            padding: 12px 28px 30px;
+            box-shadow:
+              0 22px 52px rgba(0, 0, 0, 0.52),
+              0 0 0 1.5px rgba(52, 211, 153, 0.18),
+              inset 0 1px 0 rgba(255, 255, 255, 0.85);
+            min-height: 440px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+          }
+          #paneMicTest .nw-mushaf-stepper {
+            direction: ltr;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 4px 0 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(180, 158, 122, 0.32);
+            font-size: 0.92rem;
+            color: #7c3f1d;
+          }
+          #paneMicTest .nw-step-arr {
+            background: none;
+            border: none;
+            color: #8c4a27;
+            font-size: 0.86rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: background 0.15s ease;
+          }
+          #paneMicTest .nw-step-arr:hover {
+            background: rgba(140, 74, 39, 0.1);
+          }
+          #paneMicTest .nw-step-lbl {
+            font-weight: 800;
+            color: #7c3f1d;
+          }
+          #paneMicTest #tarteelPageInput {
+            width: 44px;
+            height: 30px;
+            text-align: center;
+            border: 1px solid #d5cab4;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #1e293b;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 800;
+            padding: 0;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            outline: none;
+          }
+          #paneMicTest .nw-step-tot {
+            color: #8b7e6a;
+            font-weight: 600;
+          }
+
+          /* Double-lined Surah Frame Banner */
+          #paneMicTest #tarteelFrameBanner {
+            position: relative;
+            direction: rtl;
+            margin: 0 6px 22px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 2px solid #233b3e;
+            background: linear-gradient(180deg, #faf5e6 0%, #f4ecd7 100%);
+            text-align: center;
+            font-family: 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', 'Scheherazade New', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #132a2e;
+            line-height: 1.45;
+          }
+          #paneMicTest #tarteelFrameBanner::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border: 1.3px solid #233b3e;
+            border-radius: 6px;
+            pointer-events: none;
+          }
+          #paneMicTest #tarteelBismillahRow {
+            direction: rtl;
+            text-align: center;
+            font-family: 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', 'Scheherazade New', serif;
+            font-size: 1.65rem;
+            color: #132a2e;
+            margin: 0 0 16px;
+          }
+          #paneMicTest #tarteelFlowingVersesStage {
+            direction: rtl;
+            text-align: center;
+            line-height: 3.15;
+            padding: 4px 8px 8px;
+            flex: 1;
+          }
+
+          /* Ornate 8-Pointed Geometric Rosette Medallions & Dotted Baselines */
+          #paneMicTest .tarteel-verse-inline,
+          #paneMicTest .tarteel-verse-blank {
+            display: inline;
+            cursor: pointer;
+            padding: 2px 3px;
+            border-radius: 8px;
+            transition: background 0.18s ease;
+          }
+          #paneMicTest .tarteel-verse-inline {
+            font-family: 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', 'Scheherazade New', serif;
+            font-size: 1.68rem;
+            color: #1c2e30;
+          }
+          #paneMicTest .tarteel-verse-inline.active-target {
+            color: #065f46;
+            background: rgba(16, 185, 129, 0.08);
+          }
+          #paneMicTest .tarteel-verse-blank.active-target {
+            background: transparent;
+            box-shadow: none;
+          }
+          #paneMicTest .tarteel-word-unit {
+            display: inline-block;
+            margin: 0 5px;
+            vertical-align: baseline;
+          }
+          #paneMicTest .tarteel-word-unit.revealed .tarteel-word-text {
+            font-family: 'KFGQPC Uthman Taha Naskh', 'Amiri Quran', 'Scheherazade New', serif;
+            font-size: 1.62rem !important;
+            color: #0d7a56 !important;
+            font-weight: 600;
+          }
+          #paneMicTest .tarteel-word-unit .tarteel-word-dash {
+            border-radius: 2px;
+            vertical-align: middle;
+          }
+          #paneMicTest .tarteel-rosette-icon {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 31px;
+            height: 31px;
+            margin: 0 7px;
+            vertical-align: middle;
+            color: #8d7752;
+            user-select: none;
+          }
+          #paneMicTest .tarteel-rosette-icon.is-target,
+          #paneMicTest .tarteel-rosette-icon.is-revealed {
+            color: #158058;
+          }
+          #paneMicTest .tarteel-rosette-icon .rosette-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+          }
+          #paneMicTest .tarteel-rosette-icon .rosette-num {
+            position: relative;
+            z-index: 1;
+            font-family: 'Amiri', 'Vazirmatn', serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            line-height: 1;
+            transform: translateY(0.5px);
+          }
+
+          /* Live Speech Bubble & Timer */
+          #paneMicTest .nw-live-strip {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+          }
+
+          /* FLOATING BOTTOM BAR: Sleek Compact Players + Active Studio Equalizers & Ripples */
+          #paneMicTest .nw-bottom-bar {
+            direction: ltr;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            padding: 2px 0 2px;
+            position: relative;
+          }
+          #paneMicTest .nw-wave-bars {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 28px;
+            opacity: 0.68;
+            pointer-events: none;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.32));
+          }
+          #paneMicTest .nw-wave-bars i {
+            display: block;
+            width: 2.2px;
+            border-radius: 99px;
+            background: linear-gradient(180deg, rgba(45, 212, 191, 0.3), #34d399 50%, rgba(16, 185, 129, 0.3));
+            transform-origin: center;
+            animation: nwEqIdle 2.4s ease-in-out infinite;
+          }
+          #paneMicTest .nw-wave-bars i:nth-child(2n) { animation-delay: 0.28s; }
+          #paneMicTest .nw-wave-bars i:nth-child(3n) { animation-delay: 0.56s; }
+          #paneMicTest .nw-wave-bars i:nth-child(4n) { animation-delay: 0.84s; }
+          #paneMicTest .nw-wave-bars i:nth-child(5n) { animation-delay: 1.12s; }
+          @keyframes nwEqIdle {
+            0%, 100% { transform: scaleY(0.55); opacity: 0.55; }
+            50% { transform: scaleY(1.05); opacity: 0.92; }
+          }
+
+          #paneMicTest .nw-status-pill {
+            min-width: 148px;
+            max-width: 204px;
+            height: 40px;
+            padding: 4px 14px;
+            border-radius: 999px;
+            background: linear-gradient(160deg, rgba(20, 98, 77, 0.42), rgba(7, 38, 30, 0.6));
+            backdrop-filter: blur(18px) saturate(165%);
+            -webkit-backdrop-filter: blur(18px) saturate(165%);
+            border: 1px solid rgba(110, 231, 183, 0.38);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(209, 250, 229, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 1px;
+            box-sizing: border-box;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+          }
+          body.tarteel-fx-on #paneMicTest .nw-status-pill {
+            border-color: rgba(52, 211, 153, 0.58);
+            box-shadow: 0 0 18px rgba(16, 185, 129, 0.22), 0 8px 20px rgba(0, 0, 0, 0.4);
+          }
+          #paneMicTest .nw-status-pill.is-error,
+          #paneMicTest .nw-status-pill.err {
+            border-color: rgba(239, 68, 68, 0.6) !important;
+          }
+          #paneMicTest .nw-status-top {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.69rem;
+            font-weight: 700;
+            color: #34d399;
+            white-space: nowrap;
+            line-height: 1.15;
+          }
+          #paneMicTest .nw-status-pill.is-error .nw-status-top,
+          #paneMicTest .nw-status-pill.err .nw-status-top {
+            color: #fca5a5;
+          }
+          #paneMicTest .nw-dot {
+            width: 6.5px;
+            height: 6.5px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 7px rgba(34, 197, 94, 0.85);
+            flex-shrink: 0;
+          }
+          body.tarteel-fx-on #paneMicTest .nw-dot {
+            animation: nwPulseDot 1.05s ease-in-out infinite;
+          }
+          #paneMicTest .nw-status-pill.is-error .nw-dot,
+          #paneMicTest .nw-status-pill.err .nw-dot {
+            background: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+          }
+          #paneMicTest .nw-status-sub {
+            font-size: 0.63rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            padding-left: 3px;
+            max-width: 174px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1.15;
+          }
+          @keyframes nwPulseDot {
+            50% { opacity: 0.35; transform: scale(0.85); }
+          }
+
+          /* Center Sleek Glowing Microphone FAB with Sonic Ripples */
+          #paneMicTest .nw-fab-halo {
+            position: relative;
+            padding: 7px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.06) 66%, transparent 100%);
+            border: 1px solid rgba(52, 211, 153, 0.24);
+            box-shadow: 0 0 26px rgba(16, 185, 129, 0.24);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          #paneMicTest .nw-sonic-r1,
+          #paneMicTest .nw-sonic-r2 {
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            border: 1.2px solid rgba(52, 211, 153, 0.45);
+            pointer-events: none;
+            opacity: 0;
+          }
+          body.tarteel-fx-on #paneMicTest .nw-sonic-r1 {
+            animation: nwSonicRipple 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+          }
+          body.tarteel-fx-on #paneMicTest .nw-sonic-r2 {
+            animation: nwSonicRipple 2.1s cubic-bezier(0.16, 1, 0.3, 1) 1.05s infinite;
+          }
+          @keyframes nwSonicRipple {
+            0% { transform: scale(0.92); opacity: 0.72; }
+            100% { transform: scale(1.48); opacity: 0; }
+          }
+          #paneMicTest .nw-fab {
+            position: relative;
+            z-index: 1;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1.4px solid rgba(167, 243, 208, 0.48);
+            background: radial-gradient(circle at 35% 26%, #2dd4a0 0%, #10b981 52%, #047857 100%);
+            color: #ffffff;
+            font-size: 1.14rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow:
+              0 0 0 4px rgba(16, 185, 129, 0.16),
+              0 8px 22px rgba(6, 95, 70, 0.6),
+              inset 0 1.5px 2.5px rgba(255, 255, 255, 0.3);
+            transition: transform 0.16s ease, box-shadow 0.22s ease;
+          }
+          #paneMicTest .nw-fab:active {
+            transform: scale(0.92);
+          }
+
+          /* Right Sleek Jade-Glass Engine Switch Capsule */
+          #paneMicTest .nw-engine.voice-engine-switch-pill {
+            min-width: 122px;
+            height: 40px;
+            padding: 4px 14px !important;
+            border-radius: 999px !important;
+            background: linear-gradient(160deg, rgba(20, 102, 80, 0.42), rgba(7, 40, 32, 0.6)) !important;
+            backdrop-filter: blur(18px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+            border: 1px solid rgba(110, 231, 183, 0.42) !important;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(209, 250, 229, 0.22) !important;
+            display: inline-flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 9px !important;
+            color: #d1fae5 !important;
+            cursor: pointer;
+            box-sizing: border-box;
+          }
+          #paneMicTest .nw-engine .engine-badge-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            line-height: 1.14;
+            text-align: center;
+            color: #d1fae5;
+            max-width: 78px;
+            white-space: normal;
+          }
+          #paneMicTest .nw-engine .nw-eng-mic {
+            font-size: 0.84rem;
+            color: #6ee7b7;
+            flex-shrink: 0;
+          }
+
+          /* =========================================================
+             COMPACT PROPORTIONATE TOP PANEL FOR NARROW / MOBILE SCREENS
+             Keeps the exact design above the Mushaf without shrinking Mushaf!
+             Works both via viewport width (<820px) AND container width (<740px, e.g. screen-fit-compact)!
+             ========================================================= */
+          @container nwPane (max-width: 740px) {
+            #paneMicTest .nw-studio-grid {
+              grid-template-columns: 1fr;
+              gap: 10px;
+            }
+            #paneMicTest .nw-glass-panel {
+              position: static;
+              display: grid;
+              grid-template-columns: 150px minmax(0, 1fr);
+              grid-template-rows: auto auto auto auto;
+              gap: 6px 10px;
+              align-items: center;
+              padding: 9px 10px;
+              border-radius: 18px;
+            }
+            #paneMicTest .nw-ring-wrap {
+              grid-column: 1;
+              grid-row: 1 / 5;
+              width: 150px;
+              height: 150px;
+              margin: 0;
+            }
+            #paneMicTest .nw-ring-inner {
+              gap: 4px;
+              padding: 14px;
+            }
+            #paneMicTest .nw-caps {
+              height: 24px;
+              min-width: 90px;
+              max-width: 112px;
+              padding: 0 8px;
+              font-size: 0.64rem;
+              gap: 4px;
+            }
+            #paneMicTest .nw-caps-select select {
+              font-size: 0.64rem;
+              max-width: 66px;
+            }
+            #paneMicTest .nw-caps-ico {
+              font-size: 0.62rem;
+            }
+            #paneMicTest .nw-chev {
+              font-size: 0.52rem;
+            }
+            #paneMicTest .nw-seg-switch {
+              grid-column: 2;
+              grid-row: 1;
+              padding: 3px;
+              gap: 3px;
+            }
+            #paneMicTest .nw-seg-btn {
+              height: 27px;
+              font-size: 0.67rem;
+              padding: 0 6px;
+              gap: 4px;
+            }
+            #paneMicTest .nw-fehler-row {
+              grid-column: 2;
+              grid-row: 2;
+              gap: 6px;
+              justify-content: center;
+            }
+            #paneMicTest .nw-fehler-pill {
+              height: 27px;
+              padding: 0 12px;
+              font-size: 0.68rem;
+              flex: 1;
+            }
+            #paneMicTest .nw-star-btn {
+              width: 27px;
+              height: 27px;
+              font-size: 0.74rem;
+            }
+            #paneMicTest .nw-mode-row {
+              grid-column: 2;
+              grid-row: 3;
+              gap: 5px;
+            }
+            #paneMicTest .nw-mode-pill {
+              height: 27px;
+              padding: 0 6px;
+              font-size: 0.65rem;
+            }
+            #paneMicTest .nw-tool-dock {
+              grid-column: 2;
+              grid-row: 4;
+              padding: 4px 7px;
+              gap: 5px;
+            }
+            #paneMicTest .nw-dock-btn {
+              width: 30px;
+              height: 30px;
+              font-size: 0.76rem;
+            }
+            #paneMicTest .nw-right-stage {
+              gap: 12px;
+            }
+            #paneMicTest .nw-mushaf {
+              padding: 10px 14px 22px;
+              border-radius: 18px;
+              min-height: 360px;
+            }
+            #paneMicTest #tarteelFrameBanner {
+              margin: 0 2px 14px;
+              padding: 10px 12px;
+              font-size: 1.55rem;
+            }
+            #paneMicTest #tarteelFlowingVersesStage {
+              line-height: 2.85;
+              padding: 2px 2px 6px;
+            }
+            #paneMicTest .nw-bottom-bar {
+              gap: 6px;
+            }
+            #paneMicTest .nw-wave-bars {
+              display: flex;
+              gap: 2px;
+              height: 22px;
+            }
+            #paneMicTest .nw-wave-bars i:nth-child(n+6) {
+              display: none;
+            }
+            #paneMicTest .nw-status-pill {
+              min-width: 0;
+              flex: 1;
+              height: 36px;
+              padding: 4px 10px;
+            }
+            #paneMicTest .nw-status-top {
+              font-size: 0.63rem;
+              gap: 4px;
+            }
+            #paneMicTest .nw-status-sub {
+              font-size: 0.59rem;
+              max-width: 122px;
+            }
+            #paneMicTest .nw-fab-halo {
+              padding: 5px;
+            }
+            #paneMicTest .nw-fab {
+              width: 44px;
+              height: 44px;
+              font-size: 1.02rem;
+            }
+            #paneMicTest .nw-engine.voice-engine-switch-pill {
+              min-width: 96px;
+              height: 36px;
+              padding: 3px 10px !important;
+              gap: 6px !important;
+            }
+            #paneMicTest .nw-engine .engine-badge-title {
+              font-size: 0.62rem;
+              max-width: 62px;
+            }
+          }
+          @media (max-width: 819px) {
+            #paneMicTest {
+              padding: 8px 8px 88px;
+              border-radius: 0;
+            }
+            #paneMicTest .nw-studio-grid {
+              grid-template-columns: 1fr;
+              gap: 10px;
+            }
+            #paneMicTest .nw-glass-panel {
+              position: static;
+              display: grid;
+              grid-template-columns: 150px minmax(0, 1fr);
+              grid-template-rows: auto auto auto auto;
+              gap: 6px 10px;
+              align-items: center;
+              padding: 9px 10px;
+              border-radius: 18px;
+            }
+            #paneMicTest .nw-ring-wrap {
+              grid-column: 1;
+              grid-row: 1 / 5;
+              width: 150px;
+              height: 150px;
+              margin: 0;
+            }
+            #paneMicTest .nw-ring-inner {
+              gap: 4px;
+              padding: 14px;
+            }
+            #paneMicTest .nw-caps {
+              height: 24px;
+              min-width: 90px;
+              max-width: 112px;
+              padding: 0 8px;
+              font-size: 0.64rem;
+              gap: 4px;
+            }
+            #paneMicTest .nw-caps-select select {
+              font-size: 0.64rem;
+              max-width: 66px;
+            }
+            #paneMicTest .nw-caps-ico {
+              font-size: 0.62rem;
+            }
+            #paneMicTest .nw-chev {
+              font-size: 0.52rem;
+            }
+            #paneMicTest .nw-seg-switch {
+              grid-column: 2;
+              grid-row: 1;
+              padding: 3px;
+              gap: 3px;
+            }
+            #paneMicTest .nw-seg-btn {
+              height: 27px;
+              font-size: 0.67rem;
+              padding: 0 6px;
+              gap: 4px;
+            }
+            #paneMicTest .nw-fehler-row {
+              grid-column: 2;
+              grid-row: 2;
+              gap: 6px;
+              justify-content: center;
+            }
+            #paneMicTest .nw-fehler-pill {
+              height: 27px;
+              padding: 0 12px;
+              font-size: 0.68rem;
+              flex: 1;
+            }
+            #paneMicTest .nw-star-btn {
+              width: 27px;
+              height: 27px;
+              font-size: 0.74rem;
+            }
+            #paneMicTest .nw-mode-row {
+              grid-column: 2;
+              grid-row: 3;
+              gap: 5px;
+            }
+            #paneMicTest .nw-mode-pill {
+              height: 27px;
+              padding: 0 6px;
+              font-size: 0.65rem;
+            }
+            #paneMicTest .nw-tool-dock {
+              grid-column: 2;
+              grid-row: 4;
+              padding: 4px 7px;
+              gap: 5px;
+            }
+            #paneMicTest .nw-dock-btn {
+              width: 30px;
+              height: 30px;
+              font-size: 0.76rem;
+            }
+            #paneMicTest .nw-right-stage {
+              gap: 12px;
+            }
+            #paneMicTest .nw-mushaf {
+              padding: 10px 14px 22px;
+              border-radius: 18px;
+              min-height: 360px;
+            }
+            #paneMicTest #tarteelFrameBanner {
+              margin: 0 2px 14px;
+              padding: 10px 12px;
+              font-size: 1.55rem;
+            }
+            #paneMicTest #tarteelFlowingVersesStage {
+              line-height: 2.85;
+              padding: 2px 2px 6px;
+            }
+            #paneMicTest .nw-bottom-bar {
+              gap: 6px;
+            }
+            #paneMicTest .nw-wave-bars {
+              display: flex;
+              gap: 2px;
+              height: 22px;
+            }
+            #paneMicTest .nw-wave-bars i:nth-child(n+6) {
+              display: none;
+            }
+            #paneMicTest .nw-status-pill {
+              min-width: 0;
+              flex: 1;
+              height: 36px;
+              padding: 4px 10px;
+            }
+            #paneMicTest .nw-status-top {
+              font-size: 0.63rem;
+              gap: 4px;
+            }
+            #paneMicTest .nw-status-sub {
+              font-size: 0.59rem;
+              max-width: 122px;
+            }
+            #paneMicTest .nw-fab-halo {
+              padding: 5px;
+            }
+            #paneMicTest .nw-fab {
+              width: 44px;
+              height: 44px;
+              font-size: 1.02rem;
+            }
+            #paneMicTest .nw-engine.voice-engine-switch-pill {
+              min-width: 96px;
+              height: 36px;
+              padding: 3px 10px !important;
+              gap: 6px !important;
+            }
+            #paneMicTest .nw-engine .engine-badge-title {
+              font-size: 0.62rem;
+              max-width: 62px;
+            }
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            body.tarteel-fx-on #paneMicTest .nw-dot,
+            body.tarteel-fx-on #tarteelEmeraldFab {
+              animation: none !important;
+            }
+          }
+        </style>
+
+        <!-- Subtle atmospheric waves at bottom -->
+        <svg class="nw-bg-waves" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,96 C260,158 520,28 820,98 C990,138 1110,88 1200,66 L1200,180 L0,180 Z" fill="rgba(16, 92, 70, 0.22)"></path>
+          <path d="M0,128 C320,68 640,168 960,106 C1080,82 1150,112 1200,124 L1200,180 L0,180 Z" fill="rgba(6, 46, 35, 0.45)"></path>
+        </svg>
+
+        <!-- Top-Right Small Back Button (exits to Home, matching Tafsir #qkHomeBack) -->
+        <div class="nw-top-back-row">
+          <button type="button" class="nw-home-back-btn" id="tarteelTopBackBtn" onclick="handleTarteelTopBack()" title="Zurück / گەڕانەوە">‹</button>
         </div>
 
-        <!-- Green glass control panel: Fehler/Star + Ring(capsules) + modes + tool circles -->
-        <div class="nw-glass" style="padding:10px 10px 14px">
-          <div class="nw-row" style="margin-top:0;justify-content:flex-start;gap:8px">
-            <div class="nw-pill" style="height:32px" onclick="openTarteelMistakesSheet()">⚙️ Fehler</div>
-            <div class="nw-circle" id="tarteelStarBtn" onclick="toggleCurrentSectionStar('Tarteel')" style="color:#f0c86a;border-color:rgba(240,200,106,.45);background:rgba(240,200,106,.12);font-size:.95rem">☆</div>
-          </div>
-          <div class="nw-ring-wrap">
-            <svg viewBox="0 0 236 236" width="236" height="236">
-              <defs><linearGradient id="nwRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#f0c86a"/></linearGradient></defs>
-              <circle class="nw-ring-track" cx="118" cy="118" r="106"></circle>
-              <circle id="tarteelRingProgress" class="nw-ring-prog" cx="118" cy="118" r="106" stroke-dasharray="666" stroke-dashoffset="666"></circle>
-            </svg>
-            <div class="nw-ring-inner">
-              <div class="nw-caps" onclick="openSurahPickerFor('mictest')" title="Sure wählen">
-                <span style="font-size:.85rem">📖</span>
-                <span id="tarteelSurahTriggerLabel" style="overflow:hidden;text-overflow:ellipsis">1. Al-Faatiha</span>
-                <span style="font-size:.7rem;color:#6ee7b7">▾</span>
-              </div>
-              <div class="nw-caps">
-                <span style="font-size:.85rem">🎙</span>
-                <select id="tarteelQariSelect" onchange="onQariChanged(this.value)">
+        <div class="nw-studio-grid">
+          <!-- LEFT PANEL: Dark Emerald Glass Control Console -->
+          <aside class="nw-glass-panel" aria-label="Rezitation Steuerung">
+            <!-- 1. Rezitation | Quiz Segmented Switch -->
+            <div class="nw-seg-switch">
+              <button type="button" class="nw-seg-btn active">
+                <i class="fa-solid fa-microphone"></i>
+                <span>Rezitation</span>
+              </button>
+              <button type="button" class="nw-seg-btn" onclick="switchMainTab('quiz')">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <span>Quiz</span>
+              </button>
+            </div>
+
+            <!-- 2. Fehler Pill + Star Button (Tafsir Saved Memory Sheet) -->
+            <div class="nw-fehler-row">
+              <button type="button" class="nw-fehler-pill" onclick="openTarteelMistakesSheet()">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Fehler</span>
+              </button>
+              <button type="button" class="nw-star-btn" id="tarteelStarBtn" onclick="openTarteelStarSheet()" title="Gespeichert / Merken">
+                <i class="fa-regular fa-star"></i>
+              </button>
+            </div>
+
+            <!-- 3. Progress Ring + 3 Stacked Capsules -->
+            <div class="nw-ring-wrap" id="tarteelRingWrap">
+              <svg class="nw-ring-svg" viewBox="0 0 228 228" aria-hidden="true">
+                <defs>
+                  <linearGradient id="nwRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#6ee7b7"/>
+                    <stop offset="55%" stop-color="#10b981"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                  <linearGradient id="nwRingAmbientGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.95"/>
+                    <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <circle class="nw-ring-bezel" cx="114" cy="114" r="108"></circle>
+                <circle id="tarteelRingAmbient" class="nw-ring-ambient" cx="114" cy="114" r="108"></circle>
+                <circle class="nw-ring-track" cx="114" cy="114" r="98"></circle>
+                <circle class="nw-ring-disc" cx="114" cy="114" r="89"></circle>
+                <circle id="tarteelRingProgress" class="nw-ring-prog" cx="114" cy="114" r="98" stroke-dasharray="615.75" stroke-dashoffset="615.75"></circle>
+              </svg>
+              <div class="nw-ring-inner">
+                <button type="button" class="nw-caps" onclick="openTarteelSurahPicker()" title="Sure &amp; Verssuche">
+                  <span id="tarteelSurahTriggerLabel">Al-Faatiha · 7</span>
+                  <i class="fa-solid fa-chevron-down nw-chev"></i>
+                </button>
+                <button type="button" class="nw-caps nw-caps-select" id="tarteelQariTriggerBtn" onclick="openTarteelQariPicker()" title="Rezitator wählen">
+                  <i class="fa-solid fa-user nw-caps-ico"></i>
+                  <span id="tarteelQariTriggerLabel" style="overflow:hidden;text-overflow:ellipsis;">Alafasy</span>
+                  <i class="fa-solid fa-chevron-down nw-chev"></i>
+                </button>
+                <select id="tarteelQariSelect" onchange="onQariChanged(this.value)" style="display:none;" aria-hidden="true">
                   <option value="Alafasy_128kbps" selected>Alafasy</option>
                   <option value="Husary_128kbps">Al-Hussary</option>
                   <option value="Minshawy_Murattal_128kbps">Al-Minshawy</option>
                   <option value="Abdul_Basit_Murattal_192kbps">Abdul Basit</option>
                   <option value="MaherAlMuaiqly128kbps">Al-Muaiqly</option>
+                  <option value="Abdurrahmaan_As-Sudais_192kbps">As-Sudais</option>
+                  <option value="Saood_ash-Shuraym_128kbps">Ash-Shuraym</option>
+                  <option value="Ghamadi_40kbps">Al-Ghamdi</option>
                 </select>
+                <button type="button" class="nw-caps nw-caps-listen" id="tarteelSheikhHelpBtn" onclick="playTarteelSheikhHelp()">
+                  <i class="fa-solid fa-headphones nw-caps-ico" id="tarteelSheikhHelpIcon"></i>
+                  <span>Hören</span>
+                </button>
               </div>
-              <button type="button" class="nw-caps" id="tarteelSheikhHelpBtn" onclick="playTarteelSheikhHelp()" style="justify-content:center">
-                <span style="font-size:.85rem">🎧</span> Hören
+            </div>
+
+            <!-- 4. Mode Pills: Fortlaufend | Einzelvers -->
+            <div class="nw-mode-row">
+              <button type="button" class="nw-mode-pill active-mode" id="tarteelModeContBtn" onclick="setTarteelReciteMode('continuous')">Fortlaufend</button>
+              <button type="button" class="nw-mode-pill" id="tarteelModeSingleBtn" onclick="setTarteelReciteMode('single')">Einzelvers</button>
+            </div>
+
+            <!-- 5. Glowing Capsule Dock: Book, Eye, Reset, Next -->
+            <div class="nw-tool-dock">
+              <button type="button" class="nw-dock-btn" id="tarteelBtnReadingToggle" onclick="showAllTarteelVerses()" title="Alle Verse aufdecken">
+                <i class="fa-solid fa-book-open"></i>
+              </button>
+              <button type="button" class="nw-dock-btn active-tool" id="tarteelBtnEyeToggle" onclick="showOnlyTargetTarteelAyah()" title="Hifz-Modus / Zielvers">
+                <i class="fa-solid fa-eye" id="tarteelCenterEyeIcon"></i>
+              </button>
+              <button type="button" class="nw-dock-btn" onclick="rewindTarteelPage()" title="Zurücksetzen">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+              <button type="button" class="nw-dock-btn" id="tarteelBtnNextAyah" onclick="stepTarteelTargetVerse(1)" title="Nächster Vers">
+                <i class="fa-solid fa-chevron-right"></i>
               </button>
             </div>
-          </div>
-          <div class="nw-row">
-            <div class="nw-pill" id="tarteelModeContBtn" onclick="setTarteelReciteMode('continuous')">Fortlaufend</div>
-            <div class="nw-pill" id="tarteelModeSingleBtn" onclick="setTarteelReciteMode('single')">Einzelvers</div>
-          </div>
-          <div class="nw-row">
-            <div class="nw-circle" id="tarteelBtnReadingToggle" onclick="showAllTarteelVerses()" title="Alle Verse aufdecken"><i class="fa-solid fa-book-open"></i></div>
-            <div class="nw-circle" id="tarteelBtnEyeToggle" onclick="showOnlyTargetTarteelAyah()" title="Nur Zielvers"><i class="fa-solid fa-eye-slash" id="tarteelCenterEyeIcon"></i></div>
-            <div class="nw-circle" onclick="rewindTarteelPage()" title="Zurücksetzen"><i class="fa-solid fa-rotate-left"></i></div>
-            <div class="nw-circle" id="tarteelBtnNextAyah" onclick="stepTarteelTargetVerse(1)" title="Nächster Vers"><i class="fa-solid fa-chevron-right"></i></div>
-          </div>
-        </div>
+          </aside>
 
-        <!-- Ivory mushaf panel -->
-        <div class="nw-mushaf" id="tarteelMushafCanvas">
-          <div class="stepper">
-            <span class="arr" onclick="changeTarteelPage((tarteelState.page || 1) - 1)">◄</span>
-            <span>Seite <input type="number" id="tarteelPageInput" min="1" max="604" value="1" onchange="changeTarteelPage(this.value)" style="width:40px;text-align:center;border:1px solid #d4c5a9;border-radius:6px;background:#fff;color:#047857;font-weight:900;padding:1px 0"> / 604</span>
-            <span class="arr" onclick="changeTarteelPage((tarteelState.page || 1) + 1)">►</span>
-          </div>
-          <div id="tarteelFrameBanner"><span id="tarteelSurahArabicTitle">سُورَةُ الفَاتِحَةِ</span></div>
-          <div id="tarteelBismillahRow" style="display:none;font-size:1.4rem;margin:6px 0 10px;text-align:center;color:#1f2937">
-            <span>بِسۡمِ</span> <span>ٱللَّهِ</span> <span>ٱلرَّحۡمَٰنِ</span> <span>ٱلرَّحِيمِ</span>
-          </div>
-          <div id="tarteelFlowingVersesStage" style="padding:2px 12px 16px"></div>
-        </div>
+          <!-- RIGHT PANEL: Full Mushaf Page OR Frameless Single-Verse Stage + Elevated Voice Console -->
+          <div class="nw-right-stage">
+            <!-- MODE 1: Full Ivory Mushaf Page (RTL Page Turning: Left ◀ = Next Page, Right ▶ = Prev Page) -->
+            <div class="nw-mushaf" id="tarteelMushafCanvas">
+              <div class="nw-mushaf-stepper">
+                <button type="button" class="nw-step-arr" id="tarteelNextPageBtn" onclick="changeTarteelPage((tarteelState.page || 1) + 1)" title="Nächste Seite">◀</button>
+                <span class="nw-step-lbl">Seite</span>
+                <input type="number" id="tarteelPageInput" min="1" max="604" value="1" onchange="changeTarteelPage(this.value)">
+                <span class="nw-step-tot">/ 604</span>
+                <button type="button" class="nw-step-arr" id="tarteelPrevPageBtn" onclick="changeTarteelPage((tarteelState.page || 1) - 1)" title="Vorherige Seite">▶</button>
+              </div>
+              <div id="tarteelFrameBanner"><span id="tarteelSurahArabicTitle">سُورَةُ الْفَاتِحَةِ</span></div>
+              <div id="tarteelBismillahRow" style="display:none;">
+                <span>بِسۡمِ</span> <span>ٱللَّهِ</span> <span>ٱلرَّحۡمَٰنِ</span> <span>ٱلرَّحِيمِ</span>
+              </div>
+              <div id="tarteelFlowingVersesStage"></div>
+            </div>
 
-        <!-- Bottom bar: status pill + mic FAB + engine pill -->
-        <div class="nw-bottom">
-          <div id="tarteelVerificationBanner" class="nw-status">
-            <span class="nw-dot"></span>
-            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis"><span id="tarteelModeBadgeIndicator" style="color:#6ee7b7">Fortlaufend</span> · <span id="tarteelTargetStatusText">Ziel: Vers 1</span></span>
-          </div>
-          <div style="position:absolute;bottom:4px;left:16px;display:flex;align-items:flex-end;gap:2px;height:14px;opacity:.6;pointer-events:none">
-            <i style="width:2.5px;height:6px;background:#34d399;border-radius:2px"></i><i style="width:2.5px;height:12px;background:#34d399;border-radius:2px"></i><i style="width:2.5px;height:9px;background:#0ea5e9;border-radius:2px"></i><i style="width:2.5px;height:13px;background:#34d399;border-radius:2px"></i>
-          </div>
-          <button id="tarteelEmeraldFab" class="nw-fab" onclick="toggleTarteelRecitation()" title="Mikrofon starten/stoppen">
-            <i class="fa-solid fa-microphone" id="tarteelEmeraldFabIcon"></i>
-          </button>
-          <button type="button" class="nw-engine voice-engine-switch-pill" onclick="QuranVoiceAI.openEngineModal()" title="KI-Motor wählen">
-            <span>Google Speech</span>
-            <span style="display:flex;align-items:center;gap:3px"><i class="fa-solid fa-microphone" style="font-size:.7rem"></i><span class="engine-badge-icon">⚡</span></span>
-            <span class="engine-badge-title" style="display:none">Whisper</span>
-          </button>
-          <div style="position:absolute;bottom:4px;right:16px;display:flex;align-items:flex-end;gap:2px;height:16px;opacity:.6;pointer-events:none">
-            <i style="width:2.5px;height:13px;background:#0ea5e9;border-radius:2px"></i><i style="width:2.5px;height:9px;background:#34d399;border-radius:2px"></i><i style="width:2.5px;height:12px;background:#0ea5e9;border-radius:2px"></i><i style="width:2.5px;height:6px;background:#34d399;border-radius:2px"></i>
-          </div>
-        </div>
+            <!-- MODE 2: Frameless Single-Verse Focus Stage (Floating on Dark Jade Background) -->
+            <div class="nw-single-stage" id="tarteelSingleVerseStage" style="display:none;">
+              <div class="nw-sv-meta">
+                <button type="button" class="nw-sv-arr" onclick="stepTarteelTargetVerse(1)" title="Nächster Vers">◀</button>
+                <span id="tarteelSingleMetaLabel">سُورَةُ الْفَاتِحَةِ · Vers 1 / 7</span>
+                <button type="button" class="nw-sv-arr" onclick="stepTarteelTargetVerse(-1)" title="Vorheriger Vers">▶</button>
+              </div>
+              <div id="tarteelSingleBasmalah" style="display:none;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>
+              <div id="tarteelSingleArabic"></div>
+              <div id="tarteelSingleTranslation"></div>
+              <div class="nw-sv-divider" aria-hidden="true"><span class="nw-sv-diamond"></span></div>
+            </div>
 
-        <!-- Live speech bubble (shown while recording) -->
-        <div id="tarteelSpeechBubble" style="display:none;margin:8px 6px 0;padding:7px 10px;border-radius:12px;background:rgba(4,40,30,.7);border:1px solid rgba(52,211,153,.4);font-size:.78rem;color:#a7f3d0;display:none">
-          <div style="display:flex;align-items:center;gap:6px;overflow:hidden">
-            <i class="fa-solid fa-wave-square" style="color:#34d399;font-size:.72rem"></i>
-            <span id="tarteelSpeechLiveText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">…</span>
+            <!-- Live speech transcript & timer (visible during active recitation) -->
+            <div class="nw-live-strip">
+              <div id="tarteelSpeechBubble" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(6,38,29,0.85);border:1px solid rgba(52,211,153,0.4);font-size:0.78rem;color:#a7f3d0;max-width:100%;">
+                <div style="display:flex;align-items:center;gap:7px;overflow:hidden;">
+                  <i class="fa-solid fa-wave-square" style="color:#34d399;font-size:0.72rem;"></i>
+                  <span id="tarteelSpeechLiveText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;">…</span>
+                </div>
+                <span id="tarteelMatchScoreBadge" style="font-size:0.64rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.25);color:#34d399;flex-shrink:0;">Höre…</span>
+              </div>
+              <div id="tarteelTimerPill" style="display:none;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:rgba(6,38,29,0.8);border:1px solid rgba(52,211,153,0.32);font-size:0.72rem;color:#a7f3d0;font-weight:800;">
+                ⏱ <span id="tarteelTimerNumbers">00:00</span>
+              </div>
+            </div>
+
+            <!-- Sleek Floating Bottom Control Bar -->
+            <div class="nw-bottom-bar">
+              <div class="nw-wave-bars" aria-hidden="true">
+                <i style="height:5px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:9px"></i><i style="height:22px"></i><i style="height:13px"></i><i style="height:24px"></i><i style="height:11px"></i><i style="height:17px"></i><i style="height:7px"></i>
+              </div>
+
+              <div id="tarteelVerificationBanner" class="nw-status-pill">
+                <div class="nw-status-top">
+                  <span class="nw-dot"></span>
+                  <span id="tarteelStatusHeadline">Bereit (Mikrofon)</span>
+                  <span id="tarteelModeBadgeIndicator" style="display:none">Fortlaufend</span>
+                </div>
+                <div class="nw-status-sub">• <span id="tarteelTargetStatusText">Ziel: Vers 1</span></div>
+              </div>
+
+              <div class="nw-fab-halo">
+                <span class="nw-sonic-r1" aria-hidden="true"></span>
+                <span class="nw-sonic-r2" aria-hidden="true"></span>
+                <button type="button" id="tarteelEmeraldFab" class="nw-fab" onclick="toggleTarteelRecitation()" title="Mikrofon starten/stoppen">
+                  <i class="fa-solid fa-microphone" id="tarteelEmeraldFabIcon"></i>
+                </button>
+              </div>
+
+              <button type="button" class="nw-engine voice-engine-switch-pill" onclick="QuranVoiceAI.openEngineModal()" title="KI-Motor wählen">
+                <span class="engine-badge-title">Google Speech</span>
+                <i class="fa-solid fa-microphone nw-eng-mic"></i>
+              </button>
+
+              <div class="nw-wave-bars" aria-hidden="true">
+                <i style="height:7px"></i><i style="height:17px"></i><i style="height:11px"></i><i style="height:24px"></i><i style="height:13px"></i><i style="height:22px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:10px"></i><i style="height:5px"></i>
+              </div>
+            </div>
           </div>
-          <span id="tarteelMatchScoreBadge" style="font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(16,185,129,.25);color:#34d399;flex-shrink:0">Höre…</span>
-        </div>
-        <div id="tarteelTimerPill" style="display:none;margin:6px 6px 0;padding:4px 10px;border-radius:10px;background:rgba(4,40,30,.6);border:1px solid rgba(52,211,153,.3);font-size:.7rem;color:#a7f3d0;font-weight:800;text-align:center">
-          ⏱ <span id="tarteelTimerNumbers">00:00</span>
         </div>
 
         <!-- Functional Interactive Bottom Sheet: Erkennung von Auswendiglernfehlern -->        <!-- Functional Interactive Bottom Sheet: Erkennung von Auswendiglernfehlern -->
@@ -6102,19 +7516,32 @@
       <!-- TAB 7: MURĀJA'A HIFZ-QUIZ (Point 16 Exact Layout)       -->
       <!-- ======================================================= -->
       <div id="paneQuiz" class="tab-pane" style="display: none;">
-        <!-- Top Bar: ONLY Surah Selector (with Quran Book Icon & Neo-3D Picker) + Score Badge (NO title text, NO Juz Amma buttons!) -->
-        <div class="neo3d-unified-toolbar" style="margin-bottom: 12px;">
+        <!-- Top Navigation Row: Return to Rezitation Switch + Top-Right Back Button (returns to Smart Recitation!) -->
+        <div style="direction: ltr; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+          <div style="display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(8, 42, 33, 0.48); backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%); border: 1px solid rgba(110, 231, 183, 0.32); box-shadow: inset 0 1px 1px rgba(209, 250, 229, 0.18);">
+            <button type="button" onclick="returnFromQuizToRecitation()" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: #a7f3d0; font-family: inherit; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+              <i class="fa-solid fa-microphone"></i> <span>Rezitation</span>
+            </button>
+            <button type="button" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(110, 231, 183, 0.52); background: linear-gradient(160deg, rgba(20, 108, 84, 0.58), rgba(9, 54, 43, 0.78)); color: #ecfdf5; font-family: inherit; font-size: 0.76rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: default;">
+              <i class="fa-solid fa-graduation-cap" style="color: #6ee7b7;"></i> <span>Quiz</span>
+            </button>
+          </div>
+          <button type="button" class="nw-quiz-back-btn" onclick="returnFromQuizToRecitation()" title="Zurück zur Rezitation / گەڕانەوە بۆ خوێندنەوە">‹</button>
+        </div>
+
+        <!-- Top Bar: Jade-Glass Surah & Ayah Selector (Same QkHub Menu as Smart Recitation) + Score Badge -->
+        <div class="neo3d-unified-toolbar" style="margin-bottom: 12px; background: linear-gradient(160deg, rgba(18, 96, 75, 0.34), rgba(7, 38, 30, 0.52)); backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%); border: 1px solid rgba(110, 231, 183, 0.32); border-radius: 18px; padding: 8px 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.35), inset 0 1px 1px rgba(209,250,229,0.22);">
           <div style="display: flex; align-items: center; gap: 8px; width: 100%;">
-            <button type="button" id="quizSurahPickerTrigger" onclick="openSurahPickerFor('quiz')" class="neo3d-surah-trigger" style="flex: 1; min-width: 0; background: rgba(0, 0, 0, 0.38); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; padding: 9px 12px; justify-content: space-between;">
+            <button type="button" id="quizSurahPickerTrigger" onclick="openQuizJadeSurahPicker()" class="neo3d-surah-trigger" style="flex: 1; min-width: 0; background: linear-gradient(160deg, rgba(20, 92, 72, 0.42), rgba(8, 38, 30, 0.58)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(110, 231, 183, 0.36); border-radius: 999px; padding: 9px 15px; justify-content: space-between; box-shadow: inset 0 1px 1px rgba(209,250,229,0.18);">
               <span style="display: flex; align-items: center; gap: 8px; overflow: hidden; text-overflow: ellipsis;">
-                <i class="fa-solid fa-book-open" style="color: #fbbf24; font-size: 0.95rem;"></i>
-                <span id="mqSurahTriggerLabel" style="overflow: hidden; text-overflow: ellipsis; font-size: 0.88rem;">1. Al-Faatiha (الفاتحة)</span>
+                <i class="fa-solid fa-book-open" style="color: #6ee7b7; font-size: 0.92rem;"></i>
+                <span id="mqSurahTriggerLabel" style="overflow: hidden; text-overflow: ellipsis; font-size: 0.86rem; color: #ecfdf5; font-weight: 700;">Al-Faatiha (ٱلْفَاتِحَةِ) · 7</span>
               </span>
-              <i class="fa-solid fa-chevron-down" style="font-size: 0.74rem; color: #94a3b8; flex-shrink: 0;"></i>
+              <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; color: #99d5c2; flex-shrink: 0;"></i>
             </button>
             <select id="sheikhQuizSurahSelect" style="display: none;"></select>
 
-            <span style="background: rgba(250,204,21,0.18); border: 1px solid rgba(250,204,21,0.4); color: #fef08a; font-weight: 900; font-size: 0.86rem; padding: 7px 12px; border-radius: 14px; flex-shrink: 0;">
+            <span style="background: rgba(250,204,21,0.16); border: 1px solid rgba(250,204,21,0.42); color: #fef08a; font-weight: 900; font-size: 0.85rem; padding: 7px 13px; border-radius: 999px; flex-shrink: 0;">
               🏆 <b id="sqScoreCounter">0</b>
             </span>
           </div>
@@ -7840,7 +9267,7 @@
     </div>
   </div>
 
-  <script src="app_ultimate_extensions.js?v=v3_r109"></script>
+  <script src="app_ultimate_extensions.js?v=v3_r113"></script>
   <script src="dalail_chapters_data.js"></script>
   <script src="burda_chapters_data.js"></script>
   <script src="dalail_burda_tajweed_data.js"></script>
@@ -7848,15 +9275,15 @@
   <script src="asmaa_allah_data.js"></script>
   <script src="hujra_lessons_data.js?v=v3_r85"></script>
   <script src="hujra_lessons_engine.js?v=v3_r85"></script>
-  <script src="app_v4_master_overhaul.js?v=v3_r104"></script>
-  <script src="murajaa_features_engine.js?v=v3_r85"></script>
+  <script src="app_v4_master_overhaul.js?v=v3_r113"></script>
+  <script src="murajaa_features_engine.js?v=v3_r113"></script>
   <script src="pwa_installer.js?v=v3_r85"></script>
   <script src="v3_enhancements.js?v=v3_r85"></script>
-<script src="v3_l10n_runtime.js?v=v3_r85"></script>
+<script src="v3_l10n_runtime.js?v=v3_r110"></script>
   <script src="tafsir_nami_text_data.js?v=v3_r85"></script>
   <script src="nami_tafsir_sync.js?v=v3_r85"></script>
   <script src="tafsir_sheet.js?v=v3_r101"></script>
-<script src="tafsir_hub.js?v=v3_r104"></script>
+<script src="tafsir_hub.js?v=v3_r113"></script>
   <script>
     window.toggleScreenFitMode = function() {
       const isFull = document.body.classList.contains('screen-fit-full');

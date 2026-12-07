@@ -1958,7 +1958,8 @@
       const sMeta = surahs.find(s => s.id === num);
       const trigLbl = document.getElementById('mqSurahTriggerLabel');
       if (trigLbl && sMeta) {
-        trigLbl.textContent = `${sMeta.id}. ${sMeta.name} (${sMeta.arabic})`;
+        const vCount = sMeta.versesCount || sMeta.ayahCount || 7;
+        trigLbl.textContent = `${sMeta.name} (${sMeta.arabic}) · ${vCount}`;
       }
       if (typeof window.showToast === 'function') {
         window.showToast(`🎯 کوئیز حفظ برای سوره ${sMeta ? sMeta.name : num} بارگذاری شد`);

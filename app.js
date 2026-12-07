@@ -4163,6 +4163,8 @@ function switchMainTab(name) {
     hifz: 'wordStudio',
     wordStudio: 'wordStudio',
     mic: 'micTest',
+    mictest: 'micTest',
+    tarteel: 'micTest',
     micTest: 'micTest',
     tafsir: 'tafsir',
     memorized: 'hifzArchive',

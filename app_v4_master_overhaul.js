@@ -1608,7 +1608,7 @@
     const isMem = (typeof isVerseMemorized === 'function' && isVerseMemorized(sNum, aNum)) ||
                   (typeof isVerseBookmarked === 'function' && isVerseBookmarked(sNum, aNum));
 
-    ['mushafStarBtn', 'wsStarBtn', 'tarteelStarBtn', 'tafsirStarBtn', 'repStarBtn'].forEach(id => {
+    ['mushafStarBtn', 'wsStarBtn', 'tafsirStarBtn', 'repStarBtn'].forEach(id => {
       const btn = document.getElementById(id);
       if (btn) {
         btn.classList.toggle('starred', isMem);
@@ -1619,6 +1619,9 @@
         }
       }
     });
+    if (window.QkHub && typeof window.QkHub.syncStarState === 'function') {
+      try { window.QkHub.syncStarState(); } catch (e) {}
+    }
   }
   window.updateSectionStarButtons = updateSectionStarButtons;
 
@@ -1771,12 +1774,18 @@
   };
   window.sheikhQuizState = sheikhQuizState;
 
+  function formatQuizSurahBadge(sMeta) {
+    if (!sMeta) return '';
+    const vCount = sMeta.versesCount || sMeta.ayahCount || 7;
+    return `${sMeta.name} (${sMeta.arabic}) · ${vCount}`;
+  }
+
   function initSheikhQuizStudio() {
     const surahs = window.ALL_114_SURAHS || [];
-    const sMeta = surahs.find(s => s.id === (sheikhQuizState.selectedSurah || 1)) || surahs[0] || { id: 1, name: 'Al-Fatiha', arabic: 'الفاتحة' };
+    const sMeta = surahs.find(s => s.id === (sheikhQuizState.selectedSurah || 1)) || surahs[0] || { id: 1, name: 'Al-Faatiha', arabic: 'ٱلْفَاتِحَةِ', versesCount: 7 };
     const trigLbl = document.getElementById('mqSurahTriggerLabel');
     if (trigLbl) {
-      trigLbl.textContent = `${sMeta.id}. ${sMeta.name} (${sMeta.arabic})`;
+      trigLbl.textContent = formatQuizSurahBadge(sMeta);
     }
     generateNewSheikhQuestion(false);
   }
@@ -1796,7 +1805,7 @@
     const sMeta = surahs.find(s => s.id === num);
     const trigLbl = document.getElementById('mqSurahTriggerLabel');
     if (trigLbl && sMeta) {
-      trigLbl.textContent = `${sMeta.id}. ${sMeta.name} (${sMeta.arabic})`;
+      trigLbl.textContent = formatQuizSurahBadge(sMeta);
     }
     generateNewSheikhQuestion(false);
     if (typeof showToast === 'function') {
@@ -1804,6 +1813,37 @@
     }
   };
   window.onMurajaaSurahChanged = window.onSheikhQuizSurahChange;
+
+  window.setSheikhQuizSpecificVerse = function (sId, ayahNum) {
+    const num = parseInt(sId, 10) || 1;
+    sheikhQuizState.selectedSurah = num;
+    sheikhQuizState.currentSurah = num;
+    sheikhQuizState.rangeType = 'surah';
+    const verses = (typeof getVersesForSurah === 'function') ? getVersesForSurah(num) : [];
+    if (!verses || verses.length === 0) {
+      window.onSheikhQuizSurahChange(num);
+      return;
+    }
+    const maxStart = Math.max(0, verses.length - 2);
+    let idx = verses.findIndex(v => v.num === parseInt(ayahNum, 10));
+    if (idx < 0) idx = 0;
+    if (idx > maxStart) idx = maxStart;
+    const promptV = verses[idx] || verses[0];
+    const nextV = verses[idx + 1] || verses[0];
+
+    sheikhQuizState.promptAyah = promptV.num;
+    sheikhQuizState.continuationAyah = nextV.num;
+    sheikhQuizState.promptObj = promptV;
+    sheikhQuizState.nextObj = nextV;
+    sheikhQuizState.isRevealed = false;
+    stopSheikhQuizMicResources();
+    const liveBox = document.getElementById('sqLiveReciteBox');
+    if (liveBox) liveBox.style.display = 'none';
+    renderSheikhQuizCard(verses);
+  };
+  window.stopSheikhQuizAllAudio = function () {
+    stopSheikhQuizMicResources();
+  };
 
   function generateNewSheikhQuestion(autoPlaySheikh) {
     const targetSurah = sheikhQuizState.selectedSurah || 1;
@@ -1842,7 +1882,7 @@
     const isKu = (window.quran_app_language === 'ku');
 
     const trigLbl = document.getElementById('mqSurahTriggerLabel');
-    if (trigLbl) trigLbl.textContent = `${sMeta.id}. ${sMeta.name} (${sMeta.arabic})`;
+    if (trigLbl) trigLbl.textContent = formatQuizSurahBadge(sMeta);
 
     const promptBadge = document.getElementById('sqPromptBadge');
     const promptAr = document.getElementById('sqPromptArabic');

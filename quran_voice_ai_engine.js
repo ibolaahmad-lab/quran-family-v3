@@ -1874,9 +1874,13 @@
   };
 
   function updateEngineBadgesUI() {
-    const current = ENGINES[activeEngineId] || ENGINES.groq_whisper;
+    const current = ENGINES[activeEngineId] || ENGINES.google_speech || ENGINES.groq_whisper;
     const badges = document.querySelectorAll('.voice-engine-switch-pill');
     badges.forEach(b => {
+      if (b.classList.contains('nw-engine')) {
+        b.innerHTML = `<span class="engine-badge-title">${current.name}</span><i class="fa-solid fa-microphone nw-eng-mic"></i>`;
+        return;
+      }
       b.innerHTML = `
         <span class="engine-badge-icon" style="color: ${current.color};">${current.icon}</span>
         <span class="engine-badge-title">${current.name}</span>

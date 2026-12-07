@@ -2121,64 +2121,92 @@ function setTarteelReciteMode(mode) {
   tarteelState.reciteMode = mode;
   try { localStorage.setItem('tarteel_recite_mode', mode); } catch (e) {}
 
+  const pane = document.getElementById('paneMicTest');
+  const mushafBox = document.getElementById('tarteelMushafCanvas');
+  const singleBox = document.getElementById('tarteelSingleVerseStage');
   const singleBtn = document.getElementById('tarteelModeSingleBtn');
   const contBtn = document.getElementById('tarteelModeContBtn');
   const badge = document.getElementById('tarteelModeBadgeIndicator');
+  const isSingle = (mode === 'single');
 
-  if (mode === 'single') {
+  if (pane) pane.classList.toggle('mode-single-verse', isSingle);
+  if (mushafBox) mushafBox.style.display = isSingle ? 'none' : '';
+  if (singleBox) singleBox.style.display = isSingle ? 'flex' : 'none';
+
+  if (isSingle) {
     if (singleBtn) {
-      singleBtn.style.background = 'linear-gradient(135deg, #10b981, #047857)';
-      singleBtn.style.color = '#fff';
-      singleBtn.style.boxShadow = '0 2px 6px rgba(16,185,129,0.3)';
+      singleBtn.classList.add('active-mode');
+      singleBtn.style.background = '';
+      singleBtn.style.color = '';
+      singleBtn.style.boxShadow = '';
     }
     if (contBtn) {
-      contBtn.style.background = 'transparent';
-      contBtn.style.color = '#94a3b8';
-      contBtn.style.boxShadow = 'none';
+      contBtn.classList.remove('active-mode');
+      contBtn.style.background = '';
+      contBtn.style.color = '';
+      contBtn.style.boxShadow = '';
     }
     if (badge) {
       badge.textContent = getTarteelText('singleModeBadge');
-      badge.style.background = 'rgba(16,185,129,0.3)';
     }
+    renderTarteelMushafPage();
     updateTarteelStatusText(getTarteelText('singleModeDesc', tarteelState.targetAyah));
   } else {
     if (contBtn) {
-      contBtn.style.background = 'linear-gradient(135deg, #10b981, #047857)';
-      contBtn.style.color = '#fff';
-      contBtn.style.boxShadow = '0 2px 6px rgba(16,185,129,0.3)';
+      contBtn.classList.add('active-mode');
+      contBtn.style.background = '';
+      contBtn.style.color = '';
+      contBtn.style.boxShadow = '';
     }
     if (singleBtn) {
-      singleBtn.style.background = 'transparent';
-      singleBtn.style.color = '#94a3b8';
-      singleBtn.style.boxShadow = 'none';
+      singleBtn.classList.remove('active-mode');
+      singleBtn.style.background = '';
+      singleBtn.style.color = '';
+      singleBtn.style.boxShadow = '';
     }
     if (badge) {
       badge.textContent = getTarteelText('contModeBadge');
-      badge.style.background = 'rgba(56,189,248,0.3)';
     }
+    renderTarteelMushafPage();
     updateTarteelStatusText(getTarteelText('contModeDesc', tarteelState.targetAyah));
   }
 }
 window.setTarteelReciteMode = setTarteelReciteMode;
 
+function getTarteelMicHeadline(isListening) {
+  let lang = 'de';
+  try {
+    lang = localStorage.getItem('quran_app_language') || (typeof currentAppLanguage !== 'undefined' ? currentAppLanguage : null) || 'de';
+  } catch (e) {}
+  if (lang === 'ku') return isListening ? 'گوێگرتن (مایکرۆفۆن)' : 'ئامادەیە (مایکرۆفۆن)';
+  if (lang === 'ar') return isListening ? 'جاري الاستماع (ميكروفون)' : 'جاهز (ميكروفون)';
+  if (lang === 'fa') return isListening ? 'در حال شنیدن (میکروفون)' : 'آماده (میکروفون)';
+  if (lang === 'en') return isListening ? 'Listening (Mic)' : 'Ready (Microphone)';
+  return isListening ? 'Höre (Mikrofon)' : 'Bereit (Mikrofon)';
+}
+
 function updateTarteelStatusText(text, isSuccess, isError) {
   const statusEl = document.getElementById('tarteelTargetStatusText');
   const bannerEl = document.getElementById('tarteelVerificationBanner');
-  if (statusEl) statusEl.textContent = text;
-  if (bannerEl) {
-    if (isSuccess) {
-      bannerEl.style.background = 'rgba(16, 185, 129, 0.22)';
-      bannerEl.style.borderColor = '#10b981';
-      bannerEl.style.color = '#6ee7b7';
-    } else if (isError) {
-      bannerEl.style.background = 'rgba(239, 68, 68, 0.22)';
-      bannerEl.style.borderColor = '#ef4444';
-      bannerEl.style.color = '#fca5a5';
-    } else {
-      bannerEl.style.background = 'rgba(16, 185, 129, 0.1)';
-      bannerEl.style.borderColor = 'rgba(16, 185, 129, 0.35)';
-      bannerEl.style.color = '#a7f3d0';
+  const headlineEl = document.getElementById('tarteelStatusHeadline');
+
+  if (headlineEl) {
+    headlineEl.textContent = getTarteelMicHeadline(!!tarteelState.isRecording);
+  }
+  if (statusEl && typeof text === 'string') {
+    let cleanText = text.replace(/^🎯\s*/, '');
+    if (!isSuccess && !isError && cleanText.indexOf(' · ') !== -1) {
+      cleanText = cleanText.split(' · ')[0];
     }
+    statusEl.textContent = cleanText;
+    statusEl.title = text;
+  }
+  if (bannerEl) {
+    bannerEl.style.background = '';
+    bannerEl.style.borderColor = '';
+    bannerEl.style.color = '';
+    bannerEl.classList.toggle('is-success', !!isSuccess);
+    bannerEl.classList.toggle('is-error', !!isError);
   }
 }
 
@@ -2232,8 +2260,15 @@ function rewindTarteelPage() {
 }
 window.rewindTarteelPage = rewindTarteelPage;
 
-// Mode 1 (Book Icon): Reveal ALL verses on page (Full Mushaf Reading View)
+// Mode 1 (Book Icon): Reveal ALL verses on page (or show slate preview words in Single-Verse mode)
 function showAllTarteelVerses() {
+  if (tarteelState.reciteMode === 'single') {
+    tarteelState.svStrictVeil = false;
+    try { localStorage.setItem('tarteel_sv_veil', '0'); } catch (e) {}
+    renderTarteelMushafPage();
+    if (typeof showToast === 'function') showToast(getTarteelText('readingModeToast'));
+    return;
+  }
   tarteelState.hideMode = false;
   const verses = getTarteelVersesForPage(tarteelState.page);
   verses.forEach(v => {
@@ -2245,8 +2280,15 @@ function showAllTarteelVerses() {
 window.showAllTarteelVerses = showAllTarteelVerses;
 window.toggleTarteelReadingMode = showAllTarteelVerses;
 
-// Mode 2 (Eye Icon): Reveal ONLY the marked target ayah, keep all other verses blank/hidden
+// Mode 2 (Eye Icon): Hifz Hide Mode (or toggle strict Hifz frosted-glass veil in Single-Verse mode)
 function showOnlyTargetTarteelAyah() {
+  if (tarteelState.reciteMode === 'single') {
+    tarteelState.svStrictVeil = !tarteelState.svStrictVeil;
+    try { localStorage.setItem('tarteel_sv_veil', tarteelState.svStrictVeil ? '1' : '0'); } catch (e) {}
+    renderTarteelMushafPage();
+    if (typeof showToast === 'function') showToast(getTarteelText(tarteelState.svStrictVeil ? 'hifzModeToast' : 'readingModeToast'));
+    return;
+  }
   tarteelState.hideMode = true;
   tarteelState.revealed = {};
   tarteelState.revealedWords = {};
@@ -2279,40 +2321,69 @@ function changeTarteelPage(pNum) {
 }
 window.changeTarteelPage = changeTarteelPage;
 
-// Sheikh Help Audio Playback
+// Sheikh Help Audio Playback (with Offline Cache + Live Green Ring Progress)
 function playTarteelSheikhHelp() {
   if (tarteelState.isSheikhPlaying && tarteelState.sheikhAudio) {
     tarteelState.sheikhAudio.pause();
     tarteelState.isSheikhPlaying = false;
     const icon = document.getElementById('tarteelSheikhHelpIcon');
     if (icon) icon.className = 'fa-solid fa-headphones';
+    if (!tarteelState.isRecording && window.SmartVoiceFX) {
+      try { window.SmartVoiceFX.stop(); } catch (e) {}
+    }
     return;
   }
 
   const s = tarteelState.surah || 1;
   const a = tarteelState.targetAyah || 1;
-  const qari = (document.getElementById('tarteelQariSelect') && document.getElementById('tarteelQariSelect').value) || 'Alafasy_128kbps';
+  const qari = (document.getElementById('tarteelQariSelect') && document.getElementById('tarteelQariSelect').value)
+    || (window.state && window.state.qari)
+    || localStorage.getItem('quran_qari')
+    || 'Alafasy_128kbps';
   const sPad = String(s).padStart(3, '0');
   const aPad = String(a).padStart(3, '0');
-  const audioUrl = `https://everyayah.com/data/${qari}/${sPad}${aPad}.mp3`;
+  const netUrl = `https://everyayah.com/data/${qari}/${sPad}${aPad}.mp3`;
 
   if (!tarteelState.sheikhAudio) {
     tarteelState.sheikhAudio = new Audio();
   }
-  tarteelState.sheikhAudio.src = audioUrl;
-  tarteelState.sheikhAudio.play().then(() => {
-    tarteelState.isSheikhPlaying = true;
-    const icon = document.getElementById('tarteelSheikhHelpIcon');
-    if (icon) icon.className = 'fa-solid fa-pause';
-  }).catch(err => {
-    console.log('Sheikh audio play notice:', err);
-  });
+  const aud = tarteelState.sheikhAudio;
 
-  tarteelState.sheikhAudio.onended = () => {
+  aud.ontimeupdate = () => {
+    if (aud.duration && isFinite(aud.duration) && window.SmartVoiceFX) {
+      try { window.SmartVoiceFX.progress((aud.currentTime / aud.duration) * 100); } catch (e) {}
+    }
+  };
+  aud.onended = () => {
     tarteelState.isSheikhPlaying = false;
     const icon = document.getElementById('tarteelSheikhHelpIcon');
     if (icon) icon.className = 'fa-solid fa-headphones';
+    if (!tarteelState.isRecording && window.SmartVoiceFX) {
+      try { window.SmartVoiceFX.completeAyah(); setTimeout(() => { if (!tarteelState.isRecording && !tarteelState.isSheikhPlaying) window.SmartVoiceFX.stop(); }, 540); } catch (e) {}
+    }
   };
+
+  const startPlayback = (srcUrl) => {
+    aud.src = srcUrl;
+    aud.play().then(() => {
+      tarteelState.isSheikhPlaying = true;
+      const icon = document.getElementById('tarteelSheikhHelpIcon');
+      if (icon) icon.className = 'fa-solid fa-pause';
+      if (window.SmartVoiceFX && !tarteelState.isRecording) {
+        try { window.SmartVoiceFX.start(); } catch (e) {}
+      }
+    }).catch(err => {
+      console.log('Sheikh audio play notice:', err);
+    });
+  };
+
+  if (window.CornerPlayer && typeof window.CornerPlayer.hydrateCachedAyahBlob === 'function') {
+    window.CornerPlayer.hydrateCachedAyahBlob(qari, s, a).then(cachedUrl => {
+      startPlayback(cachedUrl || netUrl);
+    }).catch(() => startPlayback(netUrl));
+  } else {
+    startPlayback(netUrl);
+  }
 }
 window.playTarteelSheikhHelp = playTarteelSheikhHelp;
 
@@ -2549,9 +2620,14 @@ function feedTarteelDeltaTokens(deltaTokens, rawDisplayText) {
       v3ArmAyahSilenceHeal(targetV, res.totalWords, rawDisplayText);
     }
 
-    /* r109: drive the ring/progress visuals from the aligner cursor */
-    if (window.SmartVoiceFX && res.totalWords) {
-      try { window.SmartVoiceFX.progress((res.cursor / res.totalWords) * 100); } catch (e) {}
+    /* r111: drive the green progress ring & equalizer burst from matchedWords */
+    if (window.SmartVoiceFX) {
+      try {
+        window.SmartVoiceFX.voiceBurst();
+        if (res.totalWords) {
+          window.SmartVoiceFX.progress((res.matchedWords / res.totalWords) * 100);
+        }
+      } catch (e) {}
     }
 
     if (scoreBadge) {
@@ -2650,7 +2726,9 @@ function startTarteelRecitation() {
     scoreBadge.style.background = 'rgba(16,185,129,0.25)';
     scoreBadge.style.color = '#34d399';
   }
-  /* r105 visual FX: status capsule + FAB halo + live wave */
+  /* r110 visual FX: status capsule + FAB halo + live wave */
+  const headlineStart = document.getElementById('tarteelStatusHeadline');
+  if (headlineStart) headlineStart.textContent = getTarteelMicHeadline(true);
   if (window.SmartVoiceFX) { try { window.SmartVoiceFX.start(); } catch (e) {} }
 
   if (tarteelState.timerInterval) clearInterval(tarteelState.timerInterval);
@@ -2716,6 +2794,10 @@ function onAyahSuccessfullyRecognized(targetV, spoken) {
   tarteelState.revealed[key] = true;
   tarteelState.revealedWords[key] = displayWords.length;
 
+  if (window.SmartVoiceFX) {
+    try { window.SmartVoiceFX.completeAyah(); } catch (e) {}
+  }
+
   if (tarteelState.settings.soundOnMistake) {
     playTarteelTone('success');
   }
@@ -2726,49 +2808,43 @@ function onAyahSuccessfullyRecognized(targetV, spoken) {
 
   const verses = getTarteelVersesForPage(tarteelState.page);
   const curIdx = verses.findIndex(v => v.num === targetV.num && v.surahNum === targetV.surahNum);
+  const modeDescKey = (tarteelState.reciteMode === 'single') ? 'singleModeDesc' : 'contModeDesc';
 
-  if (tarteelState.reciteMode === 'single') {
-    tarteelState.userStopped = false;
-    stopTarteelRecitation(true);
-    if (curIdx >= 0 && curIdx < verses.length - 1) {
-      tarteelState.targetAyah = verses[curIdx + 1].num;
-      tarteelState.surah = verses[curIdx + 1].surahNum;
-    } else if (tarteelState.page < 604) {
-      changeTarteelPage(tarteelState.page + 1);
+  if (tarteelState._svAdvanceTimer) {
+    clearTimeout(tarteelState._svAdvanceTimer);
+    tarteelState._svAdvanceTimer = null;
+  }
+
+  // Seamless continuous auto-advance in BOTH Single-Verse Focus Mode and Full-Page Mode!
+  if (curIdx >= 0 && curIdx < verses.length - 1) {
+    tarteelState.targetAyah = verses[curIdx + 1].num;
+    tarteelState.surah = verses[curIdx + 1].surahNum;
+    const nextKey = `${tarteelState.surah}:${tarteelState.targetAyah}`;
+    if (tarteelState.reciteMode === 'single') {
+      delete tarteelState.revealed[nextKey];
+      delete tarteelState.revealedWords[nextKey];
     }
     syncTarteelAlignerToTarget(true);
-    renderTarteelMushafPage();
-    updateTarteelStatusText(getTarteelText('matchSuccess', targetV.num) + ' · ' + getTarteelText('singleModeDesc', tarteelState.targetAyah), true);
-    if (typeof showToast === 'function') {
-      showToast(getTarteelText('matchSuccess', targetV.num));
-    }
-    // Auto-continue: single-verse mode used to stop the microphone after every
-    // ayah, so recitation appeared to freeze mid-session. Resume listening by
-    // itself unless the user pressed stop.
-    setTimeout(() => {
-      if (!tarteelState.isRecording && !tarteelState.userStopped && tarteelState.reciteMode === 'single') {
-        startTarteelRecitation();
-      }
-    }, 900);
-  } else {
-    // Mode 2: Continuous (Default!) -> Advance targetAyah IMMEDIATELY with ZERO deaf pause so next ayah words are never dropped!
-    if (curIdx >= 0 && curIdx < verses.length - 1) {
-      tarteelState.targetAyah = verses[curIdx + 1].num;
-      tarteelState.surah = verses[curIdx + 1].surahNum;
-      syncTarteelAlignerToTarget(true);
-      renderTarteelMushafPage();
-      updateTarteelStatusText(getTarteelText('matchSuccess', targetV.num) + ' · ' + getTarteelText('contModeDesc', tarteelState.targetAyah), true);
-    } else if (tarteelState.page < 604) {
-      playTarteelTone('pageComplete');
-      updateTarteelStatusText(getTarteelText('pageComplete', tarteelState.page), true);
-      if (typeof showToast === 'function') {
-        showToast(getTarteelText('pageComplete', tarteelState.page));
-      }
-      changeTarteelPage(tarteelState.page + 1);
-      syncTarteelAlignerToTarget(true);
+    if (tarteelState.reciteMode === 'single') {
+      // Brief 280ms golden completion beat before crossfading to the next verse (aligner is ALREADY listening!)
+      tarteelState._svAdvanceTimer = setTimeout(() => {
+        tarteelState._svAdvanceTimer = null;
+        renderTarteelMushafPage();
+      }, 280);
     } else {
       renderTarteelMushafPage();
     }
+    updateTarteelStatusText(getTarteelText('matchSuccess', targetV.num) + ' · ' + getTarteelText(modeDescKey, tarteelState.targetAyah), true);
+  } else if (tarteelState.page < 604) {
+    playTarteelTone('pageComplete');
+    updateTarteelStatusText(getTarteelText('pageComplete', tarteelState.page), true);
+    if (typeof showToast === 'function') {
+      showToast(getTarteelText('pageComplete', tarteelState.page));
+    }
+    changeTarteelPage(tarteelState.page + 1);
+    syncTarteelAlignerToTarget(true);
+  } else {
+    renderTarteelMushafPage();
   }
 }
 
@@ -2804,7 +2880,9 @@ function stopTarteelRecitation(autoStopped) {
   if (fabIcon) fabIcon.className = 'fa-solid fa-microphone';
   if (timerPill) timerPill.style.display = 'none';
   if (bubble) bubble.style.display = 'none';
-  /* r105 visual FX: reset capsule + halo + wave */
+  /* r110 visual FX: reset capsule + halo + wave */
+  const headlineStop = document.getElementById('tarteelStatusHeadline');
+  if (headlineStop) headlineStop.textContent = getTarteelMicHeadline(false);
   if (window.SmartVoiceFX) { try { window.SmartVoiceFX.stop(); } catch (e) {} }
 
   if (tarteelState.timerInterval) {
@@ -2826,15 +2904,22 @@ function initTarteelStudio() {
   if (typeof tarteelState.page !== 'number' || tarteelState.page < 1) {
     tarteelState.page = 1;
   }
+  if (typeof tarteelState.svStrictVeil !== 'boolean') {
+    try { tarteelState.svStrictVeil = localStorage.getItem('tarteel_sv_veil') === '1'; } catch (e) { tarteelState.svStrictVeil = false; }
+  }
   const verses = getTarteelVersesForPage(tarteelState.page);
   if (verses && verses.length > 0) {
-    tarteelState.surah = verses[0].surahNum;
-    tarteelState.targetAyah = verses[0].num;
+    const stillOnPage = verses.some(v => v.surahNum === tarteelState.surah && v.num === tarteelState.targetAyah);
+    if (!stillOnPage) {
+      tarteelState.surah = verses[0].surahNum;
+      tarteelState.targetAyah = verses[0].num;
+    }
   }
   if (!tarteelState.reciteMode) {
     tarteelState.reciteMode = 'continuous';
   }
   syncTarteelAlignerToTarget(false);
+  if (typeof syncTarteelQariLabel === 'function') syncTarteelQariLabel();
   renderTarteelMushafPage();
   setTarteelReciteMode(tarteelState.reciteMode || 'continuous');
 }
@@ -2857,6 +2942,11 @@ function getTarteelVersesForPage(pageNum) {
 window.getTarteelVersesForPage = getTarteelVersesForPage;
 
 function updateProgressiveWordDOM(surahNum, ayahNum, prevCount, newCount) {
+  if (tarteelState._svAdvanceTimer) {
+    clearTimeout(tarteelState._svAdvanceTimer);
+    tarteelState._svAdvanceTimer = null;
+    renderTarteelMushafPage();
+  }
   for (let w = prevCount; w < newCount; w++) {
     const el = document.getElementById(`tarteelWord_${surahNum}_${ayahNum}_${w}`);
     if (el) {
@@ -2878,8 +2968,94 @@ function updateProgressiveWordDOM(surahNum, ayahNum, prevCount, newCount) {
       nextDash.style.borderBottom = '2.5px solid #10b981';
     }
   }
+
+  // Update Frameless Single-Verse Stage words in real time (Gold recited + Active word with golden beam!)
+  const svStage = document.getElementById('tarteelSingleArabic');
+  if (svStage) {
+    const allSvWords = svStage.querySelectorAll(`[data-sv-ayah="${surahNum}:${ayahNum}"]`);
+    allSvWords.forEach((wEl, idx) => {
+      wEl.classList.remove('recited', 'active-word', 'upcoming', 'veiled');
+      if (idx < newCount - 1) {
+        wEl.classList.add('recited');
+      } else if (idx === newCount - 1 && newCount > 0) {
+        wEl.classList.add('active-word');
+      } else {
+        wEl.classList.add('upcoming');
+        if (tarteelState.svStrictVeil) wEl.classList.add('veiled');
+      }
+    });
+  }
 }
 window.updateProgressiveWordDOM = updateProgressiveWordDOM;
+
+function getSurahVerseCount(surahInfo) {
+  if (!surahInfo) return 7;
+  if (surahInfo.versesCount) return surahInfo.versesCount;
+  if (surahInfo.ayahCount) return surahInfo.ayahCount;
+  if (typeof getVersesForSurah === 'function') {
+    const list = getVersesForSurah(surahInfo.id);
+    if (list && list.length) return list.length;
+  }
+  return 7;
+}
+
+function renderTarteelSingleVerseStage(verses, curSurahId, surahInfo) {
+  const arBox = document.getElementById('tarteelSingleArabic');
+  const trBox = document.getElementById('tarteelSingleTranslation');
+  const metaLbl = document.getElementById('tarteelSingleMetaLabel');
+  const basmBox = document.getElementById('tarteelSingleBasmalah');
+  if (!arBox) return;
+
+  const targetV = verses.find(v => v.num === tarteelState.targetAyah && v.surahNum === tarteelState.surah) || verses[0];
+  if (!targetV) return;
+
+  const sInfo = (typeof ALL_114_SURAHS !== 'undefined' && ALL_114_SURAHS.find(s => s.id === targetV.surahNum)) || surahInfo;
+  const totalV = getSurahVerseCount(sInfo);
+  const sArTitle = sInfo && sInfo.arabic ? (sInfo.arabic.startsWith('سُورَةُ') ? sInfo.arabic : `سُورَةُ ${sInfo.arabic}`) : '';
+
+  let lang = 'de';
+  try {
+    lang = localStorage.getItem('quran_app_language') || (typeof currentAppLanguage !== 'undefined' ? currentAppLanguage : null) || 'de';
+  } catch (e) {}
+  const versWord = lang === 'ku' ? 'ئایەت' : (lang === 'ar' ? 'الآية' : (lang === 'fa' ? 'آیه' : 'Vers'));
+
+  if (metaLbl) {
+    metaLbl.textContent = `${sArTitle} · ${versWord} ${targetV.num} / ${totalV}`;
+  }
+  if (basmBox) {
+    basmBox.style.display = (targetV.num === 1 && targetV.surahNum !== 1 && targetV.surahNum !== 9) ? 'block' : 'none';
+  }
+
+  const key = `${targetV.surahNum}:${targetV.num}`;
+  const { displayWords } = getCleanTarteelVerseParts(targetV);
+  const revealedCount = tarteelState.revealedWords[key] || 0;
+
+  let svHtml = '';
+  displayWords.forEach((w, idx) => {
+    const cleanW = (typeof cleanArabicText === 'function') ? cleanArabicText(w) : w;
+    let cls = 'sv-word ';
+    if (idx < revealedCount - 1) {
+      cls += 'recited';
+    } else if (idx === revealedCount - 1 && revealedCount > 0) {
+      cls += 'active-word';
+    } else {
+      cls += 'upcoming' + (tarteelState.svStrictVeil ? ' veiled' : '');
+    }
+    svHtml += `<span id="tarteelSingleWord_${targetV.surahNum}_${targetV.num}_${idx}" data-sv-ayah="${key}" class="${cls}">${cleanW}</span> `;
+  });
+  arBox.innerHTML = svHtml;
+
+  if (trBox) {
+    let trText = '';
+    if (lang === 'ku') {
+      trText = targetV.ku || (window.KURDISH_TAFSIR_DATA && window.KURDISH_TAFSIR_DATA[targetV.surahNum] && window.KURDISH_TAFSIR_DATA[targetV.surahNum][targetV.num]) || targetV.de || '';
+    } else {
+      trText = targetV.de || targetV.ku || '';
+    }
+    trBox.textContent = trText;
+    trBox.dir = (lang === 'ku' || lang === 'ar' || lang === 'fa') ? 'rtl' : 'ltr';
+  }
+}
 
 function renderTarteelMushafPage() {
   const stage = document.getElementById('tarteelFlowingVersesStage');
@@ -2906,32 +3082,67 @@ function renderTarteelMushafPage() {
   }
 
   const firstV = verses[0];
-  const curSurahId = (firstV && firstV.surahNum) ? firstV.surahNum : (tarteelState.surah || 1);
+  const curSurahId = tarteelState.surah || (firstV && firstV.surahNum) || 1;
   tarteelState.surah = curSurahId;
   const isSurahStart = (firstV && firstV.num === 1);
 
+  let activeSurahInfo = null;
   if (typeof ALL_114_SURAHS !== 'undefined') {
-    const surahInfo = ALL_114_SURAHS.find(s => s.id === curSurahId) || ALL_114_SURAHS[0];
+    const targetVForHdr = verses.find(v => v.num === tarteelState.targetAyah && v.surahNum === tarteelState.surah) || firstV;
+    const hdrSurahId = (targetVForHdr && targetVForHdr.surahNum) ? targetVForHdr.surahNum : curSurahId;
+    const surahInfo = ALL_114_SURAHS.find(s => s.id === hdrSurahId) || ALL_114_SURAHS[0];
+    activeSurahInfo = surahInfo;
     const sArabic = surahInfo.arabic || surahInfo.name || '';
+    const vCount = getSurahVerseCount(surahInfo);
     if (frameTitle) {
       frameTitle.textContent = sArabic.startsWith('سُورَةُ') ? sArabic : `سُورَةُ ${sArabic}`;
     }
     const trigLbl = document.getElementById('tarteelSurahTriggerLabel');
     if (trigLbl) {
-      trigLbl.textContent = `${surahInfo.id}. ${surahInfo.name} (${surahInfo.arabic})`;
+      trigLbl.textContent = `${surahInfo.name} · ${vCount}`;
+      trigLbl.title = `${surahInfo.name} (${surahInfo.arabic}) · ${vCount} Verse`;
     }
   }
 
   const pInput = document.getElementById('tarteelPageInput');
   if (pInput) pInput.value = tarteelState.page;
+  const prevPBtn = document.getElementById('tarteelPrevPageBtn');
+  const nextPBtn = document.getElementById('tarteelNextPageBtn');
+  if (prevPBtn) {
+    prevPBtn.style.opacity = tarteelState.page <= 1 ? '0.28' : '1';
+    prevPBtn.style.pointerEvents = tarteelState.page <= 1 ? 'none' : 'auto';
+  }
+  if (nextPBtn) {
+    nextPBtn.style.opacity = tarteelState.page >= 604 ? '0.28' : '1';
+    nextPBtn.style.pointerEvents = tarteelState.page >= 604 ? 'none' : 'auto';
+  }
 
   if (bismillahRow) {
     bismillahRow.style.display = (isSurahStart && curSurahId !== 9 && curSurahId !== 1) ? 'block' : 'none';
     bismillahRow.style.color = '';
   }
 
+  const isSingleView = (tarteelState.reciteMode === 'single');
+  const isHideActive = isSingleView ? !!tarteelState.svStrictVeil : !!tarteelState.hideMode;
   if (eyeIcon) {
-    eyeIcon.className = tarteelState.hideMode ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    eyeIcon.className = isHideActive ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+  }
+  const readBtn = document.getElementById('tarteelBtnReadingToggle');
+  const eyeBtn = document.getElementById('tarteelBtnEyeToggle');
+  if (readBtn) readBtn.classList.toggle('active-tool', !isHideActive);
+  if (eyeBtn) eyeBtn.classList.toggle('active-tool', isHideActive);
+
+  renderTarteelSingleVerseStage(verses, curSurahId, activeSurahInfo);
+
+  function buildOrnateRosette(numStr, stateCls) {
+    return `<span class="tarteel-rosette-icon ${stateCls}">`
+      + `<svg viewBox="0 0 36 36" class="rosette-svg" aria-hidden="true">`
+      + `<rect x="6.5" y="6.5" width="23" height="23" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="1.45"/>`
+      + `<rect x="6.5" y="6.5" width="23" height="23" rx="2" transform="rotate(45 18 18)" fill="#fbf6e8" stroke="currentColor" stroke-width="1.45"/>`
+      + `<circle cx="18" cy="18" r="9.4" fill="#fdfaf0" stroke="currentColor" stroke-width="1.15"/>`
+      + `</svg>`
+      + `<span class="rosette-num">${numStr}</span>`
+      + `</span>`;
   }
 
   let html = '';
@@ -2944,13 +3155,14 @@ function renderTarteelMushafPage() {
     const { displayWords } = getCleanTarteelVerseParts(v);
     const rosetteAr = (typeof toArDigits === 'function') ? toArDigits(v.num) : v.num;
     const revealedCount = tarteelState.revealedWords[key] || 0;
+    const rosetteCls = isTarget ? 'is-target' : (isFullyRevealed ? 'is-revealed' : '');
 
     if (isFullyRevealed) {
       const cleanAr = (typeof cleanArabicText === 'function') ? cleanArabicText(displayWords.join(' ')) : displayWords.join(' ');
       html += `
-        <span class="tarteel-verse-inline ${isTarget ? 'active-target' : ''}" onclick="selectTarteelTargetAyah(${v.surahNum}, ${v.num})" title="Vers ${v.num}" style="${isTarget ? 'color: #059669;' : ''}">
+        <span class="tarteel-verse-inline ${isTarget ? 'active-target' : ''}" onclick="selectTarteelTargetAyah(${v.surahNum}, ${v.num})" title="Vers ${v.num}">
           ${cleanAr}
-          <span class="tarteel-rosette-icon" style="color: #059669; font-weight: 800;">۝${rosetteAr}</span>
+          ${buildOrnateRosette(rosetteAr, rosetteCls)}
         </span>
       `;
     } else {
@@ -2958,13 +3170,13 @@ function renderTarteelMushafPage() {
       displayWords.forEach((w, wIdx) => {
         const isWordRevealed = (wIdx < revealedCount);
         const cleanW = (typeof cleanArabicText === 'function') ? cleanArabicText(w) : w;
-        const dashWidth = Math.max(22, Math.min(65, w.length * 9));
+        const dashWidth = Math.max(26, Math.min(72, w.length * 10));
         const isNextExpected = (isTarget && wIdx === revealedCount);
 
         wordsHtml += `
-          <span id="tarteelWord_${v.surahNum}_${v.num}_${wIdx}" class="tarteel-word-unit ${isWordRevealed ? 'revealed' : 'hidden'}" style="display: inline-block; margin: 0 2px; vertical-align: middle;">
-            <span class="tarteel-word-text" style="display: ${isWordRevealed ? 'inline' : 'none'}; color: #059669; font-weight: normal; font-size: 1.35rem; line-height: 2;">${cleanW}</span>
-            <span class="tarteel-word-dash" style="display: ${isWordRevealed ? 'none' : 'inline-block'}; width: ${dashWidth}px; height: 16px; border-bottom: ${isNextExpected ? '2.5px solid #10b981' : '1.8px dashed #94a3b8'};"></span>
+          <span id="tarteelWord_${v.surahNum}_${v.num}_${wIdx}" class="tarteel-word-unit ${isWordRevealed ? 'revealed' : 'hidden'}">
+            <span class="tarteel-word-text" style="display: ${isWordRevealed ? 'inline' : 'none'};">${cleanW}</span>
+            <span class="tarteel-word-dash" style="display: ${isWordRevealed ? 'none' : 'inline-block'}; width: ${dashWidth}px; height: 14px; border-bottom: ${isNextExpected ? '2.8px solid #158058' : '2px dotted #8a7f6d'};"></span>
           </span>
         `;
       });
@@ -2972,13 +3184,16 @@ function renderTarteelMushafPage() {
       html += `
         <span class="tarteel-verse-blank ${isTarget ? 'active-target' : ''}" onclick="selectTarteelTargetAyah(${v.surahNum}, ${v.num})" title="Vers ${v.num}">
           ${wordsHtml}
-          <span class="tarteel-rosette-icon" style="color: ${isTarget ? '#059669' : '#64748b'}; font-weight: 800;">۝${rosetteAr}</span>
+          ${buildOrnateRosette(rosetteAr, rosetteCls)}
         </span>
       `;
     }
   });
 
   stage.innerHTML = html;
+  if (window.QkHub && typeof window.QkHub.syncStarState === 'function') {
+    try { window.QkHub.syncStarState(); } catch (e) {}
+  }
 }
 window.renderTarteelMushafPage = renderTarteelMushafPage;
 
@@ -2988,27 +3203,201 @@ function selectTarteelTargetAyah(surahNum, ayahNum) {
   syncTarteelAlignerToTarget(false);
 
   renderTarteelMushafPage();
+  if (window.SmartVoiceFX && tarteelState.isRecording) {
+    try { window.SmartVoiceFX.progress(0); } catch (e) {}
+  }
   updateTarteelStatusText(getTarteelText(tarteelState.reciteMode === 'single' ? 'singleModeDesc' : 'contModeDesc', ayahNum));
 }
 window.selectTarteelTargetAyah = selectTarteelTargetAyah;
 
-function selectTarteelSurah(surahId) {
-  const s = (typeof ALL_114_SURAHS !== 'undefined') ? ALL_114_SURAHS.find(item => item.id === surahId) : null;
-  if (!s) return;
-  tarteelState.surah = surahId;
-  tarteelState.page = s.startPage || 1;
-  tarteelState.targetAyah = 1;
+function findMushafPageForSurahAyah(surahId, ayahNum) {
+  const sId = parseInt(surahId, 10) || 1;
+  const aNum = parseInt(ayahNum, 10) || 1;
+  if (typeof QURAN_ALL_PAGES !== 'undefined') {
+    for (let p = 1; p <= 604; p++) {
+      const list = QURAN_ALL_PAGES[p];
+      if (list && list.some(v => v.surahNum === sId && v.num === aNum)) {
+        return p;
+      }
+    }
+  }
+  const s = (typeof ALL_114_SURAHS !== 'undefined') ? ALL_114_SURAHS.find(item => item.id === sId) : null;
+  return (s && s.startPage) ? s.startPage : 1;
+}
+
+function jumpTarteelToSurahAyah(surahId, ayahNum) {
+  const sId = parseInt(surahId, 10) || 1;
+  const aNum = parseInt(ayahNum, 10) || 1;
+  const pageNum = findMushafPageForSurahAyah(sId, aNum);
+
+  tarteelState.page = pageNum;
+  tarteelState.surah = sId;
+  tarteelState.targetAyah = aNum;
   tarteelState.revealed = {};
   tarteelState.revealedWords = {};
   tarteelAlignedKey = '';
   syncTarteelAlignerToTarget(true);
 
+  const s = (typeof ALL_114_SURAHS !== 'undefined') ? ALL_114_SURAHS.find(item => item.id === sId) : null;
   const trigLbl = document.getElementById('tarteelSurahTriggerLabel');
-  if (trigLbl) {
-    trigLbl.textContent = `${s.id}. ${s.name} (${s.arabic})`;
+  if (trigLbl && s) {
+    const vCount = getSurahVerseCount(s);
+    trigLbl.textContent = `${s.name} · ${vCount}`;
+    trigLbl.title = `${s.name} (${s.arabic}) · ${vCount} Verse`;
   }
 
   renderTarteelMushafPage();
-  updateTarteelStatusText(getTarteelText(tarteelState.reciteMode === 'single' ? 'singleModeDesc' : 'contModeDesc', 1));
+  if (window.SmartVoiceFX) {
+    try { window.SmartVoiceFX.progress(0); } catch (e) {}
+  }
+  updateTarteelStatusText(getTarteelText(tarteelState.reciteMode === 'single' ? 'singleModeDesc' : 'contModeDesc', aNum));
+}
+window.jumpTarteelToSurahAyah = jumpTarteelToSurahAyah;
+
+function handleTarteelTopBack() {
+  if (window.QkL && typeof window.QkL.closeTop === 'function') {
+    const openOv = document.getElementById('qkSurahOv') || document.getElementById('qkMemOv') || document.getElementById('cpQariOv');
+    if (openOv) {
+      window.QkL.closeTop(true);
+      return;
+    }
+  }
+  if (tarteelState.isRecording) {
+    try { stopTarteelRecitation(); } catch (e) {}
+  }
+  if (tarteelState.isSheikhPlaying && tarteelState.sheikhAudio) {
+    try { tarteelState.sheikhAudio.pause(); tarteelState.isSheikhPlaying = false; } catch (e) {}
+  }
+  if (typeof window.switchMainTab === 'function') {
+    window.switchMainTab('home');
+  }
+}
+window.handleTarteelTopBack = handleTarteelTopBack;
+
+function returnFromQuizToRecitation() {
+  if (window.QkL && typeof window.QkL.closeTop === 'function') {
+    const openOv = document.getElementById('qkSurahOv') || document.getElementById('qkMemOv') || document.getElementById('cpQariOv');
+    if (openOv) {
+      window.QkL.closeTop(true);
+      return;
+    }
+  }
+  if (typeof window.stopSheikhQuizAllAudio === 'function') {
+    try { window.stopSheikhQuizAllAudio(); } catch (e) {}
+  }
+  if (window.sheikhQuizState && window.sheikhQuizState.promptAudio) {
+    try { window.sheikhQuizState.promptAudio.pause(); } catch (e) {}
+  }
+  if (typeof window.switchMainTab === 'function') {
+    window.switchMainTab('micTest');
+  }
+}
+window.returnFromQuizToRecitation = returnFromQuizToRecitation;
+
+function openQuizJadeSurahPicker() {
+  if (window.QkHub && typeof window.QkHub.openSurahSheet === 'function') {
+    const curS = (window.sheikhQuizState && window.sheikhQuizState.selectedSurah) || 1;
+    window.__qkSurahActiveId = curS;
+    window.__qkSurahOnlyHook = true;
+    window.__qkSurahHook = function (sId, aId, fromWord) {
+      if (fromWord && typeof window.setSheikhQuizSpecificVerse === 'function') {
+        window.setSheikhQuizSpecificVerse(sId, aId || 1);
+      } else if (typeof window.onMurajaaSurahChanged === 'function') {
+        window.onMurajaaSurahChanged(sId);
+      } else if (typeof window.onSheikhQuizSurahChange === 'function') {
+        window.onSheikhQuizSurahChange(sId);
+      }
+    };
+    window.QkHub.openSurahSheet('name');
+    return;
+  }
+  if (typeof window.openSurahPickerFor === 'function') {
+    window.openSurahPickerFor('quiz');
+  }
+}
+window.openQuizJadeSurahPicker = openQuizJadeSurahPicker;
+
+function selectTarteelSurah(surahId) {
+  jumpTarteelToSurahAyah(surahId, 1);
 }
 window.selectTarteelSurah = selectTarteelSurah;
+
+function openTarteelSurahPicker() {
+  if (window.QkHub && typeof window.QkHub.openSurahSheet === 'function') {
+    window.__qkSurahActiveId = tarteelState.surah || 1;
+    window.__qkSurahOnlyHook = true;
+    window.__qkSurahHook = function (sId, aId) {
+      jumpTarteelToSurahAyah(sId, aId || 1);
+    };
+    window.QkHub.openSurahSheet('name');
+    return;
+  }
+  if (typeof window.openSurahPickerFor === 'function') {
+    window.openSurahPickerFor('mictest');
+  }
+}
+window.openTarteelSurahPicker = openTarteelSurahPicker;
+
+function syncTarteelQariLabel(qariVal) {
+  const q = qariVal
+    || (window.state && window.state.qari)
+    || localStorage.getItem('quran_qari')
+    || (document.getElementById('tarteelQariSelect') && document.getElementById('tarteelQariSelect').value)
+    || 'Alafasy_128kbps';
+
+  const hiddenSel = document.getElementById('tarteelQariSelect');
+  if (hiddenSel) {
+    if (!Array.from(hiddenSel.options).some(o => o.value === q)) {
+      const opt = document.createElement('option');
+      opt.value = q;
+      opt.textContent = q;
+      hiddenSel.appendChild(opt);
+    }
+    hiddenSel.value = q;
+  }
+
+  const SHORT_NAMES = {
+    'Alafasy_128kbps': 'Alafasy',
+    'Husary_128kbps': 'Al-Hussary',
+    'Minshawy_Murattal_128kbps': 'Al-Minshawy',
+    'Abdul_Basit_Murattal_192kbps': 'Abdul Basit',
+    'MaherAlMuaiqly128kbps': 'Al-Muaiqly',
+    'Abdurrahmaan_As-Sudais_192kbps': 'As-Sudais',
+    'Saood_ash-Shuraym_128kbps': 'Ash-Shuraym',
+    'Ghamadi_40kbps': 'Al-Ghamdi'
+  };
+  let shortLbl = SHORT_NAMES[q];
+  if (!shortLbl) {
+    const refSel = document.getElementById('mushafToolbarQariSelect') || document.getElementById('qariSelect');
+    if (refSel && refSel.options) {
+      const found = Array.from(refSel.options).find(o => o.value === q);
+      if (found) {
+        const m = found.textContent.match(/\(([^)]+)\)/);
+        shortLbl = m ? m[1] : found.textContent.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF]+\s*/u, '').trim();
+      }
+    }
+  }
+  const lblEl = document.getElementById('tarteelQariTriggerLabel');
+  if (lblEl) {
+    lblEl.textContent = shortLbl || q.split('_')[0];
+  }
+}
+window.syncTarteelQariLabel = syncTarteelQariLabel;
+
+function openTarteelQariPicker() {
+  if (window.CornerPlayer && typeof window.CornerPlayer.openReciters === 'function') {
+    window.CornerPlayer.openReciters();
+  }
+}
+window.openTarteelQariPicker = openTarteelQariPicker;
+
+function openTarteelStarSheet() {
+  if (window.QkHub && typeof window.QkHub.openMemory === 'function') {
+    window.QkHub.openMemory('tarteel');
+    return;
+  }
+  if (typeof window.toggleCurrentSectionStar === 'function') {
+    window.toggleCurrentSectionStar('Tarteel');
+  }
+}
+window.openTarteelStarSheet = openTarteelStarSheet;

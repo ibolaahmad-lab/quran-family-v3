@@ -46,12 +46,20 @@
     var r = pane.getBoundingClientRect();
     return r.height > 0 && window.getComputedStyle(pane).display !== 'none';
   }
+  function isTarteelActive() {
+    var pane = document.getElementById('paneMicTest');
+    if (!pane) return false;
+    var r = pane.getBoundingClientRect();
+    return r.height > 0 && window.getComputedStyle(pane).display !== 'none';
+  }
   function activeSurah() {
+    if (isTarteelActive() && window.tarteelState) return parseInt(window.tarteelState.surah, 10) || 1;
     var st = window.state || {};
     if (isTafsirActive()) return parseInt(st.tafsirSurah, 10) || 1;
     return parseInt(st.currentSurah, 10) || 1;
   }
   function activeAyah() {
+    if (isTarteelActive() && window.tarteelState) return parseInt(window.tarteelState.targetAyah, 10) || 1;
     var st = window.state || {};
     if (isTafsirActive()) return parseInt(st.tafsirAyah, 10) || 1;
     return parseInt(st.currentAyah, 10) || 1;
@@ -231,10 +239,13 @@
     if (!q) return;
     if (window.state) window.state.qari = q;
     try { localStorage.setItem('quran_qari', q); } catch (e) {}
-    ['dockQariSelect', 'mushafToolbarQariSelect', 'qariSelect', 'mushafPlayerQariSelect', 'wsPlayerQariSelect', 'tafsirPlayerQariSelect', 'settingsOfflineQariSelect'].forEach(function (id) {
+    ['dockQariSelect', 'mushafToolbarQariSelect', 'qariSelect', 'mushafPlayerQariSelect', 'wsPlayerQariSelect', 'tafsirPlayerQariSelect', 'settingsOfflineQariSelect', 'tarteelQariSelect'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.value = q;
     });
+    if (typeof window.syncTarteelQariLabel === 'function') {
+      try { window.syncTarteelQariLabel(q); } catch (e) {}
+    }
   }
 
   function closeReciters() {

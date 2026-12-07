@@ -24,6 +24,10 @@
     'Fehler': { ku: 'هەڵە', ar: 'أخطاء', en: 'Mistakes' },
     'Einzelvers': { ku: 'تاک ئایەت', ar: 'آية واحدة', en: 'Single verse' },
     'Fortlaufend': { ku: 'بەردەوام', ar: 'مستمر', en: 'Continuous' },
+    'Rezitation': { ku: 'خوێندنەوە', ar: 'التلاوة', en: 'Recitation' },
+    'Quiz': { ku: 'تاقیکردنەوە', ar: 'اختبار', en: 'Quiz' },
+    'Bereit (Mikrofon)': { ku: 'ئامادەیە (مایکرۆفۆن)', ar: 'جاهز (ميكروفون)', en: 'Ready (Microphone)' },
+    'Höre (Mikrofon)': { ku: 'گوێگرتن (مایکرۆفۆن)', ar: 'جاري الاستماع (ميكروفون)', en: 'Listening (Mic)' },
     'Native': { ku: 'ناوخۆیی', ar: 'محلي', en: 'Native' },
     // --- search ---
     'SUREN (114):': { ku: 'سورەتەکان (114):', ar: 'السور (114):', en: 'SURAHS (114):' },

@@ -752,31 +752,53 @@
   function memSave(L) { try { localStorage.setItem(MEM_KEY, JSON.stringify(L)); } catch (e) {} refreshMemory(); syncStarState(); }
   function memTag() {
     return {
+      tarteel: T('🎙️ خوێندنەوەی زیرەک', '🎙️ Rezitation', '🎙️ Recitation', '🎙️ التلاوة الذكية'),
       tafsir: T('📗 تەفسیرەکان', '📗 Tafsire', '📗 Tafsirs', '📗 التفاسير'),
       qari: T('🔊 قاری', '🔊 Rezitator', '🔊 Reciter', '🔊 القارئ'),
       ayah: T('📖 ئایەت', '📖 Vers', '📖 Ayah', '📖 الآية')
     };
   }
-  function addMemory(s, a, src) {
+  function addMemory(s, a, src, customTag, pageNum) {
+    var tag = customTag || (src === 'tarteel' ? 'tarteel' : 'tafsir');
     var L = memList(), key = s + ':' + a + ':' + (src || 'none');
     for (var i = 0; i < L.length; i++) {
       if (L[i].k === key) {
         L.splice(i, 1);
         memSave(L);
         toast(T('★ لە پاشەکەوت لابرا', '★ Aus Gespeichertem entfernt', '★ Removed from saved', '★ أُزيل من المحفوظات'));
-        return;
+        return false;
       }
     }
-    L.unshift({ k: key, s: s, a: a, src: src || 'none', tag: 'tafsir', t: Date.now() });
+    var item = { k: key, s: s, a: a, src: src || 'none', tag: tag, t: Date.now() };
+    if (pageNum) item.p = pageNum;
+    L.unshift(item);
     memSave(L);
-    toast(T('★ ئایەت و تەفسیر پاشەکەوت کرا', '★ Vers & Tafsir gespeichert', '★ Ayah & tafsir saved', '★ تم حفظ الآية والتفسير'));
+    if (tag === 'tarteel') {
+      toast(T('★ شوێنی خوێندنەوە پاشەکەوت کرا', '★ Rezitationsstelle gespeichert', '★ Recitation spot saved', '★ تم حفظ موضع التلاوة'));
+    } else {
+      toast(T('★ ئایەت و تەفسیر پاشەکەوت کرا', '★ Vers & Tafsir gespeichert', '★ Ayah & tafsir saved', '★ تم حفظ الآية والتفسير'));
+    }
+    return true;
   }
   function syncStarState() {
     var starBtn = document.getElementById('qkStar');
-    if (!starBtn) return;
-    var saved = isSavedNow(surah(), ayah(), edition());
-    starBtn.classList.toggle('saved', saved);
-    starBtn.textContent = saved ? '★' : '☆';
+    if (starBtn) {
+      var saved = isSavedNow(surah(), ayah(), edition());
+      starBtn.classList.toggle('saved', saved);
+      starBtn.textContent = saved ? '★' : '☆';
+    }
+    var tStar = document.getElementById('tarteelStarBtn');
+    if (tStar && window.tarteelState) {
+      var ts = window.tarteelState.surah || 1;
+      var ta = window.tarteelState.targetAyah || 1;
+      var tSaved = isSavedNow(ts, ta, 'tarteel');
+      tStar.classList.toggle('starred', tSaved);
+      var ico = tStar.querySelector('i');
+      if (ico) {
+        ico.className = tSaved ? 'fa-solid fa-star' : 'fa-regular fa-star';
+        ico.style.color = tSaved ? '#facc15' : '';
+      }
+    }
   }
   function refreshMemory() {
     var n = memList().length;
@@ -784,22 +806,63 @@
     var box = document.getElementById('qkMemBox');
     if (box && window.__qkMemRender) window.__qkMemRender(box);
   }
-  function openMemory() {
+  function isTarteelPaneVisible() {
+    var p = document.getElementById('paneMicTest');
+    if (!p) return false;
+    var r = p.getBoundingClientRect();
+    return r.height > 0 && window.getComputedStyle(p).display !== 'none';
+  }
+  function openMemory(modeCtx) {
+    var fromTarteel = (modeCtx === 'tarteel') || isTarteelPaneVisible();
     var old = document.getElementById('qkMemOv'); if (old) QkL.close(old);
     var ov = document.createElement('div');
     ov.className = 'qkScrim' + (isRTL() ? '' : ' ltr'); ov.id = 'qkMemOv';
+    var quickBarHtml = fromTarteel ? '<div id="qkMemCurWrap" style="margin:2px 0 8px"></div>' : '';
     ov.innerHTML = '<div class="qkCard"><div class="qkHd"><b>⭐ ' + esc(T('پاشەکەوتەکان', 'Gespeichert', 'Saved', 'المحفوظات')) + '</b><button type="button" class="qkX" id="qkMemX">✕</button></div>'
+      + quickBarHtml
       + '<div class="qkSearch"><span>🔍</span><input id="qkMemQ" type="search" placeholder="' + esc(T('گەڕان لە پاشەکەوتەکاندا…', 'In Gespeichertem suchen…', 'Search saved…', 'البحث في المحفوظات…')) + '"></div>'
-      + '<div class="qkList" id="qkMemBox" style="max-height:56vh"></div>'
+      + '<div class="qkList" id="qkMemBox" style="max-height:52vh"></div>'
       + '<button type="button" class="qkBack" id="qkMemBack">‹ ' + esc(T('گەڕانەوە', 'Zurück', 'Back', 'رجوع')) + '</button></div>';
     document.body.appendChild(ov);
     QkL.push(ov, function () { ov.remove(); });
+    function renderCurBar() {
+      var wrap = ov.querySelector('#qkMemCurWrap');
+      if (!wrap || !window.tarteelState) return;
+      var ts = window.tarteelState.surah || 1;
+      var ta = window.tarteelState.targetAyah || 1;
+      var tp = window.tarteelState.page || 1;
+      var saved = isSavedNow(ts, ta, 'tarteel');
+      var locLbl = surahName(ts) + ' · ' + T('ئایەت', 'Vers', 'Ayah', 'الآية') + ' ' + nda(ta) + ' (' + T('ل ', 'S. ', 'p. ', 'ص ') + nd(tp) + ')';
+      var actTxt = saved
+        ? ('★ ' + T('پاشەکەوت کراوە — لێبدە بۆ لابردن', 'Gespeichert — Tippen zum Entfernen', 'Saved — Tap to remove', 'محفوظ — اضغط للإزالة'))
+        : ('☆ ' + T('پاشەکەوتکردنی ئەم شوێنە', 'aktuelle Stelle speichern', 'Save current spot', 'حفظ هذا الموضع'));
+      wrap.innerHTML = '<button type="button" id="qkMemToggleCurBtn" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-radius:13px;cursor:pointer;font-family:inherit;text-align:start;border:1px solid ' + (saved ? 'rgba(250,204,21,.55)' : 'rgba(52,211,153,.45)') + ';background:' + (saved ? 'linear-gradient(135deg,rgba(250,204,21,.2),rgba(16,64,48,.5))' : 'linear-gradient(135deg,rgba(16,185,129,.22),rgba(8,42,32,.65))') + ';color:#f8fafc;">'
+        + '<span style="display:flex;flex-direction:column;gap:2px;min-width:0;">'
+        +   '<b style="font-size:.8rem;color:' + (saved ? '#fde047' : '#6ee7b7') + ';">' + esc(actTxt) + '</b>'
+        +   '<small style="font-size:.72rem;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(locLbl) + '</small>'
+        + '</span>'
+        + '<span style="font-size:1.1rem;color:' + (saved ? '#facc15' : '#6ee7b7') + ';flex-shrink:0;">' + (saved ? '★' : '＋') + '</span>'
+        + '</button>';
+      var btn = wrap.querySelector('#qkMemToggleCurBtn');
+      if (btn) btn.addEventListener('click', function () {
+        addMemory(ts, ta, 'tarteel', 'tarteel', tp);
+        renderCurBar();
+        render(ov.querySelector('#qkMemBox'));
+      });
+    }
+    function itemMetaLabel(it) {
+      if (it.tag === 'tarteel' || it.src === 'tarteel') {
+        return T('خوێندنەوەی زیرەک', 'Rezitation', 'Recitation', 'التلاوة الذكية') + (it.p ? (' · ' + T('ل ', 'S. ', 'p. ', 'ص ') + nd(it.p)) : '');
+      }
+      return srcName(it.src);
+    }
     function render(box) {
+      renderCurBar();
       var q = ((document.getElementById('qkMemQ') || {}).value || '').trim();
       var tags = memTag(), L = memList();
       var groups = {};
       L.forEach(function (it) {
-        var nm = surahName(it.s) || '', txt = (nm + ' ' + nda(it.a) + ' ' + srcName(it.src));
+        var nm = surahName(it.s) || '', txt = (nm + ' ' + nda(it.a) + ' ' + itemMetaLabel(it));
         if (q && txt.indexOf(q) < 0 && normAr(txt).indexOf(normAr(q)) < 0) return;
         (groups[it.tag || 'tafsir'] = groups[it.tag || 'tafsir'] || []).push(it);
       });
@@ -808,10 +871,10 @@
         if (!groups[k] || !groups[k].length) return;
         html += '<div class="qkMemTag">' + esc(tags[k]) + ' · ' + nd(groups[k].length) + '</div>';
         groups[k].forEach(function (it) {
-          html += '<div class="qkMemRow" data-s="' + it.s + '" data-a="' + it.a + '" data-src="' + esc(it.src || 'nami') + '">'
+          html += '<div class="qkMemRow" data-s="' + it.s + '" data-a="' + it.a + '" data-src="' + esc(it.src || 'nami') + '" data-tag="' + esc(it.tag || 'tafsir') + '">'
             + '<div class="a">' + nda(it.s) + '</div>'
             + '<div class="t">' + esc(surahName(it.s)) + ' · ' + esc(T('ئایەت', 'Vers', 'Ayah', 'الآية')) + ' ' + nda(it.a)
-            + '<span>' + esc(T('پاشەکەوت لە', 'Gespeichert mit', 'Saved with', 'محفوظ في')) + ': ' + esc(srcName(it.src)) + '</span></div>'
+            + '<span>' + esc(T('پاشەکەوت لە', 'Gespeichert mit', 'Saved with', 'محفوظ في')) + ': ' + esc(itemMetaLabel(it)) + '</span></div>'
             + '<button type="button" class="x" data-k="' + esc(it.k) + '" aria-label="Delete">✕</button></div>';
         });
       });
@@ -823,6 +886,17 @@
           var ns = parseInt(row.getAttribute('data-s'), 10) || 1;
           var na = parseInt(row.getAttribute('data-a'), 10) || 1;
           var nsrc = row.getAttribute('data-src') || 'nami';
+          var ntag = row.getAttribute('data-tag') || 'tafsir';
+          if (fromTarteel || ntag === 'tarteel' || nsrc === 'tarteel') {
+            QkL.close(ov);
+            if (!isTarteelPaneVisible() && typeof window.switchMainTab === 'function') {
+              window.switchMainTab('micTest');
+            }
+            if (typeof window.jumpTarteelToSurahAyah === 'function') {
+              window.jumpTarteelToSurahAyah(ns, na);
+            }
+            return;
+          }
           st().tafsirSurah = ns;
           st().tafsirAyah = na;
           st().qkBasmala = (na === 1);
@@ -1510,7 +1584,11 @@
   function openSurahSheet(initialFocus) {
     ensureCSS();
     var hookFn = window.__qkSurahHook || null;
+    var customActiveS = window.__qkSurahActiveId || null;
+    var onlyHook = !!window.__qkSurahOnlyHook;
     window.__qkSurahHook = null;
+    window.__qkSurahActiveId = null;
+    window.__qkSurahOnlyHook = false;
     var old = document.getElementById('qkSurahOv'); if (old) QkL.close(old);
     var ov = document.createElement('div');
     ov.className = 'qkScrim' + (isRTL() ? '' : ' ltr'); ov.id = 'qkSurahOv';
@@ -1535,10 +1613,11 @@
       var cnt = m.versesCount || m.ayahs || (verses(m.id) || []).length || '';
       var meta = nd(cnt) + ' ' + T('ئایەت', 'Verse', 'ayahs', 'آيات');
       if (m.startPage) meta += ' · ' + T('ل ', 'S. ', 'p. ', 'ص ') + nd(m.startPage);
-      return '<button type="button" class="qkSrow' + (m.id === surah() ? ' on' : '') + '" data-s="' + m.id + '">'
+      var activeId = customActiveS || surah();
+      return '<button type="button" class="qkSrow' + (m.id === activeId ? ' on' : '') + '" data-s="' + m.id + '">'
         + '<span class="qkSnum">' + nda(m.id) + '</span>'
         + '<span class="qkSmain"><b>' + esc(nmAr) + '</b><span>' + esc(meta) + '</span></span>'
-        + stGl(m.id) + '</button>';
+        + (onlyHook ? '' : stGl(m.id)) + '</button>';
     }
     /* A word-search row shows a window of the ayah around the match (the full ayah is kept for the hub). */
     function wordRow(sId, aNum, raw, ni, key) {
@@ -1606,12 +1685,17 @@
           var sId = parseInt(r.getAttribute('data-s'), 10);
           var aId = parseInt(r.getAttribute('data-a') || '1', 10);
           var fromWord = !!r.getAttribute('data-a');
+          var jump = ov.__onSel;
+          if (onlyHook && jump) {
+            QkL.close(ov);
+            try { jump(sId, aId || 1, fromWord); } catch (e) {}
+            return;
+          }
           st().tafsirSurah = sId;
           st().tafsirAyah = aId || 1;
           st().qkBasmala = !fromWord;
           st().__qkRepN = 0;
           try { var sel = document.getElementById('tafsirSurahSelect'); if (sel) sel.value = String(sId); } catch (e) {}
-          var jump = ov.__onSel;
           QkL.close(ov);
           if (jump) { try { jump(sId, aId || 1); } catch (e) {} }
           paint(); sync();
@@ -3110,6 +3194,9 @@
     openSurahSheet: openSurahSheet,
     openPen: openPen,
     openMemory: openMemory,
+    toggleMemory: addMemory,
+    isSavedNow: isSavedNow,
+    syncStarState: syncStarState,
     openReader: openReader,
     openPdfReader: openPdfReader,
     downloadEditionSurah: downloadEditionSurah,
