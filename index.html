@@ -2,7 +2,7 @@
 <html lang="ku" dir="rtl">
 <head>
   <script>
-    window.APP_BUILD = 'v3_r114';
+    window.APP_BUILD = 'v3_r115';
     (function(){
       if (!window.fetch) return;
       fetch('build.json?_=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(j){
@@ -6624,10 +6624,15 @@
           }
           #paneMicTest #tarteelFlowingVersesStage {
             direction: rtl;
-            text-align: center;
+            text-align: justify;
+            text-align-last: center;
+            text-justify: inter-word;
             line-height: 3.15;
             padding: 4px 8px 8px;
             flex: 1;
+          }
+          #paneMicTest .tarteel-tail {
+            white-space: nowrap;
           }
 
           /* Ornate 8-Pointed Geometric Rosette Medallions & Dotted Baselines */
@@ -9331,7 +9336,7 @@
     </div>
   </div>
 
-  <script src="app_ultimate_extensions.js?v=v3_r113"></script>
+  <script src="app_ultimate_extensions.js?v=v3_r115"></script>
   <script src="dalail_chapters_data.js"></script>
   <script src="burda_chapters_data.js"></script>
   <script src="dalail_burda_tajweed_data.js"></script>
