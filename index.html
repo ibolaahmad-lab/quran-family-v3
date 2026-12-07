@@ -6624,12 +6624,17 @@
           }
           #paneMicTest #tarteelFlowingVersesStage {
             direction: rtl;
-            text-align: justify;
-            text-align-last: center;
-            text-justify: inter-word;
+            text-align: center;
             line-height: 3.15;
             padding: 4px 8px 8px;
             flex: 1;
+          }
+          @media (max-width: 819px) {
+            #paneMicTest #tarteelFlowingVersesStage {
+              text-align: justify;
+              text-align-last: center;
+              text-justify: inter-word;
+            }
           }
           #paneMicTest .tarteel-tail {
             white-space: nowrap;
